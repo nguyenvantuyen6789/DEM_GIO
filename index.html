@@ -289,7 +289,7 @@
             font-size: max(16px, 1.6em); /* >= 16px để Safari không tự zoom */
             font-variant-numeric: tabular-nums;
             width: 2.6em;
-            text-align: right;
+            text-align: center;
             padding: 0.2em 0.3em;
             margin-bottom: 0.4em;
             color: #000;
@@ -674,6 +674,14 @@
             if (e.target === settings) settings.close(); // bấm ra ngoài = huỷ
         });
         $limitInput.on('input', function () { $(this).removeClass('invalid'); });
+        // Bấm vào ô (ở bất cứ chỗ nào) thì con trỏ luôn nhảy về cuối số.
+        $limitInput.on('focus click pointerup', function () {
+            const el = this;
+            setTimeout(function () {
+                const end = el.value.length;
+                el.setSelectionRange(end, end);
+            }, 0);
+        });
         $limitInput.on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
