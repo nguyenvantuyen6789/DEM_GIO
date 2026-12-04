@@ -140,11 +140,9 @@
             -webkit-tap-highlight-color: transparent;
             -webkit-touch-callout: none; /* giữ lâu trên iPhone không hiện menu */
         }
-        /* hiệu ứng khi bấm đặt lại: thẻ lún xuống và sáng lên suốt lúc giữ tay,
+        /* hiệu ứng khi bấm đặt lại: nền thẻ sáng lên suốt lúc giữ tay (giữ nguyên kích thước),
            nhả tay mới trở lại bình thường */
-        #minutes, #seconds { transition: transform 0.15s ease-out; }
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
-        #minutes.pressed, #seconds.pressed { transform: scale(0.88); } /* nhỏ đi rõ, kể cả khi ngón tay che thẻ */
         #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
         /* khe ngang chia đôi thẻ */
         .card::after {
@@ -453,7 +451,7 @@
             secondsCard.jump('00');
         }
         // Chạm/nhấn vào thẻ phút hoặc thẻ giây là Đặt lại ngay lúc nhấn xuống (không chờ nhả tay).
-        // Giữ tay: cả hai thẻ lún xuống; nhả tay (ở bất cứ đâu) mới trở lại.
+        // Giữ tay: nền cả hai thẻ sáng lên; nhả tay (ở bất cứ đâu) mới trở lại.
         $('#minutes, #seconds').on('pointerdown', function (e) {
             if (e.button !== 0) return; // chỉ chuột trái / chạm tay
             resetCards();
