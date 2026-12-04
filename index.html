@@ -468,8 +468,10 @@
         let savedHidden = false;
         try { savedHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
         setElapsedHidden(savedHidden);
-        $('#modeWalk').on('click', function () { setElapsedHidden(true); });
-        $('#modeGym').on('click', function () { setElapsedHidden(false); });
+        // Bấm icon nào cũng được: đổi qua lại giữa hai chế độ.
+        $('#modeWalk, #modeGym').on('click', function () {
+            setElapsedHidden(!$elapsed.hasClass('hidden'));
+        });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
