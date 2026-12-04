@@ -306,11 +306,10 @@
             gap: 0.15em;
             font-size: max(16px, 1.6em);
             font-variant-numeric: tabular-nums;
-            margin-bottom: 0.4em;
+            margin-bottom: 0.75em; /* chừa khoảng cách tới hàng nút */
         }
         .limit-row #limitInput { font-size: 1em; margin-bottom: 0; }
         .limit-sec { color: #555; }
-        .settings-hint { font-size: 0.8em; color: #555; margin-bottom: 1.2em; }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
         #settingsSave:active { background: #26855d; border-color: #26855d; }
@@ -369,7 +368,6 @@
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="60">
                 <span class="limit-sec">:00</span>
             </div>
-            <div class="settings-hint">Để trống hoặc 0 = không tự dừng</div>
             <div class="controls">
                 <button id="settingsCancel" type="button">Đóng</button>
                 <button id="settingsSave" type="button">LƯU</button>
@@ -667,7 +665,8 @@
         } catch (e) {}
 
         $('#btnMenu').on('click', function () {
-            $limitInput.val(pad(limitSec / 60)).removeClass('invalid');
+            // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
+            $limitInput.val(String(limitSec / 60)).removeClass('invalid');
             settings.showModal();
         });
         $('#settingsCancel').on('click', function () { settings.close(); });
