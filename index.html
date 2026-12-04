@@ -9,14 +9,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --size: min(64vw, 34vh);   /* cạnh của mỗi thẻ số */
+            /* cạnh của mỗi thẻ số; 56vw để thẻ + nút đặt lại hai bên vừa màn hình điện thoại */
+            --size: min(56vw, 34vh);
             --radius: calc(var(--size) * 0.14);
             --card: #151515;
             --digit: #e8e8e8;
             --flip: 0.3s;              /* thời gian của mỗi nửa cú lật */
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; background: #000; }
+        html, body { height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
         body {
             display: flex;
             flex-direction: column;
