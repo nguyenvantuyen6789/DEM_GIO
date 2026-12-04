@@ -138,20 +138,14 @@
         #minutes, #seconds {
             cursor: pointer; /* bấm vào thẻ = Đặt lại */
             -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none; /* giữ lâu trên iPhone không hiện menu */
         }
-        /* hiệu ứng khi bấm đặt lại: thẻ nhún nhẹ và loé sáng */
-        .card.tapped { animation: tapBounce 0.35s ease-out; }
-        .card.tapped .half { animation: tapFlash 0.35s ease-out; }
-        @keyframes tapBounce {
-            0%   { transform: scale(1); }
-            35%  { transform: scale(0.95); }
-            100% { transform: scale(1); }
-        }
-        @keyframes tapFlash {
-            0%   { background: var(--card); }
-            35%  { background: #2c2c2c; }
-            100% { background: var(--card); }
-        }
+        /* hiệu ứng khi bấm đặt lại: thẻ lún xuống và sáng lên suốt lúc giữ tay,
+           nhả tay mới trở lại bình thường */
+        #minutes, #seconds { transition: transform 0.15s ease-out; }
+        #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
+        .card.pressed { transform: scale(0.95); }
+        .card.pressed .half { background: #2c2c2c; }
         /* khe ngang chia đôi thẻ */
         .card::after {
             content: "";
@@ -457,18 +451,19 @@
             cardsOffset = elapsedMs();
             minutesCard.jump('00');
             secondsCard.jump('00');
-            // Hiệu ứng nhún/loé cho cả hai thẻ (khởi động lại nếu bấm liên tục).
-            const $cards = $('#minutes, #seconds').removeClass('tapped');
-            void $cards[0].offsetWidth;
-            $cards.addClass('tapped');
         }
-        $('#minutes, #seconds').on('animationend', function (e) {
-            if (e.originalEvent.animationName === 'tapBounce') $(this).removeClass('tapped');
-        });
         // Chạm/nhấn vào thẻ phút hoặc thẻ giây là Đặt lại ngay lúc nhấn xuống (không chờ nhả tay).
+        // Giữ tay: cả hai thẻ lún xuống; nhả tay (ở bất cứ đâu) mới trở lại.
         $('#minutes, #seconds').on('pointerdown', function (e) {
-            if (e.button === 0) resetCards(); // chỉ chuột trái / chạm tay
+            if (e.button !== 0) return; // chỉ chuột trái / chạm tay
+            resetCards();
+            $('#minutes, #seconds').addClass('pressed');
         });
+        $(document).on('pointerup pointercancel', function () {
+            $('#minutes, #seconds').removeClass('pressed');
+        });
+        // Giữ lâu trên iPhone không bật menu / kính lúp.
+        $('#minutes, #seconds').on('contextmenu', function (e) { e.preventDefault(); });
 
         // Nút Dừng: hỏi xác nhận trước (đồng hồ vẫn chạy trong lúc hỏi).
         const confirmStop = document.getElementById('confirmStop');
