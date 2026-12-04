@@ -254,9 +254,12 @@
         .confirm button { min-width: 6em; }
         /* popup tự focus vào HUỶ; Safari mobile vẽ viền focus xanh lệch, nên bỏ viền */
         .confirm button:focus { outline: none; }
-        #confirmNo, #settingsCancel { background: #73a79c; border-color: #73a79c; color: #fff; }
-        @media (hover: hover) { #confirmNo:hover, #settingsCancel:hover { background: #66968b; border-color: #66968b; } }
-        #confirmNo:active, #settingsCancel:active { background: #59857b; border-color: #59857b; }
+        #confirmNo { background: #73a79c; border-color: #73a79c; color: #fff; }
+        @media (hover: hover) { #confirmNo:hover { background: #66968b; border-color: #66968b; } }
+        #confirmNo:active { background: #59857b; border-color: #59857b; }
+        #settingsCancel { background: #d3d3d3; border-color: #d3d3d3; color: #000; }
+        @media (hover: hover) { #settingsCancel:hover { background: #c4c4c4; border-color: #c4c4c4; } }
+        #settingsCancel:active { background: #b5b5b5; border-color: #b5b5b5; }
         #confirmYes { background: #9e110d; border-color: #9e110d; color: #fff; }
         @media (hover: hover) { #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; } }
         #confirmYes:active { background: #780d0a; border-color: #780d0a; }
@@ -295,7 +298,6 @@
             border-radius: 0.4em;
             outline: none;
         }
-        #limitInput:focus { border-color: #30a674; }
         #limitInput.invalid { border-color: #e53935; }
         /* ô phút + phần ":00" cố định (giây không sửa được) */
         .limit-row {
@@ -369,7 +371,7 @@
             </div>
             <div class="settings-hint">Để trống hoặc 0 = không tự dừng</div>
             <div class="controls">
-                <button id="settingsCancel" type="button">HUỶ</button>
+                <button id="settingsCancel" type="button">Đóng</button>
                 <button id="settingsSave" type="button">LƯU</button>
             </div>
         </div>
