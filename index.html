@@ -58,14 +58,16 @@
             left: 100%;
             top: 50%;
             transform: translateY(-50%);
-            margin-left: calc(var(--size) * 0.05);
+            /* cách bộ đếm nhỏ; trên màn hình hẹp tự rút ngắn để icon không tràn mép phải
+               (0.63 ≈ nửa bộ đếm nhỏ + 2 icon) */
+            margin-left: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.63 - 6px));
             display: flex;
         }
         .mode-switch button {
             padding: calc(var(--size) * 0.01);
             font-size: calc(var(--size) * 0.18);
             line-height: 0;
-            color: #8a8a8a;
+            color: #5a5a5a; /* icon bị gạch chéo: xám tối hơn */
             background: transparent;
             border: 0;
             border-radius: 999px;
@@ -321,11 +323,11 @@
     <div class="elapsed-row">
         <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
         <div class="mode-switch">
-            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ" title="Đi bộ: ẩn bộ đếm nhỏ">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
-            </button>
             <button id="modeGym" type="button" aria-label="Tập tạ: hiện bộ đếm nhỏ" title="Tập tạ: hiện bộ đếm nhỏ">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ" title="Đi bộ: ẩn bộ đếm nhỏ">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
             </button>
         </div>
     </div>
@@ -468,10 +470,9 @@
         let savedHidden = false;
         try { savedHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
         setElapsedHidden(savedHidden);
-        // Bấm icon nào cũng được: đổi qua lại giữa hai chế độ.
-        $('#modeWalk, #modeGym').on('click', function () {
-            setElapsedHidden(!$elapsed.hasClass('hidden'));
-        });
+        // Bấm icon nào thì chọn chế độ của icon đó.
+        $('#modeGym').on('click', function () { setElapsedHidden(false); });  // tập tạ: hiện bộ đếm nhỏ
+        $('#modeWalk').on('click', function () { setElapsedHidden(true); });  // đi bộ: ẩn bộ đếm nhỏ
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
