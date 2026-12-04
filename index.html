@@ -284,31 +284,32 @@
 
         /* popup cài đặt (dùng chung khung với popup xác nhận) */
         .settings-label { display: block; margin-bottom: 0.6em; }
-        #limitInput {
-            font: inherit;
-            font-size: max(16px, 1.6em); /* >= 16px để Safari không tự zoom */
-            font-variant-numeric: tabular-nums;
-            width: 2.6em;
-            text-align: center;
-            padding: 0.2em 0.3em;
-            margin-bottom: 0.4em;
-            color: #000;
-            background: #fff;
-            border: 2px solid #bbb;
-            border-radius: 0.4em;
-            outline: none;
-        }
-        #limitInput.invalid { border-color: #e53935; }
-        /* ô phút + phần ":00" cố định (giây không sửa được) */
+        /* ô phút + phần ":00" cố định nằm chung trong một khung viền
+           (giây không sửa được) */
         .limit-row {
             display: inline-flex;
             align-items: center;
-            gap: 0.15em;
-            font-size: max(16px, 1.6em);
+            font-size: max(16px, 1.6em); /* >= 16px để Safari không tự zoom */
             font-variant-numeric: tabular-nums;
+            padding: 0.2em 0.5em 0.2em 0.2em;
             margin-bottom: 0.75em; /* chừa khoảng cách tới hàng nút */
+            background: #fff;
+            border: 2px solid #bbb;
+            border-radius: 0.4em;
+            cursor: text;
         }
-        .limit-row #limitInput { font-size: 1em; margin-bottom: 0; }
+        .limit-row:has(#limitInput.invalid) { border-color: #e53935; }
+        #limitInput {
+            font: inherit;
+            font-variant-numeric: tabular-nums;
+            width: 2.2em;
+            text-align: center;
+            padding: 0;
+            color: #000;
+            background: transparent;
+            border: 0;
+            outline: none;
+        }
         .limit-sec { color: #555; }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
@@ -364,7 +365,7 @@
     <dialog class="confirm" id="settings">
         <div class="confirm-body">
             <label class="settings-label" for="limitInput">Tự động dừng sau số phút</label>
-            <div class="limit-row">
+            <div class="limit-row" id="limitRow">
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="60">
                 <span class="limit-sec">:00</span>
             </div>
@@ -674,6 +675,10 @@
             if (e.target === settings) settings.close(); // bấm ra ngoài = huỷ
         });
         $limitInput.on('input', function () { $(this).removeClass('invalid'); });
+        // Bấm vào khung (kể cả phần ":00") cũng là bấm vào ô nhập.
+        $('#limitRow').on('click', function (e) {
+            if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
+        });
         // Bấm vào ô (ở bất cứ chỗ nào) thì con trỏ luôn nhảy về cuối số.
         $limitInput.on('focus click pointerup', function () {
             const el = this;
