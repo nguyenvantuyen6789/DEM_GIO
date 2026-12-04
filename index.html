@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <title>Đếm giờ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,8 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { min-height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
         html { height: 100%; }
+        /* tắt zoom khi chạm 2 lần liên tiếp trên Safari iPhone (vẫn zoom bằng 2 ngón được) */
+        html, button, input, .card { touch-action: manipulation; }
         body {
             display: flex;
             flex-direction: column;
@@ -221,9 +223,9 @@
         .confirm button { min-width: 6em; }
         /* popup tự focus vào HUỶ; Safari mobile vẽ viền focus xanh lệch, nên bỏ viền */
         .confirm button:focus { outline: none; }
-        #confirmNo  { background: #225299; border-color: #225299; color: #fff; }
-        #confirmNo:hover  { background: #1e4987; border-color: #1e4987; }
-        #confirmNo:active { background: #1a3f75; border-color: #1a3f75; }
+        #confirmNo  { background: #73a79c; border-color: #73a79c; color: #fff; }
+        #confirmNo:hover  { background: #66968b; border-color: #66968b; }
+        #confirmNo:active { background: #59857b; border-color: #59857b; }
         #confirmYes { background: #9e110d; border-color: #9e110d; color: #fff; }
         #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; }
         #confirmYes:active { background: #780d0a; border-color: #780d0a; }
