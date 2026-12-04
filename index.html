@@ -285,8 +285,8 @@
             font: inherit;
             font-size: max(16px, 1.6em); /* >= 16px để Safari không tự zoom */
             font-variant-numeric: tabular-nums;
-            width: 5em;
-            text-align: center;
+            width: 2.6em;
+            text-align: right;
             padding: 0.2em 0.3em;
             margin-bottom: 0.4em;
             color: #000;
@@ -297,6 +297,17 @@
         }
         #limitInput:focus { border-color: #30a674; }
         #limitInput.invalid { border-color: #e53935; }
+        /* ô phút + phần ":00" cố định (giây không sửa được) */
+        .limit-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15em;
+            font-size: max(16px, 1.6em);
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 0.4em;
+        }
+        .limit-row #limitInput { font-size: 1em; margin-bottom: 0; }
+        .limit-sec { color: #555; }
         .settings-hint { font-size: 0.8em; color: #555; margin-bottom: 1.2em; }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
@@ -351,9 +362,12 @@
 
     <dialog class="confirm" id="settings">
         <div class="confirm-body">
-            <label class="settings-label" for="limitInput">Tự động dừng sau (phút:giây)</label>
-            <input id="limitInput" type="text" inputmode="numeric" autocomplete="off" placeholder="60:00">
-            <div class="settings-hint">Để trống hoặc 00:00 = không tự dừng</div>
+            <label class="settings-label" for="limitInput">Tự động dừng sau số phút</label>
+            <div class="limit-row">
+                <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="60">
+                <span class="limit-sec">:00</span>
+            </div>
+            <div class="settings-hint">Để trống hoặc 0 = không tự dừng</div>
             <div class="controls">
                 <button id="settingsCancel" type="button">HUỶ</button>
                 <button id="settingsSave" type="button">LƯU</button>
@@ -635,28 +649,23 @@
         const settings = document.getElementById('settings');
         const $limitInput = $('#limitInput');
 
-        function formatLimit(sec) {
-            return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
-        }
-        // Nhận "60:00", "5:30", "90" (= 90 phút). Trả về số giây, hoặc null nếu sai.
+        // Chỉ nhập số phút (0–999), giây luôn là :00. Trả về số giây, hoặc null nếu sai.
         function parseLimit(text) {
             text = text.trim();
             if (text === '') return 0;
-            let m = /^(\d{1,3})$/.exec(text);
-            if (m) return Number(m[1]) * 60;
-            m = /^(\d{1,3})\s*[:.]\s*(\d{1,2})$/.exec(text);
-            if (m && Number(m[2]) < 60) return Number(m[1]) * 60 + Number(m[2]);
-            return null;
+            const m = /^(\d{1,3})$/.exec(text);
+            return m ? Number(m[1]) * 60 : null;
         }
 
         let limitSec = 60 * 60; // 0 = không tự dừng
         try {
             const saved = localStorage.getItem(LIMIT_KEY);
-            if (saved !== null && /^\d+$/.test(saved)) limitSec = Number(saved);
+            // làm tròn xuống số phút (giá trị cũ có thể còn lẻ giây)
+            if (saved !== null && /^\d+$/.test(saved)) limitSec = Math.floor(Number(saved) / 60) * 60;
         } catch (e) {}
 
         $('#btnMenu').on('click', function () {
-            $limitInput.val(formatLimit(limitSec)).removeClass('invalid');
+            $limitInput.val(pad(limitSec / 60)).removeClass('invalid');
             settings.showModal();
         });
         $('#settingsCancel').on('click', function () { settings.close(); });
