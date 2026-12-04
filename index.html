@@ -210,6 +210,8 @@
         }
         .confirm .controls { justify-content: center; }
         .confirm button { min-width: 6em; }
+        /* popup tự focus vào HUỶ; Safari mobile vẽ viền focus xanh lệch, nên bỏ viền */
+        .confirm button:focus { outline: none; }
         #confirmNo  { background: #225299; border-color: #225299; color: #fff; }
         #confirmNo:hover  { background: #1e4987; border-color: #1e4987; }
         #confirmNo:active { background: #1a3f75; border-color: #1a3f75; }
