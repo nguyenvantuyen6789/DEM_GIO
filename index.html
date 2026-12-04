@@ -465,8 +465,10 @@
         $('#minutes, #seconds').on('animationend', function (e) {
             if (e.originalEvent.animationName === 'tapBounce') $(this).removeClass('tapped');
         });
-        // Bấm vào thẻ phút hoặc thẻ giây cũng là Đặt lại.
-        $('#minutes, #seconds').on('click', resetCards);
+        // Chạm/nhấn vào thẻ phút hoặc thẻ giây là Đặt lại ngay lúc nhấn xuống (không chờ nhả tay).
+        $('#minutes, #seconds').on('pointerdown', function (e) {
+            if (e.button === 0) resetCards(); // chỉ chuột trái / chạm tay
+        });
 
         // Nút Dừng: hỏi xác nhận trước (đồng hồ vẫn chạy trong lúc hỏi).
         const confirmStop = document.getElementById('confirmStop');
