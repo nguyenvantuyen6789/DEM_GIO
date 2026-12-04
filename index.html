@@ -126,7 +126,23 @@
             font-size: calc(var(--size) * 0.78);
             color: var(--digit);
         }
-        #minutes, #seconds { cursor: pointer; } /* bấm vào thẻ = Đặt lại */
+        #minutes, #seconds {
+            cursor: pointer; /* bấm vào thẻ = Đặt lại */
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* hiệu ứng khi bấm đặt lại: thẻ nhún nhẹ và loé sáng */
+        .card.tapped { animation: tapBounce 0.35s ease-out; }
+        .card.tapped .half { animation: tapFlash 0.35s ease-out; }
+        @keyframes tapBounce {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        @keyframes tapFlash {
+            0%   { background: var(--card); }
+            35%  { background: #2c2c2c; }
+            100% { background: var(--card); }
+        }
         /* khe ngang chia đôi thẻ */
         .card::after {
             content: "";
@@ -432,7 +448,14 @@
             cardsOffset = elapsedMs();
             minutesCard.jump('00');
             secondsCard.jump('00');
+            // Hiệu ứng nhún/loé cho cả hai thẻ (khởi động lại nếu bấm liên tục).
+            const $cards = $('#minutes, #seconds').removeClass('tapped');
+            void $cards[0].offsetWidth;
+            $cards.addClass('tapped');
         }
+        $('#minutes, #seconds').on('animationend', function (e) {
+            if (e.originalEvent.animationName === 'tapBounce') $(this).removeClass('tapped');
+        });
         // Bấm vào thẻ phút hoặc thẻ giây cũng là Đặt lại.
         $('#minutes, #seconds').on('click', resetCards);
 
