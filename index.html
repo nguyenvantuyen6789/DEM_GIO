@@ -662,7 +662,7 @@
         // Chỉ nhập số phút (0–999), giây luôn là :00. Trả về số giây, hoặc null nếu sai.
         function parseLimit(text) {
             text = text.trim();
-            if (text === '') return 60 * 60; // để trống = về mặc định 60 phút
+            if (text === '') return 75 * 60; // để trống = 75 phút
             const m = /^(\d{1,3})$/.exec(text);
             return m ? Number(m[1]) * 60 : null;
         }
