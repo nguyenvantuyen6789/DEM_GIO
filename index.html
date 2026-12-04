@@ -11,7 +11,6 @@
         :root {
             /* cạnh của mỗi thẻ số; dvh = chiều cao thật đang thấy (trừ thanh địa chỉ trên mobile) */
             --size: min(64vw, 30vh);
-            --radius: calc(var(--size) * 0.14);
             --card: #151515;
             --digit: #e8e8e8;
             --flip: 0.3s;              /* thời gian của mỗi nửa cú lật */
@@ -161,14 +160,17 @@
         #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
 
         /* ---------- Thẻ lật ---------- */
+        #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
         .card {
+            --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
+            --card-radius: calc(var(--card-size) * 0.14);
             position: relative;
-            width: var(--size);
-            height: var(--size);
-            perspective: calc(var(--size) * 4);
+            width: var(--card-size);
+            height: var(--card-size);
+            perspective: calc(var(--card-size) * 4);
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
-            font-size: calc(var(--size) * 0.78);
+            font-size: calc(var(--card-size) * 0.78);
             color: var(--digit);
         }
         #minutes, #seconds {
@@ -191,7 +193,7 @@
             content: "";
             position: absolute;
             left: 0; right: 0; top: 50%;
-            height: calc(var(--size) * 0.012);
+            height: calc(var(--card-size) * 0.012);
             transform: translateY(-50%);
             background: #000;
             z-index: 10;
@@ -209,12 +211,12 @@
             position: absolute;
             left: 0; right: 0;
             height: 200%;
-            line-height: var(--size);
+            line-height: var(--card-size);
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
-        .top    { top: 0;    border-radius: var(--radius) var(--radius) 0 0; }
-        .bottom { bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
+        .top    { top: 0;    border-radius: var(--card-radius) var(--card-radius) 0 0; }
+        .bottom { bottom: 0; border-radius: 0 0 var(--card-radius) var(--card-radius); }
         .top span    { top: 0; }
         .bottom span { top: -100%; }
 
