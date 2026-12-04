@@ -144,8 +144,8 @@
            nhả tay mới trở lại bình thường */
         #minutes, #seconds { transition: transform 0.15s ease-out; }
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
-        .card.pressed { transform: scale(0.95); }
-        .card.pressed .half { background: #2c2c2c; }
+        #minutes.pressed, #seconds.pressed { transform: scale(0.88); } /* nhỏ đi rõ, kể cả khi ngón tay che thẻ */
+        #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
         /* khe ngang chia đôi thẻ */
         .card::after {
             content: "";
