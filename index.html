@@ -9,8 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* cạnh của mỗi thẻ số; 56vw để thẻ + nút đặt lại hai bên vừa màn hình điện thoại */
-            --size: min(56vw, 34vh);
+            --size: min(64vw, 34vh);   /* cạnh của mỗi thẻ số */
             --radius: calc(var(--size) * 0.14);
             --card: #151515;
             --digit: #e8e8e8;
@@ -112,20 +111,6 @@
         #btnStop { background: #e53935; border-color: #e53935; color: #fff; }
         #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; }
         #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
-        /* nút đặt lại (chưa có chức năng) */
-        /* nút đặt lại nằm cạnh phải thẻ phút; thẻ vẫn ở chính giữa */
-        .card-row { position: relative; }
-        .controls.side {
-            position: absolute;
-            left: 100%;
-            top: 50%;
-            transform: translateY(-50%);
-            margin-left: calc(var(--size) * 0.05);
-        }
-        #btnReset { padding: 0.55em; font-size: calc(var(--size) * 0.13); } /* to gấp đôi các nút dưới */
-        #btnReset { background: #94630a; border-color: #94630a; color: #fff; }
-        #btnReset:hover  { background: #845809; border-color: #845809; }
-        #btnReset:active { background: #744e08; border-color: #744e08; }
 
         /* ---------- Thẻ lật ---------- */
         .card {
@@ -224,18 +209,11 @@
 <body>
     <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
 
-    <div class="card-row">
-        <div class="card" id="minutes" aria-label="Phút">
-            <div class="half top static"><span>00</span></div>
-            <div class="half bottom static"><span>00</span></div>
-            <div class="half top flap"><span>00</span></div>
-            <div class="half bottom flap"><span>00</span></div>
-        </div>
-        <div class="controls side">
-            <button id="btnReset" aria-label="Đặt lại" title="Đặt lại">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7.5 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
-            </button>
-        </div>
+    <div class="card" id="minutes" aria-label="Phút">
+        <div class="half top static"><span>00</span></div>
+        <div class="half bottom static"><span>00</span></div>
+        <div class="half top flap"><span>00</span></div>
+        <div class="half bottom flap"><span>00</span></div>
     </div>
 
     <div class="card" id="seconds" aria-label="Giây">
@@ -325,7 +303,6 @@
         const secondsCard = createFlipCard($('#seconds'));
         const $btnToggle = $('#btnToggle');
         const $btnStop = $('#btnStop');
-        const $btnReset = $('#btnReset');
         const $stepInput = $('#stepInput');
         const $elapsed = $('#elapsed');
         const $stepDown = $('#stepDown');
@@ -453,7 +430,6 @@
             minutesCard.jump('00');
             secondsCard.jump('00');
         }
-        $btnReset.on('click', resetCards);
         // Bấm vào thẻ phút hoặc thẻ giây cũng là Đặt lại.
         $('#minutes, #seconds').on('click', resetCards);
 
