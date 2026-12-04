@@ -175,7 +175,7 @@
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
         #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
         /* nhấp nháy số 3 lần ở 0:40, 1:40, 2:40… (khi bộ đếm nhỏ đang ẩn) */
-        .card.blink .half span { animation: blinkDigits 1s step-end 3; } /* mỗi lần nháy 1 giây: tắt 0,5s, sáng 0,5s */
+        .card.blink .half span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
         @keyframes blinkDigits {
             0%   { opacity: 0; }
             50%  { opacity: 1; }
