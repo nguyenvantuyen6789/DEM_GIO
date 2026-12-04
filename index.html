@@ -77,6 +77,9 @@
             border-radius: 999px;
             padding: 0.55em 0.5em;
         }
+        /* hàng nút chính: to gấp 1.5 lần (popup giữ cỡ cũ) */
+        .controls.main > button,
+        .controls.main .step { font-size: calc(var(--size) * 0.0975); }
         .step:focus-within { border-color: #30a674; }
         .step input {
             width: 1.8em;
@@ -248,7 +251,7 @@
         <div class="half bottom flap"><span>00</span></div>
     </div>
 
-    <div class="controls">
+    <div class="controls main">
         <button id="btnToggle" aria-label="Bắt đầu" title="Bắt đầu">
             <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
             <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
