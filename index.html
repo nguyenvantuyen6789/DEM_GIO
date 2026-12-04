@@ -174,7 +174,7 @@
            nhả tay mới trở lại bình thường */
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
         #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
-        /* nhấp nháy số 3 lần mỗi khi tròn 1 phút (khi bộ đếm nhỏ đang ẩn) */
+        /* nhấp nháy số 3 lần ở 0:40, 1:40, 2:40… (khi bộ đếm nhỏ đang ẩn) */
         .card.blink .half span { animation: blinkDigits 1s step-end 3; } /* mỗi lần nháy 1 giây: tắt 0,5s, sáng 0,5s */
         @keyframes blinkDigits {
             0%   { opacity: 0; }
@@ -375,7 +375,8 @@
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
-        let lastMinute = 0;    // số phút tròn của bộ đếm to đã báo nhấp nháy
+        const BLINK_AT = 40000; // ms: nhấp nháy ở giây thứ 40 của mỗi phút
+        let lastMinute = 0;    // số mốc nhấp nháy (0:40, 1:40, …) đã báo
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
@@ -436,9 +437,11 @@
             }
             const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
 
-            // Mỗi khi bộ đếm to tròn thêm 1 phút (theo thời gian thực) mà bộ đếm
-            // nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
-            const minute = Math.floor((ms - cardsOffset) / 60000);
+            // Mỗi khi bộ đếm to chạm giây thứ 40 của mỗi phút (0:40, 1:40, 2:40, …,
+            // theo thời gian thực) mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
+            // minute = số mốc :40 đã đi qua.
+            const cardsMs = ms - cardsOffset;
+            const minute = cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / 60000) + 1 : 0;
             if (minute > lastMinute && startedAt !== null && $elapsed.hasClass('hidden')) {
                 blinkCards();
             }
