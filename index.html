@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Đếm giờ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --size: min(64vw, 34vh);   /* cạnh của mỗi thẻ số */
+            --radius: calc(var(--size) * 0.14);
+            --card: #151515;
+            --digit: #e8e8e8;
+            --flip: 0.3s;              /* thời gian của mỗi nửa cú lật */
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; background: #000; }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: calc(var(--size) * 0.12);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #bdbdbd;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .controls {
+            display: flex;
+            gap: calc(var(--size) * 0.05);
+        }
+        .controls button {
+            font: inherit;
+            font-size: calc(var(--size) * 0.065);
+            color: #e8e8e8;
+            background: #151515;
+            border: 1px solid #2a2a2a;
+            border-radius: 999px;
+            padding: 0.55em 1.3em;
+            cursor: pointer;
+            transition: background 0.15s, opacity 0.15s;
+        }
+        .controls button:hover:not(:disabled)  { background: #222; }
+        .controls button:active:not(:disabled) { background: #2c2c2c; }
+        .controls button:disabled { opacity: 0.35; cursor: default; }
+        .motto {
+            font-size: calc(var(--size) * 0.1);
+            letter-spacing: 0.08em;
+            word-spacing: 0.25em;
+        }
+
+        /* ---------- Thẻ lật ---------- */
+        .card {
+            position: relative;
+            width: var(--size);
+            height: var(--size);
+            perspective: calc(var(--size) * 4);
+            font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
+            font-weight: 500;
+            font-size: calc(var(--size) * 0.78);
+            color: var(--digit);
+        }
+        /* khe ngang chia đôi thẻ */
+        .card::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: calc(var(--size) * 0.012);
+            transform: translateY(-50%);
+            background: #000;
+            z-index: 10;
+        }
+        .half {
+            position: absolute;
+            left: 0; right: 0;
+            height: 50%;
+            overflow: hidden;
+            background: var(--card);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .half span {
+            position: absolute;
+            left: 0; right: 0;
+            height: 200%;
+            line-height: var(--size);
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .top    { top: 0;    border-radius: var(--radius) var(--radius) 0 0; }
+        .bottom { bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
+        .top span    { top: 0; }
+        .bottom span { top: -100%; }
+
+        /* hai lá lật chỉ hiện khi đang lật */
+        .flap { display: none; z-index: 2; }
+        .flap.top    { transform-origin: 50% 100%; }
+        .flap.bottom { transform-origin: 50% 0;    transform: rotateX(90deg); }
+
+        .card.flipping .flap { display: block; }
+        .card.flipping .flap.top {
+            animation: flipTop var(--flip) ease-in forwards;
+        }
+        .card.flipping .flap.bottom {
+            animation: flipBottom var(--flip) ease-out var(--flip) forwards;
+        }
+        /* bóng tối nhẹ khi lá đang nghiêng */
+        .flap::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: #000;
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .card.flipping .flap.top::before    { animation: shadeIn  var(--flip) ease-in forwards; }
+        .card.flipping .flap.bottom::before { animation: shadeOut var(--flip) ease-out var(--flip) forwards; }
+        /* nửa dưới tĩnh tối dần khi bị lá trên che */
+        .card.flipping .static.bottom::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: #000;
+            z-index: 1;
+            animation: shadeOut calc(var(--flip) * 2) ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes flipTop    { from { transform: rotateX(0); }     to { transform: rotateX(-90deg); } }
+        @keyframes flipBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+        @keyframes shadeIn    { from { opacity: 0; }   to { opacity: 0.55; } }
+        @keyframes shadeOut   { from { opacity: 0.4; } to { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div class="card" id="minutes" aria-label="Phút">
+        <div class="half top static"><span>00</span></div>
+        <div class="half bottom static"><span>00</span></div>
+        <div class="half top flap"><span>00</span></div>
+        <div class="half bottom flap"><span>00</span></div>
+    </div>
+
+    <div class="card" id="seconds" aria-label="Giây">
+        <div class="half top static"><span>00</span></div>
+        <div class="half bottom static"><span>00</span></div>
+        <div class="half top flap"><span>00</span></div>
+        <div class="half bottom flap"><span>00</span></div>
+    </div>
+
+    <div class="controls">
+        <button id="btnStart">Bắt đầu</button>
+        <button id="btnPause" disabled>Tạm dừng</button>
+        <button id="btnReset" disabled>Đặt lại</button>
+    </div>
+
+    <div class="motto">LESS IS MORE</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
