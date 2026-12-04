@@ -28,6 +28,16 @@
             user-select: none;
             -webkit-user-select: none;
         }
+        /* bộ đếm nhỏ phía trên: thời gian thực đã trôi qua */
+        .elapsed {
+            font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
+            font-weight: 500;
+            font-size: calc(var(--size) * 0.16);
+            line-height: 1;
+            color: #bdbdbd;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+        }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
@@ -46,6 +56,75 @@
         .controls button:hover:not(:disabled)  { background: #222; }
         .controls button:active:not(:disabled) { background: #2c2c2c; }
         .controls button:disabled { opacity: 0.35; cursor: default; }
+        /* ô nhập số giây mỗi lần lật */
+        .step {
+            display: inline-flex;
+            align-items: center;
+            font-size: calc(var(--size) * 0.065);
+            line-height: 1.2;
+            color: #2a2a2a;
+            background: #fff;
+            border: 1px solid #fff;
+            border-radius: 999px;
+            padding: 0.55em 0.5em;
+        }
+        .step:focus-within { border-color: #30a674; }
+        .step input {
+            width: 1.8em;
+            font: inherit;
+            color: inherit;
+            background: transparent;
+            border: 0;
+            outline: none;
+            text-align: center;
+            -moz-appearance: textfield;
+        }
+        .controls .step button {
+            font-size: 1em;
+            line-height: 1.2;
+            padding: 0 0.35em;
+            color: #2a2a2a;
+            background: transparent;
+            border: 0;
+            border-radius: 999px;
+        }
+        .controls .step button:hover { background: #eee; }
+        .controls .step button:active { background: #ddd; }
+        .step .icon { width: 1em; height: 1em; }
+        .step input::-webkit-outer-spin-button,
+        .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .controls button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+        .controls .icon { width: 1.2em; height: 1.2em; fill: currentColor; display: block; }
+        /* nút chạy/tạm dừng: đang chạy thì hiện icon tạm dừng */
+        #btnToggle .icon-pause,
+        #btnToggle.running .icon-play  { display: none; }
+        #btnToggle.running .icon-pause { display: block; }
+        #btnToggle { background: #30a674; border-color: #30a674; color: #fff; }
+        #btnToggle:hover  { background: #2b9568; border-color: #2b9568; }
+        #btnToggle:active { background: #26855d; border-color: #26855d; }
+        /* nút dừng: nền đỏ, icon trắng, lúc nào cũng bấm được */
+        #btnStop { background: #e53935; border-color: #e53935; color: #fff; }
+        #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; }
+        #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
+        /* nút đặt lại (chưa có chức năng) */
+        /* nút đặt lại nằm cạnh phải thẻ phút; thẻ vẫn ở chính giữa */
+        .card-row { position: relative; }
+        .controls.side {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-left: calc(var(--size) * 0.05);
+        }
+        #btnReset { padding: 0.55em; font-size: calc(var(--size) * 0.13); } /* to gấp đôi các nút dưới */
+        #btnReset { background: #94630a; border-color: #94630a; color: #fff; }
+        #btnReset:hover  { background: #845809; border-color: #845809; }
+        #btnReset:active { background: #744e08; border-color: #744e08; }
 
         /* ---------- Thẻ lật ---------- */
         .card {
@@ -58,6 +137,7 @@
             font-size: calc(var(--size) * 0.78);
             color: var(--digit);
         }
+        #minutes, #seconds { cursor: pointer; } /* bấm vào thẻ = Đặt lại */
         /* khe ngang chia đôi thẻ */
         .card::after {
             content: "";
@@ -102,39 +182,57 @@
         .card.flipping .flap.bottom {
             animation: flipBottom var(--flip) ease-out var(--flip) forwards;
         }
-        /* bóng tối nhẹ khi lá đang nghiêng */
-        .flap::before {
-            content: "";
-            position: absolute; inset: 0;
-            background: #000;
-            opacity: 0;
-            z-index: 1;
-            pointer-events: none;
-        }
-        .card.flipping .flap.top::before    { animation: shadeIn  var(--flip) ease-in forwards; }
-        .card.flipping .flap.bottom::before { animation: shadeOut var(--flip) ease-out var(--flip) forwards; }
-        /* nửa dưới tĩnh tối dần khi bị lá trên che */
-        .card.flipping .static.bottom::before {
-            content: "";
-            position: absolute; inset: 0;
-            background: #000;
-            z-index: 1;
-            animation: shadeOut calc(var(--flip) * 2) ease-out forwards;
-            opacity: 0;
-        }
-
-        @keyframes flipTop    { from { transform: rotateX(0); }     to { transform: rotateX(-90deg); } }
+        /* chế độ chậm đang tạm dừng: đứng hình giữa cú lật */
+        .paused .card.flipping .flap { animation-play-state: paused; }
+        @keyframes flipTop   { from { transform: rotateX(0); }     to { transform: rotateX(-90deg); } }
         @keyframes flipBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
-        @keyframes shadeIn    { from { opacity: 0; }   to { opacity: 0.55; } }
-        @keyframes shadeOut   { from { opacity: 0.4; } to { opacity: 0; } }
+        /* popup xác nhận dừng */
+        .confirm {
+            margin: auto; /* reset "* { margin: 0 }" làm mất căn giữa mặc định của dialog */
+            border: 1px solid #dcdcdc;
+            border-radius: calc(var(--size) * 0.08);
+            background: #dcdcdc;
+            color: #000;
+            padding: 0;
+            width: min(86vw, calc(var(--size) * 1.4));
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: calc(var(--size) * 0.065);
+            text-align: center;
+        }
+        .confirm-body { padding: calc(var(--size) * 0.08); }
+        .confirm::backdrop { background: rgba(0, 0, 0, 0.7); }
+        .confirm p {
+            margin-bottom: 1.2em;
+            line-height: 1.4;
+            background: #f69797;
+            border-radius: 0.6em;
+            padding: 0.7em 0.8em;
+        }
+        .confirm .controls { justify-content: center; }
+        .confirm button { min-width: 6em; }
+        #confirmNo  { background: #225299; border-color: #225299; color: #fff; }
+        #confirmNo:hover  { background: #1e4987; border-color: #1e4987; }
+        #confirmNo:active { background: #1a3f75; border-color: #1a3f75; }
+        #confirmYes { background: #9e110d; border-color: #9e110d; color: #fff; }
+        #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; }
+        #confirmYes:active { background: #780d0a; border-color: #780d0a; }
     </style>
 </head>
 <body>
-    <div class="card" id="minutes" aria-label="Phút">
-        <div class="half top static"><span>00</span></div>
-        <div class="half bottom static"><span>00</span></div>
-        <div class="half top flap"><span>00</span></div>
-        <div class="half bottom flap"><span>00</span></div>
+    <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
+
+    <div class="card-row">
+        <div class="card" id="minutes" aria-label="Phút">
+            <div class="half top static"><span>00</span></div>
+            <div class="half bottom static"><span>00</span></div>
+            <div class="half top flap"><span>00</span></div>
+            <div class="half bottom flap"><span>00</span></div>
+        </div>
+        <div class="controls side">
+            <button id="btnReset" aria-label="Đặt lại" title="Đặt lại">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7.5 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+            </button>
+        </div>
     </div>
 
     <div class="card" id="seconds" aria-label="Giây">
@@ -145,10 +243,33 @@
     </div>
 
     <div class="controls">
-        <button id="btnStart">Bắt đầu</button>
-        <button id="btnPause" disabled>Tạm dừng</button>
-        <button id="btnReset" disabled>Đặt lại</button>
+        <button id="btnToggle" aria-label="Bắt đầu" title="Bắt đầu">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <div class="step" title="Số giây mỗi lần lật (1 = lật nhanh từng giây)">
+            <button id="stepDown" type="button" aria-label="Giảm 1 giây" title="Giảm 1 giây">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2.4" rx="1.2"/></svg>
+            </button>
+            <input id="stepInput" type="number" inputmode="numeric" min="1" max="30" step="1" value="5" aria-label="Số giây mỗi lần lật">
+            <button id="stepUp" type="button" aria-label="Tăng 1 giây" title="Tăng 1 giây">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.8" width="14" height="2.4" rx="1.2"/><rect x="10.8" y="5" width="2.4" height="14" rx="1.2"/></svg>
+            </button>
+        </div>
+        <button id="btnStop" aria-label="Dừng" title="Dừng">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        </button>
     </div>
+
+    <dialog class="confirm" id="confirmStop">
+        <div class="confirm-body">
+            <p>Bạn có chắc chắn DỪNG HẲN KHÔNG?</p>
+            <div class="controls">
+                <button id="confirmNo" type="button">HUỶ</button>
+                <button id="confirmYes" type="button">DỪNG HẲN</button>
+            </div>
+        </div>
+    </dialog>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
@@ -170,8 +291,15 @@
             });
 
             return {
-                set(next) {
+                // Hiện ngay giá trị, không lật (dùng khi đặt lại).
+                jump(next) {
+                    value = next;
+                    $el.removeClass('flipping');
+                    $staticTop.add($staticBottom).add($flapTop).add($flapBottom).text(next);
+                },
+                set(next, flipSeconds) {
                     if (next === value) return;
+                    $el.css('--flip', flipSeconds + 's'); // thời gian mỗi nửa cú lật
                     const prev = value;
                     value = next;
 
@@ -192,56 +320,166 @@
 
         const minutesCard = createFlipCard($('#minutes'));
         const secondsCard = createFlipCard($('#seconds'));
-        const $btnStart = $('#btnStart');
-        const $btnPause = $('#btnPause');
+        const $btnToggle = $('#btnToggle');
+        const $btnStop = $('#btnStop');
         const $btnReset = $('#btnReset');
+        const $stepInput = $('#stepInput');
+        const $elapsed = $('#elapsed');
+        const $stepDown = $('#stepDown');
+        const $stepUp = $('#stepUp');
+        const STEP_MIN = 1, STEP_MAX = 30;
+
+        const FAST_FLIP = 0.3;  // giây cho mỗi nửa cú lật khi bước = 1
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
+        let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
+        const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
+
+        // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
+        function loadStep() {
+            try {
+                const v = Number(localStorage.getItem(STEP_KEY));
+                if (Number.isInteger(v) && v >= STEP_MIN && v <= STEP_MAX) return v;
+            } catch (e) { /* trình duyệt chặn localStorage */ }
+            return 5;
+        }
+
+        let step = loadStep(); // mỗi lần lật cộng thêm bao nhiêu giây, và lật trong bấy nhiêu giây
+        $stepInput.val(step);
 
         function elapsedMs() {
             return accumulated + (startedAt === null ? 0 : Date.now() - startedAt);
         }
 
-        function render() {
+        // instant = true: hiện ngay giá trị đúng, không lật (dùng khi đổi số giây).
+        function render(instant) {
             // Tính theo thời gian thực để không bị trôi giây.
-            const total = Math.floor(elapsedMs() / 1000);
-            minutesCard.set(pad(Math.floor(total / 60)));
-            secondsCard.set(pad(total % 60));
+            const ms = elapsedMs();
+
+            // Bộ đếm nhỏ: nhảy theo bước của ô nhập (step giây mỗi lần), không lật,
+            // và báo trước 2 giây: bước 5 thì hiện 00:05 lúc thực tế mới 3 giây.
+            // Báo trước tối đa step - 1 giây, để lúc mới chạy vẫn là 00:00
+            // (bước 2 báo trước 1 giây, bước 1 không báo trước).
+            const lead = Math.min(2, step - 1) * 1000;
+            const real = Math.floor((ms + lead) / 1000 / step) * step;
+            $elapsed.text(pad(Math.floor(real / 60)) + ':' + pad(real % 60));
+
+            let total, flip;
+            if (step > 1) {
+                // Lật tới mốc kế tiếp (bội số của step) và kéo dài đúng step giây,
+                // nên số mới hiện trọn vẹn đúng lúc thời gian chạm mốc đó.
+                total = Math.ceil((ms - cardsOffset) / 1000 / step) * step;
+                flip = step / 2;
+            } else {
+                total = Math.floor((ms - cardsOffset) / 1000);
+                flip = FAST_FLIP;
+            }
+            const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
+            if (instant) {
+                minutesCard.jump(mm);
+                secondsCard.jump(ss);
+            } else {
+                minutesCard.set(mm, flip);
+                secondsCard.set(ss, flip);
+            }
         }
 
         function updateButtons() {
             const running = startedAt !== null;
-            $btnStart.prop('disabled', running)
-                     .text(!running && accumulated > 0 ? 'Tiếp tục' : 'Bắt đầu');
-            $btnPause.prop('disabled', !running);
-            $btnReset.prop('disabled', !running && accumulated === 0);
+            const label = running ? 'Tạm dừng'
+                        : accumulated > 0 ? 'Tiếp tục' : 'Bắt đầu';
+            $btnToggle.toggleClass('running', running)
+                      .attr({ 'aria-label': label, title: label });
+            $('body').toggleClass('paused', step > 1 && !running && accumulated > 0);
         }
 
-        $btnStart.on('click', function () {
-            if (startedAt !== null) return;
-            startedAt = Date.now();
+        // Đổi số giây mỗi lần lật: áp dụng ngay khi gõ (chờ 400ms để gõ xong
+        // số nhiều chữ số như 10), hoặc ngay khi Enter / rời ô nhập.
+        // Chỉ nhận số nguyên 1–30.
+        function applyStep(raw) {
+            const v = Number(raw);
+            if (!Number.isInteger(v) || v < STEP_MIN || v > STEP_MAX || v === step) return;
+            step = v;
+            try { localStorage.setItem(STEP_KEY, String(step)); } catch (e) {}
+            updateButtons();
+            render(true); // bỏ cú lật đang dở, hiện ngay theo nhịp mới
+        }
+        let stepTimer = null;
+        $stepInput.on('input', function () {
+            clearTimeout(stepTimer);
+            const raw = this.value;
+            stepTimer = setTimeout(function () { applyStep(raw); }, 400);
+        });
+        // Enter / rời ô: áp dụng ngay; sai thì trả về giá trị đang dùng.
+        $stepInput.on('change', function () {
+            clearTimeout(stepTimer);
+            applyStep(this.value);
+            this.value = step;
+        });
+        $stepInput.on('keydown', function (e) {
+            if (e.key === 'Enter') this.blur();
+        });
+        // Nút −/+ : giảm/tăng 1 giây, trong khoảng 1–30 (chạm biên thì bấm không đổi gì).
+        $stepDown.on('click', function () {
+            clearTimeout(stepTimer);
+            applyStep(step - 1);
+            $stepInput.val(step);
+        });
+        $stepUp.on('click', function () {
+            clearTimeout(stepTimer);
+            applyStep(step + 1);
+            $stepInput.val(step);
+        });
+
+        // Một nút: đang dừng thì chạy, đang chạy thì tạm dừng.
+        $btnToggle.on('click', function () {
+            if (startedAt === null) {
+                startedAt = Date.now();
+            } else {
+                accumulated += Date.now() - startedAt;
+                startedAt = null;
+                render();
+            }
             updateButtons();
         });
 
-        $btnPause.on('click', function () {
-            if (startedAt === null) return;
-            accumulated += Date.now() - startedAt;
-            startedAt = null;
-            render();
-            updateButtons();
+        // Đặt lại: chỉ hai thẻ to về 00 rồi đếm lại từ đầu; bộ đếm nhỏ vẫn chạy tiếp.
+        function resetCards() {
+            cardsOffset = elapsedMs();
+            minutesCard.jump('00');
+            secondsCard.jump('00');
+        }
+        $btnReset.on('click', resetCards);
+        // Bấm vào thẻ phút hoặc thẻ giây cũng là Đặt lại.
+        $('#minutes, #seconds').on('click', resetCards);
+
+        // Nút Dừng: hỏi xác nhận trước (đồng hồ vẫn chạy trong lúc hỏi).
+        const confirmStop = document.getElementById('confirmStop');
+        $btnStop.on('click', function () {
+            confirmStop.showModal();
+            $('#confirmNo').trigger('focus'); // Enter mặc định là Hủy cho an toàn
+        });
+        $('#confirmNo').on('click', function () { confirmStop.close(); });
+        // Bấm ra ngoài popup cũng là Hủy (Esc thì trình duyệt tự đóng).
+        $(confirmStop).on('click', function (e) {
+            if (e.target === confirmStop) confirmStop.close();
         });
 
-        $btnReset.on('click', function () {
+        $('#confirmYes').on('click', function () {
+            confirmStop.close();
             accumulated = 0;
             startedAt = null;
-            render();
+            cardsOffset = 0;
             updateButtons();
+            $elapsed.text('00:00');
+            minutesCard.jump('00'); // về 00 ngay lập tức
+            secondsCard.jump('00');
         });
 
         render();
         updateButtons();
-        setInterval(function () { if (startedAt !== null) render(); }, 200);
+        setInterval(function () { if (startedAt !== null) render(); }, 50);
     });
     </script>
 </body>
