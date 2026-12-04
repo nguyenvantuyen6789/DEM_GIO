@@ -375,7 +375,7 @@
         <div class="confirm-body">
             <label class="settings-label" for="limitInput">Tự động dừng sau số phút</label>
             <div class="limit-row" id="limitRow">
-                <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="60">
+                <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
             </div>
             <div class="controls">
@@ -661,7 +661,7 @@
         // Chỉ nhập số phút (0–999), giây luôn là :00. Trả về số giây, hoặc null nếu sai.
         function parseLimit(text) {
             text = text.trim();
-            if (text === '') return 0;
+            if (text === '') return 60 * 60; // để trống = về mặc định 60 phút
             const m = /^(\d{1,3})$/.exec(text);
             return m ? Number(m[1]) * 60 : null;
         }
