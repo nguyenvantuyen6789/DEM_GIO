@@ -48,17 +48,22 @@
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.04em;
         }
-        /* nút con mắt bên phải bộ đếm nhỏ; bộ đếm vẫn ở chính giữa */
+        /* 2 icon chế độ bên phải bộ đếm nhỏ; bộ đếm vẫn ở chính giữa.
+           Đi bộ = bộ đếm nhỏ ẩn, Tập tạ = bộ đếm nhỏ hiện.
+           Icon của chế độ không chọn bị gạch chéo. */
         .elapsed-row { position: relative; }
         .elapsed.hidden { visibility: hidden; } /* ẩn nhưng giữ chỗ, bố cục không nhảy */
-        #btnEye {
+        .mode-switch {
             position: absolute;
             left: 100%;
             top: 50%;
             transform: translateY(-50%);
-            margin-left: calc(var(--size) * 0.06);
-            padding: calc(var(--size) * 0.02);
-            font-size: calc(var(--size) * 0.18); /* to gấp đôi */
+            margin-left: calc(var(--size) * 0.05);
+            display: flex;
+        }
+        .mode-switch button {
+            padding: calc(var(--size) * 0.01);
+            font-size: calc(var(--size) * 0.18);
             line-height: 0;
             color: #8a8a8a;
             background: transparent;
@@ -66,11 +71,10 @@
             border-radius: 999px;
             cursor: pointer;
         }
-        #btnEye:active { color: #e8e8e8; }
-        @media (hover: hover) { #btnEye:hover { color: #e8e8e8; } }
-        #btnEye svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        #btnEye .eye-off, #btnEye.off .eye-on { display: none; }
-        #btnEye.off .eye-off { display: block; }
+        .mode-switch button.active { color: #e8e8e8; }
+        .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .mode-switch .slash { display: none; }
+        .mode-switch button:not(.active) .slash { display: inline; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
@@ -316,10 +320,14 @@
 <body>
     <div class="elapsed-row">
         <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
-        <button id="btnEye" type="button" aria-label="Ẩn bộ đếm nhỏ" title="Ẩn bộ đếm nhỏ">
-            <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/></svg>
-        </button>
+        <div class="mode-switch">
+            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ" title="Đi bộ: ẩn bộ đếm nhỏ">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+            <button id="modeGym" type="button" aria-label="Tập tạ: hiện bộ đếm nhỏ" title="Tập tạ: hiện bộ đếm nhỏ">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+        </div>
     </div>
 
     <div class="card" id="minutes" aria-label="Phút">
@@ -448,21 +456,20 @@
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
-        // Nút con mắt: ẩn/hiện bộ đếm nhỏ (bộ đếm vẫn chạy ngầm), lưu lại khi refresh.
+        // Chế độ: Đi bộ = ẩn bộ đếm nhỏ, Tập tạ = hiện bộ đếm nhỏ (bộ đếm vẫn chạy ngầm).
+        // Lưu lại khi refresh.
         const HIDE_KEY = 'flipclock.elapsedHidden';
-        const $btnEye = $('#btnEye');
         function setElapsedHidden(hidden) {
             $elapsed.toggleClass('hidden', hidden);
-            const label = hidden ? 'Hiện bộ đếm nhỏ' : 'Ẩn bộ đếm nhỏ';
-            $btnEye.toggleClass('off', hidden).attr({ 'aria-label': label, title: label });
+            $('#modeWalk').toggleClass('active', hidden).attr('aria-pressed', String(hidden));
+            $('#modeGym').toggleClass('active', !hidden).attr('aria-pressed', String(!hidden));
             try { localStorage.setItem(HIDE_KEY, hidden ? '1' : '0'); } catch (e) {}
         }
         let savedHidden = false;
         try { savedHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
         setElapsedHidden(savedHidden);
-        $btnEye.on('click', function () {
-            setElapsedHidden(!$elapsed.hasClass('hidden'));
-        });
+        $('#modeWalk').on('click', function () { setElapsedHidden(true); });
+        $('#modeGym').on('click', function () { setElapsedHidden(false); });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
