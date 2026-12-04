@@ -16,13 +16,16 @@
             --flip: 0.3s;              /* thời gian của mỗi nửa cú lật */
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
+        html, body { min-height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
+        html { height: 100%; }
         body {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: calc(var(--size) * 0.12);
+            /* cách mép trên/dưới 10px (cộng thêm vùng tai thỏ / thanh home trên iPhone) */
+            padding: calc(10px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             color: #bdbdbd;
             user-select: none;
