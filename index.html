@@ -24,6 +24,7 @@
         html { height: 100%; }
         /* tắt zoom khi chạm 2 lần liên tiếp trên Safari iPhone (vẫn zoom bằng 2 ngón được) */
         html, button, input, .card { touch-action: manipulation; }
+        button { -webkit-tap-highlight-color: transparent; }
         body {
             display: flex;
             flex-direction: column;
@@ -62,7 +63,7 @@
             cursor: pointer;
             transition: background 0.15s, opacity 0.15s;
         }
-        .controls button:hover:not(:disabled)  { background: #222; }
+        @media (hover: hover) { .controls button:hover:not(:disabled)  { background: #222; } }
         .controls button:active:not(:disabled) { background: #2c2c2c; }
         .controls button:disabled { opacity: 0.35; cursor: default; }
         /* ô nhập số giây mỗi lần lật */
@@ -100,7 +101,11 @@
             border: 0;
             border-radius: 999px;
         }
-        .controls .step button:hover { background: #eee; }
+        /* iPhone giữ trạng thái :hover sau khi chạm, nên mọi hiệu ứng :hover
+           chỉ bật khi có chuột thật (@media (hover: hover)) */
+        @media (hover: hover) {
+            .controls .step button:hover { background: #eee; }
+        }
         .controls .step button:active { background: #ddd; }
         .step .icon { width: 1em; height: 1em; }
         .step input::-webkit-outer-spin-button,
@@ -117,11 +122,11 @@
         #btnToggle.running .icon-play  { display: none; }
         #btnToggle.running .icon-pause { display: block; }
         #btnToggle { background: #30a674; border-color: #30a674; color: #fff; }
-        #btnToggle:hover  { background: #2b9568; border-color: #2b9568; }
+        @media (hover: hover) { #btnToggle:hover  { background: #2b9568; border-color: #2b9568; } }
         #btnToggle:active { background: #26855d; border-color: #26855d; }
         /* nút dừng: nền đỏ, icon trắng, lúc nào cũng bấm được */
         #btnStop { background: #e53935; border-color: #e53935; color: #fff; }
-        #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; }
+        @media (hover: hover) { #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; } }
         #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
 
         /* ---------- Thẻ lật ---------- */
@@ -219,10 +224,10 @@
         /* popup tự focus vào HUỶ; Safari mobile vẽ viền focus xanh lệch, nên bỏ viền */
         .confirm button:focus { outline: none; }
         #confirmNo  { background: #73a79c; border-color: #73a79c; color: #fff; }
-        #confirmNo:hover  { background: #66968b; border-color: #66968b; }
+        @media (hover: hover) { #confirmNo:hover  { background: #66968b; border-color: #66968b; } }
         #confirmNo:active { background: #59857b; border-color: #59857b; }
         #confirmYes { background: #9e110d; border-color: #9e110d; color: #fff; }
-        #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; }
+        @media (hover: hover) { #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; } }
         #confirmYes:active { background: #780d0a; border-color: #780d0a; }
     </style>
 </head>
