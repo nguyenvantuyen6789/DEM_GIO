@@ -174,6 +174,12 @@
            nhả tay mới trở lại bình thường */
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
         #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
+        /* nhấp nháy số 3 lần mỗi khi tròn 1 phút (khi bộ đếm nhỏ đang ẩn) */
+        .card.blink .half span { animation: blinkDigits 0.5s step-end 3; }
+        @keyframes blinkDigits {
+            0%   { opacity: 0; }
+            50%  { opacity: 1; }
+        }
         /* khe ngang chia đôi thẻ */
         .card::after {
             content: "";
@@ -369,6 +375,7 @@
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
+        let lastMinute = 0;    // số phút tròn của bộ đếm to đã báo nhấp nháy
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
@@ -428,6 +435,15 @@
                 flip = FAST_FLIP;
             }
             const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
+
+            // Mỗi khi bộ đếm to tròn thêm 1 phút (theo thời gian thực) mà bộ đếm
+            // nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
+            const minute = Math.floor((ms - cardsOffset) / 60000);
+            if (minute > lastMinute && startedAt !== null && $elapsed.hasClass('hidden')) {
+                blinkCards();
+            }
+            lastMinute = minute;
+
             if (instant) {
                 minutesCard.jump(mm);
                 secondsCard.jump(ss);
@@ -497,7 +513,17 @@
         });
 
         // Đặt lại: chỉ hai thẻ to về 00 rồi đếm lại từ đầu; bộ đếm nhỏ vẫn chạy tiếp.
+        function blinkCards() {
+            const $cards = $('#minutes, #seconds').removeClass('blink');
+            void $cards[0].offsetWidth; // khởi động lại animation
+            $cards.addClass('blink');
+        }
+        $('#minutes, #seconds').on('animationend', function (e) {
+            if (e.originalEvent.animationName === 'blinkDigits') $(this).removeClass('blink');
+        });
+
         function resetCards() {
+            lastMinute = 0;
             cardsOffset = elapsedMs();
             minutesCard.jump('00');
             secondsCard.jump('00');
@@ -532,6 +558,7 @@
             accumulated = 0;
             startedAt = null;
             cardsOffset = 0;
+            lastMinute = 0;
             updateButtons();
             $elapsed.text('00:00');
             minutesCard.jump('00'); // về 00 ngay lập tức
