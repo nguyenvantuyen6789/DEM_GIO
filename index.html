@@ -163,7 +163,7 @@
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
         .card {
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
-            --card-radius: calc(var(--card-size) * 0.14);
+            --card-radius: 0; /* góc vuông, không bo tròn */
             position: relative;
             width: var(--card-size);
             height: var(--card-size);
