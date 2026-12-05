@@ -21,6 +21,8 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { min-height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
         html { height: 100%; }
+        /* không kéo-để-tải-lại, không nảy khi vuốt chạm mép (Chrome Android; iPhone chặn thêm bằng JS) */
+        html, body { overscroll-behavior-y: none; }
         /* popup đang mở: trang và popup đều không cuộn dọc (không thanh cuộn, lăn chuột không cuộn) */
         html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscroll-behavior: none; }
         dialog { overflow: hidden; }
@@ -695,8 +697,20 @@
         function blockScrollWhilePopup(e) {
             if (document.querySelector('dialog[open]')) e.preventDefault();
         }
-        document.addEventListener('touchmove', blockScrollWhilePopup, { passive: false });
         document.addEventListener('wheel', blockScrollWhilePopup, { passive: false });
+        // Chặn kéo xuống để tải lại trang (lỡ tay sẽ mất thời gian đang đếm):
+        // đang ở đầu trang mà vuốt xuống thì bỏ qua cú vuốt. Popup mở thì chặn mọi cú vuốt.
+        let touchStartY = 0;
+        document.addEventListener('touchstart', function (e) {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (e.touches.length > 1) return; // để yên thao tác zoom 2 ngón
+            const pullingDown = e.touches[0].clientY > touchStartY;
+            if (document.querySelector('dialog[open]') || (pullingDown && window.scrollY <= 0)) {
+                e.preventDefault();
+            }
+        }, { passive: false });
         // popup đóng (bằng mọi cách) thì bỏ viền tròn và đưa nút 3 chấm về chỗ cũ
         settings.addEventListener('close', function () {
             $('#btnMenu').removeClass('open').insertBefore(settings);
