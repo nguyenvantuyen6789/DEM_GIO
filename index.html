@@ -22,7 +22,7 @@
         html, body { min-height: 100%; background: #000; overflow-x: hidden; } /* không cuộn ngang */
         html { height: 100%; }
         /* popup đang mở: trang và popup đều không cuộn dọc (không thanh cuộn, lăn chuột không cuộn) */
-        html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; }
+        html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscroll-behavior: none; }
         dialog { overflow: hidden; }
         /* tắt zoom khi chạm 2 lần liên tiếp trên Safari iPhone (vẫn zoom bằng 2 ngón được) */
         html, button, input, .card { touch-action: manipulation; }
@@ -691,6 +691,12 @@
             // làm sau showModal để ô nhập phút vẫn được focus trước
             $(this).addClass('open').appendTo(settings);
         });
+        // Popup đang mở: chặn vuốt/lăn cuộn trang (Safari iPhone bỏ qua overflow: hidden khi vuốt).
+        function blockScrollWhilePopup(e) {
+            if (document.querySelector('dialog[open]')) e.preventDefault();
+        }
+        document.addEventListener('touchmove', blockScrollWhilePopup, { passive: false });
+        document.addEventListener('wheel', blockScrollWhilePopup, { passive: false });
         // popup đóng (bằng mọi cách) thì bỏ viền tròn và đưa nút 3 chấm về chỗ cũ
         settings.addEventListener('close', function () {
             $('#btnMenu').removeClass('open').insertBefore(settings);
