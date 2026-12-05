@@ -315,6 +315,7 @@
             background: transparent;
             border: 0;
             outline: none;
+            caret-color: transparent; /* không hiện con trỏ nhấp nháy */
         }
         .limit-sec { color: #555; }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
@@ -693,13 +694,10 @@
         $('#limitRow').on('click', function (e) {
             if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
         });
-        // Bấm vào ô (ở bất cứ chỗ nào) thì con trỏ luôn nhảy về cuối số.
+        // Bấm vào ô (ở bất cứ chỗ nào) thì bôi đen toàn bộ số, gõ vào là thay luôn số cũ.
         $limitInput.on('focus click pointerup', function () {
             const el = this;
-            setTimeout(function () {
-                const end = el.value.length;
-                el.setSelectionRange(end, end);
-            }, 0);
+            setTimeout(function () { el.select(); }, 0);
         });
         $limitInput.on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
