@@ -282,6 +282,7 @@
             border-radius: 999px;
             cursor: pointer;
             z-index: 5;
+            min-width: 0; /* khi nằm trong popup không bị ".confirm button" kéo rộng */
         }
         #btnMenu:focus, #btnMenu:focus-visible { outline: none; } /* bỏ viền focus mặc định của trình duyệt */
         #btnMenu.open { box-shadow: 0 0 0 2px #8a8a8a; } /* viền tròn xám khi popup cài đặt đang mở */
@@ -678,13 +679,19 @@
         } catch (e) {}
 
         $('#btnMenu').on('click', function () {
+            // popup đang mở thì bấm nút 3 chấm = lưu rồi đóng
+            if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
             settings.showModal();
-            $(this).addClass('open');
+            // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
+            // làm sau showModal để ô nhập phút vẫn được focus trước
+            $(this).addClass('open').appendTo(settings);
         });
-        // popup đóng (bằng mọi cách) thì bỏ viền tròn ở nút 3 chấm
-        settings.addEventListener('close', function () { $('#btnMenu').removeClass('open'); });
+        // popup đóng (bằng mọi cách) thì bỏ viền tròn và đưa nút 3 chấm về chỗ cũ
+        settings.addEventListener('close', function () {
+            $('#btnMenu').removeClass('open').insertBefore(settings);
+        });
         // Bấm ra ngoài popup cũng lưu rồi đóng (giống nút Đóng).
         $(settings).on('click', function (e) {
             if (e.target === settings) saveAndClose();
