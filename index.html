@@ -190,6 +190,9 @@
             position: relative;
             width: var(--card-size);
             height: var(--card-size);
+            overflow: hidden; /* số đang trượt chỉ hiện trong thẻ */
+            border-radius: var(--card-radius);
+            background: var(--card);
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
             font-size: calc(var(--card-size) * 0.78);
@@ -202,39 +205,30 @@
         }
         /* hiệu ứng khi nhấn 2 lần vào thẻ: nền thẻ đó sáng lên suốt lúc giữ tay (giữ nguyên kích thước),
            nhả tay mới trở lại bình thường */
-        #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
-        #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
+        #minutes, #seconds { transition: background 0.15s ease-out; }
+        #minutes.pressed, #seconds.pressed { background: #2c2c2c; }
         /* nhấp nháy số 3 lần ở 0:45, 5:45, 10:45… (cách nhau 5 phút) (khi bộ đếm nhỏ đang ẩn) */
-        .card.blink .half span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
+        .card.blink .reel span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
         @keyframes blinkDigits {
             0%   { opacity: 0; }
             50%  { opacity: 1; }
         }
-        .half {
-            position: absolute;
-            left: 0; right: 0;
-            height: 50%;
-            overflow: hidden;
-            background: var(--card);
-        }
         /* cuộn số: số mới ở trên, số hiện tại ở dưới. Khi đổi số, cuộn trượt xuống
-           đúng 1 thẻ: số mới đi từ trên xuống, số cũ trượt ra phía dưới */
+           đúng 1 thẻ: số mới đi từ trên xuống, số cũ trượt ra phía dưới.
+           Thẻ là một khối liền (không chia đôi) nên không lộ đường nối ở giữa. */
         .reel {
             position: absolute;
             left: 0; right: 0;
-            height: 400%; /* 2 số, mỗi số cao bằng cả thẻ */
+            top: -100%;
+            height: 200%; /* 2 số, mỗi số cao bằng cả thẻ */
         }
-        .top .reel    { top: -200%; }
-        .bottom .reel { top: -300%; }
-        .half span {
+        .reel span {
             display: block;
             height: 50%;
             line-height: var(--card-size);
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
-        .top    { top: 0;    border-radius: var(--card-radius) var(--card-radius) 0 0; }
-        .bottom { bottom: 0; border-radius: 0 0 var(--card-radius) var(--card-radius); }
 
         .card.sliding .reel { animation: slideDown var(--slide) ease-in-out forwards; }
         /* chế độ chậm đang tạm dừng: đứng hình giữa lúc trượt */
@@ -368,13 +362,11 @@
     </div>
 
     <div class="card" id="minutes" aria-label="Phút">
-        <div class="half top"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
-        <div class="half bottom"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
+        <div class="reel"><span class="next">00</span><span class="cur">00</span></div>
     </div>
 
     <div class="card" id="seconds" aria-label="Giây">
-        <div class="half top"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
-        <div class="half bottom"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
+        <div class="reel"><span class="next">00</span><span class="cur">00</span></div>
     </div>
 
     <div class="controls main">
@@ -441,7 +433,7 @@
 
             // Trượt xong: số hiện tại = số mới và đưa cuộn về chỗ cũ
             // (làm cùng lúc nên không bị nháy).
-            $el.find('.top .reel').on('animationend', function (e) {
+            $el.find('.reel').on('animationend', function (e) {
                 if (e.originalEvent.animationName !== 'slideDown') return;
                 $cur.text(value);
                 $el.removeClass('sliding');
