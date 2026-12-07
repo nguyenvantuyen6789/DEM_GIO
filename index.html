@@ -241,11 +241,11 @@
         /* thanh dưới: 10 đoạn cao dần đều, đáy thẳng hàng.
            Đoạn 1 cao 0.04, mỗi đoạn sau cao hơn đoạn trước 0.02: 0.04, 0.06, 0.08, …, 0.22 */
         .minute-progress:not(.wide) {
-            /* mỗi đoạn rộng bằng một nửa so với trước, khe giữ nguyên:
-               rộng = (phần đoạn của thanh dài 1 thẻ) / 2 + tổng các khe (5 khe nhỏ + 4 khe nhóm) */
+            /* mỗi đoạn rộng bằng 1/4 so với ban đầu (đã chia đôi 2 lần), khe giữ nguyên:
+               rộng = (phần đoạn của thanh dài 1 thẻ) / 4 + tổng các khe (9 khe) */
             --group-gap: var(--seg-gap); /* 10 đoạn cách đều nhau (không chia nhóm) */
             --gaps: calc(5 * var(--seg-gap) + 4 * var(--group-gap));
-            width: calc((var(--size) - var(--gaps)) / 2 + var(--gaps));
+            width: calc((var(--size) - var(--gaps)) / 4 + var(--gaps));
             height: calc(var(--size) * 0.22); /* = đoạn cao nhất (đoạn 10) */
             align-items: flex-end;
             position: relative;
