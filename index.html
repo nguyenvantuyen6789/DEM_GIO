@@ -260,22 +260,18 @@
         }
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
         .minute-progress:not(.wide) .seg:nth-child(n) { border-radius: var(--seg-radius); }
+        /* Các đoạn do JS tạo (xem BAR_GROUPS): mỗi đoạn có thời lượng riêng, bề rộng tỉ lệ theo thời lượng
+           (flex-grow đặt trong JS), màu --c theo nhóm (đặt trong JS). */
         .seg {
-            flex: 1;
+            flex: 1 1 0;
             position: relative;
             overflow: hidden;
             background: #1e1e1e;
-            /* màu phần đã chạy theo từng nhóm (cả 2 thanh): đoạn 1–2 màu số, 3–4 #2fe31b, 5–6 #dbed11, 7–8 #f2cf07, 9–10 #d94625 */
-            --c: var(--digit);
         }
-        .seg:nth-child(odd)  { border-radius: var(--seg-radius) 0 0 var(--seg-radius); } /* đoạn đầu nhóm: bo trái */
-        .seg:nth-child(even) { border-radius: 0 var(--seg-radius) var(--seg-radius) 0; } /* đoạn sau nhóm: bo phải */
-        .seg:nth-child(odd):not(:first-child) { margin-left: calc(var(--group-gap) - var(--seg-gap)); }
-        .seg:nth-child(n+3)  { --c: #2fe31b; }
-        .seg:nth-child(n+5)  { --c: #dbed11; }
-        .seg:nth-child(n+7)  { --c: #f2cf07; }
-        .seg:nth-child(n+9)  { --c: #d94625; }
-        /* phần đã chạy của đoạn: đầy dần từ trái sang trong 6 giây */
+        .seg.g-start { border-top-left-radius: var(--seg-radius); border-bottom-left-radius: var(--seg-radius); }   /* đoạn đầu nhóm: bo trái */
+        .seg.g-end   { border-top-right-radius: var(--seg-radius); border-bottom-right-radius: var(--seg-radius); } /* đoạn cuối nhóm: bo phải */
+        .seg.g-start:not(:first-child) { margin-left: calc(var(--group-gap) - var(--seg-gap)); } /* khe giữa các nhóm */
+        /* phần đã chạy của đoạn: đầy dần từ trái sang trong thời lượng của đoạn */
         .seg i {
             position: absolute;
             inset: 0;
@@ -560,13 +556,33 @@
         const $btnStop = $('#btnStop');
         const $stepInput = $('#stepInput');
         const $elapsed = $('#elapsed');
-        // Mỗi thanh tiến trình có 10 đoạn; segFills[i] = phần tô của đoạn thứ i ở cả 2 thanh.
-        const SEGMENTS = 10;
+        // Thanh tiến trình: 5 nhóm, mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
+        // Thanh trên: chạy hết trong 60 phút; mỗi nhóm 12 phút = 4 đoạn 3 phút → 20 đoạn.
+        // Thanh dưới: chạy hết trong 5 phút; 10 đoạn 30 giây.
+        // Hết một vòng thì thanh về trống và chạy lại.
+        const GROUP_COLORS = ['var(--digit)', '#2fe31b', '#dbed11', '#f2cf07', '#d94625'];
+        const BAR_GROUPS = {
+            wide:   [[180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180]],
+            normal: [[30, 30], [30, 30], [30, 30], [30, 30], [30, 30]]
+        };
+        const BAR_PERIOD = { wide: 3600, normal: 300 }; // giây cho một vòng của mỗi thanh
+        const progressSegs = []; // { $fill, start, dur, period } (giây trong vòng của thanh)
         $('.minute-progress').each(function () {
-            for (let i = 0; i < SEGMENTS; i++) $(this).append('<span class="seg" style="--n:' + i + '"><i></i></span>');
+            const kind = $(this).hasClass('wide') ? 'wide' : 'normal';
+            const groups = BAR_GROUPS[kind], period = BAR_PERIOD[kind];
+            let start = 0, n = 0; // n = số thứ tự đoạn trong thanh (thanh dưới dùng để tính chiều cao)
+            groups.forEach((durs, g) => {
+                durs.forEach((dur, j) => {
+                    const cls = 'seg' + (j === 0 ? ' g-start' : '') + (j === durs.length - 1 ? ' g-end' : '');
+                    const $seg = $('<span class="' + cls + '"><i></i></span>')
+                        .css({ '--n': n, '--c': GROUP_COLORS[g], 'flex-grow': dur });
+                    $(this).append($seg);
+                    progressSegs.push({ $fill: $seg.children('i'), start, dur, period });
+                    start += dur;
+                    n++;
+                });
+            });
         });
-        const segFills = [];
-        for (let i = 0; i < SEGMENTS; i++) segFills.push($('.minute-progress .seg:nth-child(' + (i + 1) + ') i'));
         const $stepDown = $('#stepDown');
         const $stepUp = $('#stepUp');
         const STEP_MIN = 1, STEP_MAX = 30;
@@ -663,13 +679,15 @@
             // mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
             const marks = blinkMarks(ms - cardsOffset);
 
-            // Thanh tiến trình trên thẻ phút: phần đã qua của phút hiện tại (0 → đầy trong 60 giây).
-            const inMinute = (Math.max(0, ms - cardsOffset) % 60000) / 60000;
-            // Mỗi đoạn = 6 giây: đoạn đã qua thì đầy, đoạn đang chạy đầy một phần, đoạn sau thì trống.
-            for (let i = 0; i < SEGMENTS; i++) {
-                const f = Math.min(1, Math.max(0, inMinute * SEGMENTS - i));
-                segFills[i].css('transform', 'scaleX(' + f + ')');
-            }
+            // Thanh tiến trình trên thẻ phút, tính theo thời gian của hai thẻ to:
+            // mỗi thanh lấy phần đã qua trong vòng của nó (thanh trên 60 phút, thanh dưới 5 phút).
+            // Đoạn đã qua thì đầy, đoạn đang chạy đầy một phần, đoạn sau thì trống.
+            const cardsSec = Math.max(0, ms - cardsOffset) / 1000;
+            progressSegs.forEach(function (s) {
+                const t = cardsSec % s.period;
+                const f = Math.min(1, Math.max(0, (t - s.start) / s.dur));
+                s.$fill.css('transform', 'scaleX(' + f + ')');
+            });
             if (marks > lastBlink && startedAt !== null && $elapsed.hasClass('hidden')) {
                 blinkCards();
             }
