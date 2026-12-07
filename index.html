@@ -188,7 +188,7 @@
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
             --card-radius: calc(var(--card-size) * 0.14);
             position: relative;
-            top: calc(var(--size) * 0.06); /* hai thẻ dịch xuống một chút */
+            top: calc(var(--size) * 0.12); /* hai thẻ dịch xuống */
             width: var(--card-size);
             height: var(--card-size);
             overflow: hidden; /* số đang trượt chỉ hiện trong thẻ */
@@ -207,7 +207,7 @@
             position: relative;
             height: 0;
             margin-top: calc(var(--size) * -0.18);
-            top: calc(var(--size) * (0.09 + 0.06)); /* = mép trên thẻ phút (0.06 = độ dịch xuống của thẻ) */
+            top: calc(var(--size) * (0.09 + 0.06)); /* vị trí cố định của 2 thanh (không đi theo thẻ khi thẻ dịch xuống) */
         }
         .progress-stack {
             --bar-gap: calc(var(--size) * 0.05);  /* khoảng cách từ thanh dưới tới thẻ phút */
