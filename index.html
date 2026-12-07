@@ -14,7 +14,7 @@
             /* cạnh của mỗi thẻ số; dvh = chiều cao thật đang thấy (trừ thanh địa chỉ trên mobile) */
             --size: min(64vw, 30vh);
             --card: #151515;
-            --digit: #e8e8e8;
+            --digit: #dbdbdb;
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
         }
         @supports (height: 1dvh) {
@@ -70,7 +70,12 @@
             --gap: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.43 - 6px));
         }
         .mode-switch.left  { right: 100%; margin-right: var(--gap); }
-        .mode-switch.right { left: 100%;  margin-left: var(--gap); }
+        .mode-switch.right {
+            left: 100%;
+            /* bên phải có thêm mũi tên (0.54 ≈ nửa bộ đếm nhỏ + icon + mũi tên) */
+            --gap: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.54 - 6px));
+            margin-left: var(--gap);
+        }
         .mode-switch button {
             padding: calc(var(--size) * 0.01);
             font-size: calc(var(--size) * 0.18);
@@ -85,6 +90,12 @@
         .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .mode-switch .slash { display: none; }
         .mode-switch button:not(.active) .slash { display: inline; }
+        /* mũi tên cạnh icon đi bộ: lên = hai thẻ to đếm lên, xuống = đang đếm ngược */
+        #modeWalk { display: flex; align-items: center; }
+        .mode-switch svg.dir { width: 0.58em; }
+        #modeWalk .dir-down,
+        #modeWalk.down .dir-up { display: none; }
+        #modeWalk.down .dir-down { display: inline; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
@@ -182,15 +193,15 @@
             color: var(--digit);
         }
         #minutes, #seconds {
-            cursor: pointer; /* bấm vào thẻ = Đặt lại */
+            cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
             -webkit-touch-callout: none; /* giữ lâu trên iPhone không hiện menu */
         }
-        /* hiệu ứng khi bấm đặt lại: nền thẻ sáng lên suốt lúc giữ tay (giữ nguyên kích thước),
+        /* hiệu ứng khi nhấn 2 lần vào thẻ: nền thẻ đó sáng lên suốt lúc giữ tay (giữ nguyên kích thước),
            nhả tay mới trở lại bình thường */
         #minutes .half, #seconds .half { transition: background 0.15s ease-out; }
         #minutes.pressed .half, #seconds.pressed .half { background: #2c2c2c; }
-        /* nhấp nháy số 3 lần ở 0:40, 1:40, 2:40… (khi bộ đếm nhỏ đang ẩn) */
+        /* nhấp nháy số 3 lần ở 4:45, 9:45, 14:45… (cách nhau 5 phút) (khi bộ đếm nhỏ đang ẩn) */
         .card.blink .half span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
         @keyframes blinkDigits {
             0%   { opacity: 0; }
@@ -306,7 +317,7 @@
             border-radius: 0.4em;
             cursor: text;
         }
-        .limit-row:has(#limitInput.invalid) { border-color: #e53935; }
+        .limit-row:has(input.invalid) { border-color: #e53935; }
         #limitInput {
             font: inherit;
             font-variant-numeric: tabular-nums;
@@ -321,6 +332,27 @@
             caret-color: transparent; /* không hiện con trỏ nhấp nháy */
         }
         .limit-sec { color: #555; }
+        /* ô mã màu hex của số phút, giây: "#" cố định + 6 ký tự + ô xem trước màu */
+        .color-row { padding-left: 0.4em; }
+        #colorInput {
+            font: inherit;
+            width: 4.2em;
+            padding: 0;
+            color: #000;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: transparent;
+            border: 0;
+            outline: none;
+        }
+        .color-swatch {
+            width: 1em;
+            height: 1em;
+            margin-left: 0.3em;
+            border-radius: 0.2em;
+            border: 1px solid #999;
+            background: var(--digit);
+        }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
         #settingsSave:active { background: #26855d; border-color: #26855d; }
@@ -335,8 +367,9 @@
         </div>
         <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
         <div class="mode-switch right">
-            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ" title="Đi bộ: ẩn bộ đếm nhỏ">
+            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)" title="Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
+                <svg class="dir" viewBox="0 0 14 24" aria-hidden="true"><path class="dir-up" d="M7 19V5M2.5 9.5L7 5l4.5 4.5"/><path class="dir-down" d="M7 5v14M2.5 14.5L7 19l4.5-4.5"/></svg>
             </button>
         </div>
     </div>
@@ -380,6 +413,12 @@
             <div class="limit-row" id="limitRow">
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
+            </div>
+            <label class="settings-label" for="colorInput">Màu số phút, giây (mã hex)</label>
+            <div class="limit-row color-row" id="colorRow">
+                <span class="limit-sec">#</span>
+                <input id="colorInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DBDBDB">
+                <span class="color-swatch" aria-hidden="true"></span>
             </div>
             <div class="controls">
                 <button id="settingsSave" type="button">Đóng</button>
@@ -455,8 +494,11 @@
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
-        const BLINK_AT = 40000; // ms: nhấp nháy ở giây thứ 40 của mỗi phút
-        let lastMinute = 0;    // số mốc nhấp nháy (0:40, 1:40, …) đã báo
+        const BLINK_AT = 4 * 60000 + 45000; // ms: mốc nhấp nháy đầu tiên 4:45
+        const BLINK_EVERY = 5 * 60000;      // ms: sau đó cứ 5 phút một lần (9:45, 14:45, …)
+        // Số mốc nhấp nháy đã đi qua khi hai thẻ to đếm được cardsMs.
+        const blinkMarks = (cardsMs) => cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / BLINK_EVERY) + 1 : 0;
+        let lastBlink = 0;     // số mốc nhấp nháy (4:45, 9:45, …) đã báo
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
@@ -472,9 +514,26 @@
         let savedHidden = false;
         try { savedHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
         setElapsedHidden(savedHidden);
+        // Đếm ngược: hai thẻ to hiện 60:00 trừ đi thời gian đang chạy trên thẻ (thay cho số đếm lên).
+        // Đang ở chế độ đi bộ mà bấm lại icon đi bộ thì bật/tắt; chọn tập tạ thì tắt.
+        const COUNTDOWN_FROM = 60 * 60; // giây
+        let countdown = false;
+        function setCountdown(on) {
+            countdown = on;
+            const label = on ? 'Đi bộ: đang đếm ngược 60 phút (bấm lại để đếm lên)'
+                             : 'Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)';
+            $('#modeWalk').toggleClass('down', on).attr({ 'aria-label': label, title: label });
+            render(true); // đổi số ngay, không trượt
+        }
         // Bấm icon nào thì chọn chế độ của icon đó.
-        $('#modeGym').on('click', function () { setElapsedHidden(false); });  // tập tạ: hiện bộ đếm nhỏ
-        $('#modeWalk').on('click', function () { setElapsedHidden(true); });  // đi bộ: ẩn bộ đếm nhỏ
+        $('#modeGym').on('click', function () {  // tập tạ: hiện bộ đếm nhỏ, thẻ to đếm lên
+            setElapsedHidden(false);
+            if (countdown) setCountdown(false);
+        });
+        $('#modeWalk').on('click', function () { // đi bộ: ẩn bộ đếm nhỏ; bấm lại = bật/tắt đếm ngược
+            if ($elapsed.hasClass('hidden')) setCountdown(!countdown);
+            else setElapsedHidden(true);
+        });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
@@ -515,17 +574,17 @@
                 total = Math.floor((ms - cardsOffset) / 1000);
                 slide = FAST_SLIDE;
             }
-            const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
+            // Đếm ngược: hiện 60:00 trừ đi số đang chạy; quá 60 phút thì đứng ở 00:00.
+            const shown = countdown ? Math.max(0, COUNTDOWN_FROM - total) : total;
+            const mm = pad(Math.floor(shown / 60)), ss = pad(shown % 60);
 
-            // Mỗi khi bộ đếm to chạm giây thứ 40 của mỗi phút (0:40, 1:40, 2:40, …,
-            // theo thời gian thực) mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
-            // minute = số mốc :40 đã đi qua.
-            const cardsMs = ms - cardsOffset;
-            const minute = cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / 60000) + 1 : 0;
-            if (minute > lastMinute && startedAt !== null && $elapsed.hasClass('hidden')) {
+            // Mỗi khi bộ đếm to chạm 4:45, 9:45, 14:45, … (cách nhau 5 phút, theo thời gian thực)
+            // mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
+            const marks = blinkMarks(ms - cardsOffset);
+            if (marks > lastBlink && startedAt !== null && $elapsed.hasClass('hidden')) {
                 blinkCards();
             }
-            lastMinute = minute;
+            lastBlink = marks;
 
             if (instant) {
                 minutesCard.jump(mm);
@@ -606,17 +665,32 @@
         });
 
         function resetCards() {
-            lastMinute = 0;
+            lastBlink = 0;
             cardsOffset = elapsedMs();
-            minutesCard.jump('00');
-            secondsCard.jump('00');
+            render(true); // về 00:00 (đang đếm ngược thì 60:00) ngay, không trượt
         }
-        // Chạm/nhấn vào thẻ phút hoặc thẻ giây là Đặt lại ngay lúc nhấn xuống (không chờ nhả tay).
-        // Giữ tay: nền cả hai thẻ sáng lên; nhả tay (ở bất cứ đâu) mới trở lại.
+        // Cộng thêm 1 phút cho hai thẻ to (bộ đếm nhỏ không đổi), hiện ngay không trượt.
+        function addMinute() {
+            cardsOffset -= 60000;
+            // Coi mốc nhấp nháy vừa nhảy qua là đã báo, để không nhấp nháy ngay lúc cộng.
+            lastBlink = blinkMarks(elapsedMs() - cardsOffset);
+            render(true);
+        }
+        // Chạm/nhấn 2 lần liên tiếp vào thẻ giây = Đặt lại, vào thẻ phút = cộng 1 phút.
+        // Làm ngay lúc nhấn xuống lần thứ 2 (không chờ nhả tay).
+        // Giữ tay: nền thẻ vừa nhấn sáng lên; nhả tay (ở bất cứ đâu) mới trở lại.
+        const DOUBLE_TAP_MS = 400;
+        let lastTap = { id: null, time: 0 };
         $('#minutes, #seconds').on('pointerdown', function (e) {
             if (e.button !== 0) return; // chỉ chuột trái / chạm tay
-            resetCards();
-            $('#minutes, #seconds').addClass('pressed');
+            const now = Date.now();
+            if (lastTap.id !== this.id || now - lastTap.time > DOUBLE_TAP_MS) {
+                lastTap = { id: this.id, time: now }; // lần nhấn thứ nhất: chờ lần thứ 2
+                return;
+            }
+            lastTap = { id: null, time: 0 };
+            if (this.id === 'seconds') resetCards(); else addMinute();
+            $(this).addClass('pressed');
         });
         $(document).on('pointerup pointercancel', function () {
             $('#minutes, #seconds').removeClass('pressed');
@@ -646,11 +720,9 @@
             accumulated = 0;
             startedAt = null;
             cardsOffset = 0;
-            lastMinute = 0;
+            lastBlink = 0;
             updateButtons();
-            $elapsed.text('00:00');
-            minutesCard.jump('00'); // về 00 ngay lập tức
-            secondsCard.jump('00');
+            render(true); // bộ đếm nhỏ và hai thẻ về 00:00 (đang đếm ngược thì 60:00) ngay lập tức
         }
 
         // ----- Cài đặt: tự động dừng sau một khoảng thời gian (mặc định 60:00) -----
@@ -673,11 +745,42 @@
             if (saved !== null && /^\d+$/.test(saved)) limitSec = Math.floor(Number(saved) / 60) * 60;
         } catch (e) {}
 
+        // ----- Cài đặt: màu số phút, giây (mã hex, mặc định DBDBDB) -----
+        const COLOR_KEY = 'flipclock.digitColor';
+        const DEFAULT_COLOR = 'dbdbdb';
+        const $colorInput = $('#colorInput');
+        // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
+        // Trả về mã 6 hoặc 3 ký tự viết thường (không có "#"), hoặc null nếu sai.
+        function parseColor(text) {
+            text = text.trim().replace(/^#/, '');
+            if (text === '') return DEFAULT_COLOR;
+            return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) ? text.toLowerCase() : null;
+        }
+        function applyColor(hex) {
+            document.documentElement.style.setProperty('--digit', '#' + hex);
+        }
+        let digitColor = DEFAULT_COLOR;
+        try {
+            const saved = parseColor(localStorage.getItem(COLOR_KEY) || '');
+            if (saved !== null) digitColor = saved;
+        } catch (e) {}
+        applyColor(digitColor);
+        // Gõ tới đâu xem trước tới đó (chỉ khi mã đã hợp lệ); đóng popup mới lưu.
+        $colorInput.on('input', function () {
+            $(this).removeClass('invalid');
+            const hex = parseColor(this.value);
+            if (hex !== null) applyColor(hex);
+        });
+        $('#colorRow').on('click', function (e) {
+            if (e.target !== $colorInput[0]) $colorInput.trigger('focus');
+        });
+
         $('#btnMenu').on('click', function () {
             // popup đang mở thì bấm nút 3 chấm = lưu rồi đóng
             if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
+            $colorInput.val(digitColor.toUpperCase()).removeClass('invalid');
             settings.showModal();
             // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
             // làm sau showModal để ô nhập phút vẫn được focus trước
@@ -720,19 +823,26 @@
             if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
         });
         // Bấm vào ô (ở bất cứ chỗ nào) thì bôi đen toàn bộ số, gõ vào là thay luôn số cũ.
-        $limitInput.on('focus click pointerup', function () {
+        $limitInput.add($colorInput).on('focus click pointerup', function () {
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
-        $limitInput.on('keydown', function (e) {
+        $limitInput.add($colorInput).on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
-        // Lưu số phút rồi đóng popup; nhập sai thì báo viền đỏ và giữ popup mở.
+        // Lưu số phút và màu rồi đóng popup; ô nào nhập sai thì báo viền đỏ và giữ popup mở.
         function saveAndClose() {
             const sec = parseLimit($limitInput.val());
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
+            const hex = parseColor($colorInput.val());
+            if (hex === null) { $colorInput.addClass('invalid').trigger('focus'); return; }
             limitSec = sec;
-            try { localStorage.setItem(LIMIT_KEY, String(limitSec)); } catch (e) {}
+            digitColor = hex;
+            applyColor(digitColor);
+            try {
+                localStorage.setItem(LIMIT_KEY, String(limitSec));
+                localStorage.setItem(COLOR_KEY, digitColor);
+            } catch (e) {}
             settings.close();
         }
         $('#settingsSave').on('click', saveAndClose);
