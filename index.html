@@ -248,6 +248,8 @@
             width: calc((var(--size) - var(--gaps)) / 2 + var(--gaps));
             height: calc(var(--size) * 0.22); /* = đoạn cao nhất (đoạn 10) */
             align-items: flex-end;
+            position: relative;
+            top: calc(var(--size) * 0.12); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
         }
         .minute-progress:not(.wide) .seg {
             /* --n = số thứ tự đoạn 0…9 (đặt trong JS) */
