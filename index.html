@@ -239,7 +239,7 @@
             --group-gap: calc(var(--size) * 0.012 * 1.2);
         }
         /* thanh dưới: 10 đoạn cao dần đều, đáy thẳng hàng.
-           Đoạn 1 cao 0.04, mỗi đoạn sau cao hơn đoạn trước 0.02: 0.04, 0.06, 0.08, …, 0.22 */
+           Đoạn 1 cao 0.04 cạnh thẻ, mỗi đoạn sau cao hơn đoạn trước đúng 6px. */
         .minute-progress:not(.wide) {
             /* 10 đoạn cách đều nhau (không chia nhóm), khe rộng gấp 3 khe cũ (0.012 → 0.036).
                Tổng bề rộng 10 đoạn giữ cố định = (1 - 9 × 0.012) / 4 = 0.223 cạnh thẻ;
@@ -247,14 +247,14 @@
             --seg-gap: calc(var(--size) * 0.036);
             --group-gap: var(--seg-gap);
             width: calc(var(--size) * 0.223 + 9 * var(--seg-gap));
-            height: calc(var(--size) * 0.22); /* = đoạn cao nhất (đoạn 10) */
+            height: calc(var(--size) * 0.04 + 9 * 6px); /* = đoạn cao nhất (đoạn 10) */
             align-items: flex-end;
             position: relative;
             top: calc(var(--size) * 0.16); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
         }
         .minute-progress:not(.wide) .seg {
             /* --n = số thứ tự đoạn 0…9 (đặt trong JS) */
-            height: calc(var(--size) * (0.04 + 0.02 * var(--n)));
+            height: calc(var(--size) * 0.04 + 6px * var(--n));
         }
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
         .minute-progress:not(.wide) .seg:nth-child(n) { border-radius: var(--seg-radius); }
