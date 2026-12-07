@@ -265,22 +265,16 @@
             position: relative;
             overflow: hidden;
             background: #1e1e1e;
-            /* màu phần đã chạy theo từng nhóm: đoạn 1–2 màu số, 3–4 #2fe31b, 5–8 #6bb82c, 9–10 #f7cb07 */
+            /* màu phần đã chạy theo từng nhóm (cả 2 thanh): đoạn 1–2 màu số, 3–4 #2fe31b, 5–6 #dbed11, 7–8 #f2cf07, 9–10 #d94625 */
             --c: var(--digit);
         }
         .seg:nth-child(odd)  { border-radius: var(--seg-radius) 0 0 var(--seg-radius); } /* đoạn đầu nhóm: bo trái */
         .seg:nth-child(even) { border-radius: 0 var(--seg-radius) var(--seg-radius) 0; } /* đoạn sau nhóm: bo phải */
         .seg:nth-child(odd):not(:first-child) { margin-left: calc(var(--group-gap) - var(--seg-gap)); }
         .seg:nth-child(n+3)  { --c: #2fe31b; }
-        .seg:nth-child(n+5)  { --c: #6bb82c; }
-        .seg:nth-child(n+9)  { --c: #f7cb07; }
-        /* riêng thanh trên: đoạn 5–6 màu #dbed11, đoạn 7–8 màu #f2cf07, đoạn 9–10 màu #d94625 */
-        .minute-progress.wide .seg:nth-child(5),
-        .minute-progress.wide .seg:nth-child(6) { --c: #dbed11; }
-        .minute-progress.wide .seg:nth-child(7),
-        .minute-progress.wide .seg:nth-child(8) { --c: #f2cf07; }
-        .minute-progress.wide .seg:nth-child(9),
-        .minute-progress.wide .seg:nth-child(10) { --c: #d94625; }
+        .seg:nth-child(n+5)  { --c: #dbed11; }
+        .seg:nth-child(n+7)  { --c: #f2cf07; }
+        .seg:nth-child(n+9)  { --c: #d94625; }
         /* phần đã chạy của đoạn: đầy dần từ trái sang trong 6 giây */
         .seg i {
             position: absolute;
