@@ -213,13 +213,21 @@
             margin-bottom: calc(var(--size) * -0.09 - var(--bar-h));
             background: #1e1e1e;
             overflow: hidden;
-            /* chia thành 10 đoạn như nét đứt: mỗi ô mặt nạ = 1 đoạn + 1 khe hở;
-               ô rộng (100% + khe) / 10 nên khe của đoạn cuối rơi ra ngoài thanh */
-            --seg-gap: calc(var(--size) * 0.015);
-            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--seg-gap)), transparent 0);
-                    mask-image: linear-gradient(to right, #000 calc(100% - var(--seg-gap)), transparent 0);
-            -webkit-mask-size: calc((100% + var(--seg-gap)) / 10) 100%;
-                    mask-size: calc((100% + var(--seg-gap)) / 10) 100%;
+            /* chia thành 10 đoạn như nét đứt, cứ 2 đoạn một nhóm:
+               trong nhóm cách nhau khe nhỏ, giữa các nhóm cách khe rộng hơn.
+               Mỗi ô mặt nạ = 1 nhóm (đoạn + khe nhỏ + đoạn + khe rộng); ô rộng (100% + khe rộng) / 5
+               nên khe rộng của nhóm cuối rơi ra ngoài thanh */
+            --seg-gap: calc(var(--size) * 0.012);   /* khe giữa 2 đoạn trong nhóm */
+            --group-gap: calc(var(--size) * 0.04);  /* khe giữa các nhóm */
+            --seg-mask: linear-gradient(to right,
+                #000 calc((100% - var(--seg-gap) - var(--group-gap)) / 2),
+                transparent 0 calc((100% + var(--seg-gap) - var(--group-gap)) / 2),
+                #000 0 calc(100% - var(--group-gap)),
+                transparent 0);
+            -webkit-mask-image: var(--seg-mask);
+                    mask-image: var(--seg-mask);
+            -webkit-mask-size: calc((100% + var(--group-gap)) / 5) 100%;
+                    mask-size: calc((100% + var(--group-gap)) / 5) 100%;
             -webkit-mask-repeat: repeat-x;
                     mask-repeat: repeat-x;
         }
