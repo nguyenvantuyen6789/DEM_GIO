@@ -15,6 +15,7 @@
             --size: min(64vw, 30vh);
             --card: #151515;
             --digit: #dbdbdb;
+            --mark: #dbdbdb;           /* màu số mốc (0), (5), … bên phải thanh dưới */
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
         }
         @supports (height: 1dvh) {
@@ -56,11 +57,10 @@
         }
         /* 2 icon chế độ hai bên bộ đếm nhỏ: tập tạ bên trái, đi bộ bên phải;
            bộ đếm vẫn ở chính giữa.
-           Đi bộ = bộ đếm nhỏ ẩn, Tập tạ = bộ đếm nhỏ hiện.
+           Bộ đếm nhỏ luôn hiện ở cả 2 chế độ.
            Icon của chế độ không chọn bị gạch chéo. */
         /* hàng trên (quả tạ, bộ đếm nhỏ, đi bộ) dịch lên một chút; hai thẻ to giữ nguyên chỗ */
         .elapsed-row { position: relative; top: calc(var(--size) * -0.35); }
-        .elapsed.hidden { visibility: hidden; } /* ẩn nhưng giữ chỗ, bố cục không nhảy */
         .mode-switch {
             position: absolute;
             top: 50%;
@@ -184,6 +184,8 @@
 
         /* ---------- Thẻ số ---------- */
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
+        /* thẻ phút ẩn đi, chỉ để lại thẻ giây (thẻ phút vẫn chạy ngầm trong code) */
+        #minutes { display: none; }
         .card {
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
             --card-radius: calc(var(--card-size) * 0.14);
@@ -271,6 +273,20 @@
         .seg.g-start { border-top-left-radius: var(--seg-radius); border-bottom-left-radius: var(--seg-radius); }   /* đoạn đầu nhóm: bo trái */
         .seg.g-end   { border-top-right-radius: var(--seg-radius); border-bottom-right-radius: var(--seg-radius); } /* đoạn cuối nhóm: bo phải */
         .seg.g-start:not(:first-child) { margin-left: calc(var(--group-gap) - var(--seg-gap)); } /* khe giữa các nhóm */
+        /* mốc 5 phút bên phải đoạn 10 của thanh dưới: (0), (5), (10), … */
+        .bar-mark {
+            position: absolute;
+            left: 100%;
+            bottom: 0;
+            margin-left: calc(var(--size) * 0.04);
+            font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
+            font-weight: 500;
+            font-size: calc(var(--size) * 0.08);
+            line-height: 1;
+            color: var(--mark);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
         /* phần đã chạy của đoạn: đầy dần từ trái sang trong thời lượng của đoạn */
         .seg i {
             position: absolute;
@@ -288,7 +304,7 @@
            nhả tay mới trở lại bình thường */
         #minutes, #seconds { transition: background 0.15s ease-out; }
         #minutes.pressed, #seconds.pressed { background: #2c2c2c; }
-        /* nhấp nháy số 3 lần ở 0:45, 5:45, 10:45… (cách nhau 5 phút) (khi bộ đếm nhỏ đang ẩn) */
+        /* nhấp nháy số 3 lần ở 0:45, 5:45, 10:45… (cách nhau 5 phút) (khi đang ở chế độ đi bộ) */
         .card.blink .reel span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
         @keyframes blinkDigits {
             0%   { opacity: 0; }
@@ -402,7 +418,7 @@
         .limit-sec { color: #555; }
         /* ô mã màu hex của số phút, giây: "#" cố định + 6 ký tự + ô xem trước màu */
         .color-row { padding-left: 0.4em; }
-        #colorInput {
+        .color-row input {
             font: inherit;
             width: 4.2em;
             padding: 0;
@@ -421,6 +437,7 @@
             border: 1px solid #999;
             background: var(--digit);
         }
+        #markColorRow .color-swatch { background: var(--mark); }
         #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
         #settingsSave:active { background: #26855d; border-color: #26855d; }
@@ -429,13 +446,13 @@
 <body>
     <div class="elapsed-row">
         <div class="mode-switch left">
-            <button id="modeGym" type="button" aria-label="Tập tạ: hiện bộ đếm nhỏ" title="Tập tạ: hiện bộ đếm nhỏ">
+            <button id="modeGym" type="button" aria-label="Tập tạ" title="Tập tạ">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/><path class="slash" d="M3 3l18 18"/></svg>
             </button>
         </div>
         <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
         <div class="mode-switch right">
-            <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)" title="Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)">
+            <button id="modeWalk" type="button" aria-label="Đi bộ (bấm lại để đếm ngược 60 phút)" title="Đi bộ (bấm lại để đếm ngược 60 phút)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
                 <svg class="dir" viewBox="0 0 14 24" aria-hidden="true"><path class="dir-up" d="M7 19V5M2.5 9.5L7 5l4.5 4.5"/><path class="dir-down" d="M7 5v14M2.5 14.5L7 19l4.5-4.5"/></svg>
             </button>
@@ -488,6 +505,12 @@
             <div class="limit-row color-row" id="colorRow">
                 <span class="limit-sec">#</span>
                 <input id="colorInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DBDBDB">
+                <span class="color-swatch" aria-hidden="true"></span>
+            </div>
+            <label class="settings-label" for="markColorInput">Màu số mốc (0), (5), … (mã hex)</label>
+            <div class="limit-row color-row" id="markColorRow">
+                <span class="limit-sec">#</span>
+                <input id="markColorInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DBDBDB">
                 <span class="color-swatch" aria-hidden="true"></span>
             </div>
             <div class="controls">
@@ -583,6 +606,8 @@
                 });
             });
         });
+        // Mốc 5 phút bên phải thanh dưới: số phút tròn 5 đã đi qua (0:00–4:59 → (0), 5:00–9:59 → (5), …).
+        const $barMark = $('<span class="bar-mark">(0)</span>').appendTo('.minute-progress:not(.wide)');
         const $stepDown = $('#stepDown');
         const $stepUp = $('#stepUp');
         const STEP_MIN = 1, STEP_MAX = 30;
@@ -599,18 +624,20 @@
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
-        // Chế độ: Đi bộ = ẩn bộ đếm nhỏ, Tập tạ = hiện bộ đếm nhỏ (bộ đếm vẫn chạy ngầm).
-        // Lưu lại khi refresh.
-        const HIDE_KEY = 'flipclock.elapsedHidden';
-        function setElapsedHidden(hidden) {
-            $elapsed.toggleClass('hidden', hidden);
-            $('#modeWalk').toggleClass('active', hidden).attr('aria-pressed', String(hidden));
-            $('#modeGym').toggleClass('active', !hidden).attr('aria-pressed', String(!hidden));
-            try { localStorage.setItem(HIDE_KEY, hidden ? '1' : '0'); } catch (e) {}
+        // Chế độ: Đi bộ / Tập tạ. Bộ đếm nhỏ luôn hiện ở cả 2 chế độ.
+        // Đi bộ: có nhấp nháy ở các mốc và bấm lại icon để bật/tắt đếm ngược.
+        // Lưu lại khi refresh (giữ tên khoá cũ để không mất lựa chọn đã lưu).
+        const MODE_KEY = 'flipclock.elapsedHidden'; // '1' = đi bộ
+        let walkMode = false;
+        function setWalkMode(on) {
+            walkMode = on;
+            $('#modeWalk').toggleClass('active', on).attr('aria-pressed', String(on));
+            $('#modeGym').toggleClass('active', !on).attr('aria-pressed', String(!on));
+            try { localStorage.setItem(MODE_KEY, on ? '1' : '0'); } catch (e) {}
         }
-        let savedHidden = false;
-        try { savedHidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
-        setElapsedHidden(savedHidden);
+        let savedWalk = false;
+        try { savedWalk = localStorage.getItem(MODE_KEY) === '1'; } catch (e) {}
+        setWalkMode(savedWalk);
         // Đếm ngược: hai thẻ to hiện 60:00 trừ đi thời gian đang chạy trên thẻ (thay cho số đếm lên).
         // Đang ở chế độ đi bộ mà bấm lại icon đi bộ thì bật/tắt; chọn tập tạ thì tắt.
         const COUNTDOWN_FROM = 60 * 60; // giây
@@ -618,18 +645,18 @@
         function setCountdown(on) {
             countdown = on;
             const label = on ? 'Đi bộ: đang đếm ngược 60 phút (bấm lại để đếm lên)'
-                             : 'Đi bộ: ẩn bộ đếm nhỏ (bấm lại để đếm ngược 60 phút)';
+                             : 'Đi bộ (bấm lại để đếm ngược 60 phút)';
             $('#modeWalk').toggleClass('down', on).attr({ 'aria-label': label, title: label });
             render(true); // đổi số ngay, không trượt
         }
         // Bấm icon nào thì chọn chế độ của icon đó.
-        $('#modeGym').on('click', function () {  // tập tạ: hiện bộ đếm nhỏ, thẻ to đếm lên
-            setElapsedHidden(false);
+        $('#modeGym').on('click', function () {  // tập tạ: thẻ to đếm lên
+            setWalkMode(false);
             if (countdown) setCountdown(false);
         });
-        $('#modeWalk').on('click', function () { // đi bộ: ẩn bộ đếm nhỏ; bấm lại = bật/tắt đếm ngược
-            if ($elapsed.hasClass('hidden')) setCountdown(!countdown);
-            else setElapsedHidden(true);
+        $('#modeWalk').on('click', function () { // đi bộ; bấm lại = bật/tắt đếm ngược
+            if (walkMode) setCountdown(!countdown);
+            else setWalkMode(true);
         });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
@@ -676,7 +703,7 @@
             const mm = pad(Math.floor(shown / 60)), ss = pad(shown % 60);
 
             // Mỗi khi bộ đếm to chạm 0:45, 5:45, 10:45, … (cách nhau 5 phút, theo thời gian thực)
-            // mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
+            // mà đang ở chế độ đi bộ thì cho số nhấp nháy 3 lần.
             const marks = blinkMarks(ms - cardsOffset);
 
             // Thanh tiến trình trên thẻ phút, tính theo thời gian của hai thẻ to:
@@ -688,7 +715,9 @@
                 const f = Math.min(1, Math.max(0, (t - s.start) / s.dur));
                 s.$fill.css('transform', 'scaleX(' + f + ')');
             });
-            if (marks > lastBlink && startedAt !== null && $elapsed.hasClass('hidden')) {
+            const markText = '(' + Math.floor(cardsSec / 300) * 5 + ')';
+            if ($barMark.text() !== markText) $barMark.text(markText);
+            if (marks > lastBlink && startedAt !== null && walkMode) {
                 blinkCards();
             }
             lastBlink = marks;
@@ -852,10 +881,13 @@
             if (saved !== null && /^\d+$/.test(saved)) limitSec = Math.floor(Number(saved) / 60) * 60;
         } catch (e) {}
 
-        // ----- Cài đặt: màu số phút, giây (mã hex, mặc định DBDBDB) -----
-        const COLOR_KEY = 'flipclock.digitColor';
+        // ----- Cài đặt màu (mã hex, mặc định DBDBDB): số phút, giây và số mốc (0), (5), … -----
         const DEFAULT_COLOR = 'dbdbdb';
-        const $colorInput = $('#colorInput');
+        const colorSettings = [
+            { key: 'flipclock.digitColor', cssVar: '--digit', $input: $('#colorInput'),     $row: $('#colorRow') },
+            { key: 'flipclock.markColor',  cssVar: '--mark',  $input: $('#markColorInput'), $row: $('#markColorRow') }
+        ];
+        const $colorInputs = $('#colorInput, #markColorInput');
         // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
         // Trả về mã 6 hoặc 3 ký tự viết thường (không có "#"), hoặc null nếu sai.
         function parseColor(text) {
@@ -863,23 +895,26 @@
             if (text === '') return DEFAULT_COLOR;
             return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) ? text.toLowerCase() : null;
         }
-        function applyColor(hex) {
-            document.documentElement.style.setProperty('--digit', '#' + hex);
+        function applyColor(c, hex) {
+            document.documentElement.style.setProperty(c.cssVar, '#' + hex);
         }
-        let digitColor = DEFAULT_COLOR;
-        try {
-            const saved = parseColor(localStorage.getItem(COLOR_KEY) || '');
-            if (saved !== null) digitColor = saved;
-        } catch (e) {}
-        applyColor(digitColor);
-        // Gõ tới đâu xem trước tới đó (chỉ khi mã đã hợp lệ); đóng popup mới lưu.
-        $colorInput.on('input', function () {
-            $(this).removeClass('invalid');
-            const hex = parseColor(this.value);
-            if (hex !== null) applyColor(hex);
-        });
-        $('#colorRow').on('click', function (e) {
-            if (e.target !== $colorInput[0]) $colorInput.trigger('focus');
+        colorSettings.forEach(function (c) {
+            c.value = DEFAULT_COLOR;
+            try {
+                const saved = parseColor(localStorage.getItem(c.key) || '');
+                if (saved !== null) c.value = saved;
+            } catch (e) {}
+            applyColor(c, c.value);
+            // Gõ tới đâu xem trước tới đó (chỉ khi mã đã hợp lệ); đóng popup mới lưu.
+            c.$input.on('input', function () {
+                $(this).removeClass('invalid');
+                const hex = parseColor(this.value);
+                if (hex !== null) applyColor(c, hex);
+            });
+            // Bấm vào khung (kể cả "#" và ô màu) cũng là bấm vào ô nhập.
+            c.$row.on('click', function (e) {
+                if (e.target !== c.$input[0]) c.$input.trigger('focus');
+            });
         });
 
         $('#btnMenu').on('click', function () {
@@ -887,7 +922,7 @@
             if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
-            $colorInput.val(digitColor.toUpperCase()).removeClass('invalid');
+            colorSettings.forEach(function (c) { c.$input.val(c.value.toUpperCase()).removeClass('invalid'); });
             settings.showModal();
             // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
             // làm sau showModal để ô nhập phút vẫn được focus trước
@@ -930,25 +965,28 @@
             if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
         });
         // Bấm vào ô (ở bất cứ chỗ nào) thì bôi đen toàn bộ số, gõ vào là thay luôn số cũ.
-        $limitInput.add($colorInput).on('focus click pointerup', function () {
+        $limitInput.add($colorInputs).on('focus click pointerup', function () {
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
-        $limitInput.add($colorInput).on('keydown', function (e) {
+        $limitInput.add($colorInputs).on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
         // Lưu số phút và màu rồi đóng popup; ô nào nhập sai thì báo viền đỏ và giữ popup mở.
         function saveAndClose() {
             const sec = parseLimit($limitInput.val());
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
-            const hex = parseColor($colorInput.val());
-            if (hex === null) { $colorInput.addClass('invalid').trigger('focus'); return; }
+            const hexes = [];
+            for (const c of colorSettings) {
+                const hex = parseColor(c.$input.val());
+                if (hex === null) { c.$input.addClass('invalid').trigger('focus'); return; }
+                hexes.push(hex);
+            }
             limitSec = sec;
-            digitColor = hex;
-            applyColor(digitColor);
+            colorSettings.forEach(function (c, i) { c.value = hexes[i]; applyColor(c, c.value); });
             try {
                 localStorage.setItem(LIMIT_KEY, String(limitSec));
-                localStorage.setItem(COLOR_KEY, digitColor);
+                colorSettings.forEach(function (c) { localStorage.setItem(c.key, c.value); });
             } catch (e) {}
             settings.close();
         }
