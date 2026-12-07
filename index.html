@@ -199,6 +199,28 @@
             font-size: calc(var(--card-size) * 0.78);
             color: var(--digit);
         }
+        /* thanh tiến trình ngang trên thẻ phút: rỗng lúc :00, đầy dần trong 1 phút.
+           Không chiếm chỗ trong bố cục (margin âm bù cho chiều cao và khoảng cách gap),
+           nên các phần khác không bị xê dịch. */
+        .minute-progress {
+            --bar-h: calc(var(--size) * 0.03);
+            --bar-gap: calc(var(--size) * 0.05);  /* khoảng cách tới thẻ phút */
+            position: relative;
+            top: calc(var(--size) * 0.06 - var(--bar-h) - var(--bar-gap)); /* 0.06 = độ dịch xuống của thẻ */
+            width: var(--size);
+            height: var(--bar-h);
+            margin-top: calc(var(--size) * -0.09);
+            margin-bottom: calc(var(--size) * -0.09 - var(--bar-h));
+            border-radius: 999px;
+            background: #1e1e1e;
+            overflow: hidden;
+        }
+        .minute-progress-fill {
+            height: 100%;
+            background: var(--digit);
+            transform: scaleX(0);
+            transform-origin: left center;
+        }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -362,6 +384,7 @@
         </div>
     </div>
 
+    <div class="minute-progress" aria-hidden="true"><div class="minute-progress-fill"></div></div>
     <div class="card" id="minutes" aria-label="Phút">
         <div class="reel"><span class="next">00</span><span class="cur">00</span></div>
     </div>
@@ -472,6 +495,7 @@
         const $btnStop = $('#btnStop');
         const $stepInput = $('#stepInput');
         const $elapsed = $('#elapsed');
+        const $progressFill = $('.minute-progress-fill');
         const $stepDown = $('#stepDown');
         const $stepUp = $('#stepUp');
         const STEP_MIN = 1, STEP_MAX = 30;
@@ -567,6 +591,10 @@
             // Mỗi khi bộ đếm to chạm 0:45, 5:45, 10:45, … (cách nhau 5 phút, theo thời gian thực)
             // mà bộ đếm nhỏ đang ẩn thì cho số nhấp nháy 3 lần.
             const marks = blinkMarks(ms - cardsOffset);
+
+            // Thanh tiến trình trên thẻ phút: phần đã qua của phút hiện tại (0 → đầy trong 60 giây).
+            const inMinute = (Math.max(0, ms - cardsOffset) % 60000) / 60000;
+            $progressFill.css('transform', 'scaleX(' + inMinute + ')');
             if (marks > lastBlink && startedAt !== null && $elapsed.hasClass('hidden')) {
                 blinkCards();
             }
