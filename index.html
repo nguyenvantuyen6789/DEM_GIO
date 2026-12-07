@@ -15,7 +15,7 @@
             --size: min(64vw, 30vh);
             --card: #151515;
             --digit: #e8e8e8;
-            --flip: 0.3s;              /* thời gian của mỗi nửa cú lật */
+            --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
         }
         @supports (height: 1dvh) {
             :root { --size: min(64vw, 30dvh); }
@@ -54,26 +54,28 @@
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.04em;
         }
-        /* 2 icon chế độ bên phải bộ đếm nhỏ; bộ đếm vẫn ở chính giữa.
+        /* 2 icon chế độ hai bên bộ đếm nhỏ: tập tạ bên trái, đi bộ bên phải;
+           bộ đếm vẫn ở chính giữa.
            Đi bộ = bộ đếm nhỏ ẩn, Tập tạ = bộ đếm nhỏ hiện.
            Icon của chế độ không chọn bị gạch chéo. */
         .elapsed-row { position: relative; }
         .elapsed.hidden { visibility: hidden; } /* ẩn nhưng giữ chỗ, bố cục không nhảy */
         .mode-switch {
             position: absolute;
-            left: 100%;
             top: 50%;
             transform: translateY(-50%);
-            /* cách bộ đếm nhỏ; trên màn hình hẹp tự rút ngắn để icon không tràn mép phải
-               (0.63 ≈ nửa bộ đếm nhỏ + 2 icon) */
-            margin-left: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.63 - 6px));
             display: flex;
+            /* cách bộ đếm nhỏ; trên màn hình hẹp tự rút ngắn để icon không tràn mép màn hình
+               (0.43 ≈ nửa bộ đếm nhỏ + 1 icon) */
+            --gap: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.43 - 6px));
         }
+        .mode-switch.left  { right: 100%; margin-right: var(--gap); }
+        .mode-switch.right { left: 100%;  margin-left: var(--gap); }
         .mode-switch button {
             padding: calc(var(--size) * 0.01);
             font-size: calc(var(--size) * 0.18);
             line-height: 0;
-            color: #5a5a5a; /* icon bị gạch chéo: xám tối hơn */
+            color: #404040; /* icon bị gạch chéo: xám tối hơn */
             background: transparent;
             border: 0;
             border-radius: 999px;
@@ -101,7 +103,7 @@
         @media (hover: hover) { .controls button:hover:not(:disabled)  { background: #222; } }
         .controls button:active:not(:disabled) { background: #2c2c2c; }
         .controls button:disabled { opacity: 0.35; cursor: default; }
-        /* ô nhập số giây mỗi lần lật */
+        /* ô nhập số giây mỗi lần đổi số */
         .step {
             display: inline-flex;
             align-items: center;
@@ -166,7 +168,7 @@
         @media (hover: hover) { #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; } }
         #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
 
-        /* ---------- Thẻ lật ---------- */
+        /* ---------- Thẻ số ---------- */
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
         .card {
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
@@ -174,7 +176,6 @@
             position: relative;
             width: var(--card-size);
             height: var(--card-size);
-            perspective: calc(var(--card-size) * 4);
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
             font-size: calc(var(--card-size) * 0.78);
@@ -211,38 +212,30 @@
             height: 50%;
             overflow: hidden;
             background: var(--card);
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
         }
-        .half span {
+        /* cuộn số: số mới ở trên, số hiện tại ở dưới. Khi đổi số, cuộn trượt xuống
+           đúng 1 thẻ: số mới đi từ trên xuống, số cũ trượt ra phía dưới */
+        .reel {
             position: absolute;
             left: 0; right: 0;
-            height: 200%;
+            height: 400%; /* 2 số, mỗi số cao bằng cả thẻ */
+        }
+        .top .reel    { top: -200%; }
+        .bottom .reel { top: -300%; }
+        .half span {
+            display: block;
+            height: 50%;
             line-height: var(--card-size);
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
         .top    { top: 0;    border-radius: var(--card-radius) var(--card-radius) 0 0; }
         .bottom { bottom: 0; border-radius: 0 0 var(--card-radius) var(--card-radius); }
-        .top span    { top: 0; }
-        .bottom span { top: -100%; }
 
-        /* hai lá lật chỉ hiện khi đang lật */
-        .flap { display: none; z-index: 2; }
-        .flap.top    { transform-origin: 50% 100%; }
-        .flap.bottom { transform-origin: 50% 0;    transform: rotateX(90deg); }
-
-        .card.flipping .flap { display: block; }
-        .card.flipping .flap.top {
-            animation: flipTop var(--flip) ease-in forwards;
-        }
-        .card.flipping .flap.bottom {
-            animation: flipBottom var(--flip) ease-out var(--flip) forwards;
-        }
-        /* chế độ chậm đang tạm dừng: đứng hình giữa cú lật */
-        .paused .card.flipping .flap { animation-play-state: paused; }
-        @keyframes flipTop   { from { transform: rotateX(0); }     to { transform: rotateX(-90deg); } }
-        @keyframes flipBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+        .card.sliding .reel { animation: slideDown var(--slide) ease-in-out forwards; }
+        /* chế độ chậm đang tạm dừng: đứng hình giữa lúc trượt */
+        .paused .card.sliding .reel { animation-play-state: paused; }
+        @keyframes slideDown { from { transform: translateY(0); } to { transform: translateY(50%); } }
         /* popup xác nhận dừng */
         .confirm {
             margin: auto; /* reset "* { margin: 0 }" làm mất căn giữa mặc định của dialog */
@@ -335,11 +328,13 @@
 </head>
 <body>
     <div class="elapsed-row">
-        <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
-        <div class="mode-switch">
+        <div class="mode-switch left">
             <button id="modeGym" type="button" aria-label="Tập tạ: hiện bộ đếm nhỏ" title="Tập tạ: hiện bộ đếm nhỏ">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/><path class="slash" d="M3 3l18 18"/></svg>
             </button>
+        </div>
+        <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
+        <div class="mode-switch right">
             <button id="modeWalk" type="button" aria-label="Đi bộ: ẩn bộ đếm nhỏ" title="Đi bộ: ẩn bộ đếm nhỏ">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
             </button>
@@ -347,17 +342,13 @@
     </div>
 
     <div class="card" id="minutes" aria-label="Phút">
-        <div class="half top static"><span>00</span></div>
-        <div class="half bottom static"><span>00</span></div>
-        <div class="half top flap"><span>00</span></div>
-        <div class="half bottom flap"><span>00</span></div>
+        <div class="half top"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
+        <div class="half bottom"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
     </div>
 
     <div class="card" id="seconds" aria-label="Giây">
-        <div class="half top static"><span>00</span></div>
-        <div class="half bottom static"><span>00</span></div>
-        <div class="half top flap"><span>00</span></div>
-        <div class="half bottom flap"><span>00</span></div>
+        <div class="half top"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
+        <div class="half bottom"><div class="reel"><span class="next">00</span><span class="cur">00</span></div></div>
     </div>
 
     <div class="controls main">
@@ -365,11 +356,11 @@
             <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
             <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         </button>
-        <div class="step" title="Số giây mỗi lần lật (1 = lật nhanh từng giây)">
+        <div class="step" title="Số giây mỗi lần đổi số (1 = đổi nhanh từng giây)">
             <button id="stepDown" type="button" aria-label="Giảm 1 giây" title="Giảm 1 giây">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2.4" rx="1.2"/></svg>
             </button>
-            <input id="stepInput" type="number" inputmode="numeric" min="1" max="30" step="1" value="5" aria-label="Số giây mỗi lần lật">
+            <input id="stepInput" type="number" inputmode="numeric" min="1" max="30" step="1" value="5" aria-label="Số giây mỗi lần đổi số">
             <button id="stepUp" type="button" aria-label="Tăng 1 giây" title="Tăng 1 giây">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.8" width="14" height="2.4" rx="1.2"/><rect x="10.8" y="5" width="2.4" height="14" rx="1.2"/></svg>
             </button>
@@ -408,53 +399,50 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
-    // Đồng hồ đếm giây dạng lật (jQuery): thẻ trên = phút, thẻ dưới = giây.
+    // Đồng hồ đếm giây dạng thẻ số (jQuery): thẻ trên = phút, thẻ dưới = giây.
 
     $(function () {
-        function createFlipCard($el) {
-            const $staticTop    = $el.find('.static.top span');
-            const $staticBottom = $el.find('.static.bottom span');
-            const $flapTop      = $el.find('.flap.top span');
-            const $flapBottom   = $el.find('.flap.bottom span');
-            let value = $staticTop.text();
+        function createCard($el) {
+            const $cur  = $el.find('.cur');
+            const $next = $el.find('.next');
+            let value = $cur.first().text();
 
-            // Khi lá dưới lật xong: nửa dưới tĩnh hiện số mới, ẩn hai lá.
-            $el.find('.flap.bottom').on('animationend', function (e) {
-                if (e.originalEvent.animationName !== 'flipBottom') return;
-                $staticBottom.text(value);
-                $el.removeClass('flipping');
+            // Trượt xong: số hiện tại = số mới và đưa cuộn về chỗ cũ
+            // (làm cùng lúc nên không bị nháy).
+            $el.find('.top .reel').on('animationend', function (e) {
+                if (e.originalEvent.animationName !== 'slideDown') return;
+                $cur.text(value);
+                $el.removeClass('sliding');
             });
 
             return {
-                // Hiện ngay giá trị, không lật (dùng khi đặt lại).
+                // Hiện ngay giá trị, không trượt (dùng khi đặt lại).
                 jump(next) {
                     value = next;
-                    $el.removeClass('flipping');
-                    $staticTop.add($staticBottom).add($flapTop).add($flapBottom).text(next);
+                    $el.removeClass('sliding');
+                    $cur.add($next).text(next);
                 },
-                set(next, flipSeconds) {
+                set(next, slideSeconds) {
                     if (next === value) return;
-                    $el.css('--flip', flipSeconds + 's'); // thời gian mỗi nửa cú lật
+                    $el.css('--slide', slideSeconds + 's');
                     const prev = value;
                     value = next;
 
-                    $staticTop.text(next);    // nửa trên phía sau: số mới
-                    $staticBottom.text(prev); // nửa dưới: số cũ cho đến khi lá dưới phủ lên
-                    $flapTop.text(prev);      // lá trên lật xuống mang số cũ
-                    $flapBottom.text(next);   // lá dưới hạ xuống mang số mới
+                    $cur.text(prev);  // số cũ trượt xuống
+                    $next.text(next); // số mới đi từ trên xuống
 
-                    // Khởi động lại animation kể cả khi cú lật trước chưa xong.
-                    $el.removeClass('flipping');
+                    // Khởi động lại animation kể cả khi lần trượt trước chưa xong.
+                    $el.removeClass('sliding');
                     void $el[0].offsetWidth;
-                    $el.addClass('flipping');
+                    $el.addClass('sliding');
                 }
             };
         }
 
         const pad = (n) => String(n).padStart(2, '0');
 
-        const minutesCard = createFlipCard($('#minutes'));
-        const secondsCard = createFlipCard($('#seconds'));
+        const minutesCard = createCard($('#minutes'));
+        const secondsCard = createCard($('#seconds'));
         const $btnToggle = $('#btnToggle');
         const $btnStop = $('#btnStop');
         const $stepInput = $('#stepInput');
@@ -463,7 +451,7 @@
         const $stepUp = $('#stepUp');
         const STEP_MIN = 1, STEP_MAX = 30;
 
-        const FAST_FLIP = 0.3;  // giây cho mỗi nửa cú lật khi bước = 1
+        const FAST_SLIDE = 0.6; // giây trượt mỗi số khi bước = 1
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
@@ -497,19 +485,19 @@
             return 5;
         }
 
-        let step = loadStep(); // mỗi lần lật cộng thêm bao nhiêu giây, và lật trong bấy nhiêu giây
+        let step = loadStep(); // mỗi lần đổi số cộng thêm bao nhiêu giây, và trượt trong bấy nhiêu giây
         $stepInput.val(step);
 
         function elapsedMs() {
             return accumulated + (startedAt === null ? 0 : Date.now() - startedAt);
         }
 
-        // instant = true: hiện ngay giá trị đúng, không lật (dùng khi đổi số giây).
+        // instant = true: hiện ngay giá trị đúng, không trượt (dùng khi đổi số giây).
         function render(instant) {
             // Tính theo thời gian thực để không bị trôi giây.
             const ms = elapsedMs();
 
-            // Bộ đếm nhỏ: nhảy theo bước của ô nhập (step giây mỗi lần), không lật,
+            // Bộ đếm nhỏ: nhảy theo bước của ô nhập (step giây mỗi lần), không trượt,
             // và báo trước 2 giây: bước 5 thì hiện 00:05 lúc thực tế mới 3 giây.
             // Báo trước tối đa step - 1 giây, để lúc mới chạy vẫn là 00:00
             // (bước 2 báo trước 1 giây, bước 1 không báo trước).
@@ -517,15 +505,15 @@
             const real = Math.floor((ms + lead) / 1000 / step) * step;
             $elapsed.text(pad(Math.floor(real / 60)) + ':' + pad(real % 60));
 
-            let total, flip;
+            let total, slide;
             if (step > 1) {
-                // Lật tới mốc kế tiếp (bội số của step) và kéo dài đúng step giây,
+                // Trượt tới mốc kế tiếp (bội số của step) và kéo dài đúng step giây,
                 // nên số mới hiện trọn vẹn đúng lúc thời gian chạm mốc đó.
                 total = Math.ceil((ms - cardsOffset) / 1000 / step) * step;
-                flip = step / 2;
+                slide = step;
             } else {
                 total = Math.floor((ms - cardsOffset) / 1000);
-                flip = FAST_FLIP;
+                slide = FAST_SLIDE;
             }
             const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
 
@@ -543,8 +531,8 @@
                 minutesCard.jump(mm);
                 secondsCard.jump(ss);
             } else {
-                minutesCard.set(mm, flip);
-                secondsCard.set(ss, flip);
+                minutesCard.set(mm, slide);
+                secondsCard.set(ss, slide);
             }
         }
 
@@ -557,7 +545,7 @@
             $('body').toggleClass('paused', step > 1 && !running && accumulated > 0);
         }
 
-        // Đổi số giây mỗi lần lật: áp dụng ngay khi gõ (chờ 400ms để gõ xong
+        // Đổi số giây mỗi lần đổi số: áp dụng ngay khi gõ (chờ 400ms để gõ xong
         // số nhiều chữ số như 10), hoặc ngay khi Enter / rời ô nhập.
         // Chỉ nhận số nguyên 1–30.
         function applyStep(raw) {
@@ -566,7 +554,7 @@
             step = v;
             try { localStorage.setItem(STEP_KEY, String(step)); } catch (e) {}
             updateButtons();
-            render(true); // bỏ cú lật đang dở, hiện ngay theo nhịp mới
+            render(true); // bỏ lần trượt đang dở, hiện ngay theo nhịp mới
         }
         let stepTimer = null;
         $stepInput.on('input', function () {
