@@ -231,11 +231,17 @@
             -webkit-mask-repeat: repeat-x;
                     mask-repeat: repeat-x;
         }
+        /* phần đã chạy: màu cố định theo từng nhóm 2 đoạn (mỗi nhóm = 1/5 thanh, mốc màu rơi đúng khe giữa nhóm):
+           đoạn 1–2 màu số, 3–4 #2fe31b, 5–8 #6bb82c, 9–10 #f7cb07.
+           Lớp màu phủ cả thanh, chỉ hé lộ dần từ trái sang (clip-path) để màu không bị co giãn. */
         .minute-progress-fill {
             height: 100%;
-            background: var(--digit);
-            transform: scaleX(0);
-            transform-origin: left center;
+            background: linear-gradient(to right,
+                var(--digit) 20%,
+                #2fe31b 0 40%,
+                #6bb82c 0 80%,
+                #f7cb07 0);
+            clip-path: inset(0 100% 0 0);
         }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
@@ -610,7 +616,7 @@
 
             // Thanh tiến trình trên thẻ phút: phần đã qua của phút hiện tại (0 → đầy trong 60 giây).
             const inMinute = (Math.max(0, ms - cardsOffset) % 60000) / 60000;
-            $progressFill.css('transform', 'scaleX(' + inMinute + ')');
+            $progressFill.css('clip-path', 'inset(0 ' + (100 - inMinute * 100) + '% 0 0)');
             if (marks > lastBlink && startedAt !== null && $elapsed.hasClass('hidden')) {
                 blinkCards();
             }
