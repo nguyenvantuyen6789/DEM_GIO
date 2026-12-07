@@ -211,9 +211,17 @@
             height: var(--bar-h);
             margin-top: calc(var(--size) * -0.09);
             margin-bottom: calc(var(--size) * -0.09 - var(--bar-h));
-            border-radius: 999px;
             background: #1e1e1e;
             overflow: hidden;
+            /* chia thành 10 đoạn như nét đứt: mỗi ô mặt nạ = 1 đoạn + 1 khe hở;
+               ô rộng (100% + khe) / 10 nên khe của đoạn cuối rơi ra ngoài thanh */
+            --seg-gap: calc(var(--size) * 0.015);
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--seg-gap)), transparent 0);
+                    mask-image: linear-gradient(to right, #000 calc(100% - var(--seg-gap)), transparent 0);
+            -webkit-mask-size: calc((100% + var(--seg-gap)) / 10) 100%;
+                    mask-size: calc((100% + var(--seg-gap)) / 10) 100%;
+            -webkit-mask-repeat: repeat-x;
+                    mask-repeat: repeat-x;
         }
         .minute-progress-fill {
             height: 100%;
