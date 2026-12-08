@@ -186,6 +186,7 @@
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
         /* thẻ phút ẩn đi, chỉ để lại thẻ giây (thẻ phút vẫn chạy ngầm trong code) */
         #minutes { display: none; }
+        body.walk #seconds { display: none; } /* chế độ đi bộ: chỉ còn đồng hồ nhỏ bên trên */
         .card {
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
             --card-radius: calc(var(--card-size) * 0.14);
@@ -239,27 +240,32 @@
             --k: 1.44;
             --seg-gap: calc(var(--size) * 0.007);
             --group-gap: calc(var(--size) * 0.012 * 1.2);
+            /* mỗi đoạn rộng 0.6387 / 20 = 0.031935 cạnh thẻ; 18 đoạn = 0.57483;
+               rộng thanh = 18 đoạn + 12 khe trong nhóm + 5 khe giữa nhóm */
+            width: calc(var(--size) * 0.57483 + 12 * var(--seg-gap) + 5 * var(--group-gap));
             position: relative;
             top: calc(var(--size) * 0.06); /* dịch thanh trên xuống một chút */
         }
         /* thanh dưới: 10 đoạn cao dần đều, đáy thẳng hàng.
            Đoạn 1 cao 0.04 cạnh thẻ, mỗi đoạn sau cao hơn đoạn trước đúng 6px. */
         .minute-progress:not(.wide) {
-            /* 10 đoạn cách đều nhau (không chia nhóm), khe rộng gấp 3 khe cũ (0.012 → 0.036).
-               Tổng bề rộng 10 đoạn giữ cố định = (1 - 9 × 0.012) / 4 = 0.223 cạnh thẻ;
+            /* 10 đoạn cách đều nhau (không chia nhóm).
+               Tổng 10 đoạn = 0.669 cạnh thẻ (gấp 3 bản gốc 0.223), khe = 0.072 (gấp 2 bản gốc 0.036);
                rộng thanh = tổng 10 đoạn + 9 khe */
-            --seg-gap: calc(var(--size) * 0.036);
+            --seg-gap: calc(var(--size) * 0.072);
             --group-gap: var(--seg-gap);
-            width: calc(var(--size) * 0.223 + 9 * var(--seg-gap));
+            width: calc(var(--size) * 0.669 + 10 * var(--seg-gap)); /* 10 đoạn, mỗi đoạn rộng thêm 1 khe */
             height: calc(var(--size) * 0.04 + 9 * 6px); /* = đoạn cao nhất (đoạn 10) */
             align-items: flex-end;
             position: relative;
             top: calc(var(--size) * 0.16); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
+            gap: 0; /* các đoạn sát nhau, không có khe */
         }
         .minute-progress:not(.wide) .seg {
             /* --n = số thứ tự đoạn 0…9 (đặt trong JS) */
             height: calc(var(--size) * 0.04 + 6px * var(--n));
         }
+        .minute-progress:not(.wide) .seg { flex-basis: var(--seg-gap); } /* cả 10 đoạn: rộng cũ + 1 khe, sát nhau */
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
         .minute-progress:not(.wide) .seg:nth-child(n) { border-radius: var(--seg-radius); }
         /* Các đoạn do JS tạo (xem BAR_GROUPS): mỗi đoạn có thời lượng riêng, bề rộng tỉ lệ theo thời lượng
@@ -295,6 +301,9 @@
             transform: scaleX(0);
             transform-origin: left center;
         }
+        /* thanh trên: đủ thời gian cả nhóm thì 3 đoạn sáng dần lên trong 1 giây (tắt thì tắt ngay) */
+        .minute-progress.wide .seg i { transform: none; opacity: 0; }
+        .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -304,11 +313,14 @@
            nhả tay mới trở lại bình thường */
         #minutes, #seconds { transition: background 0.15s ease-out; }
         #minutes.pressed, #seconds.pressed { background: #2c2c2c; }
-        /* nhấp nháy số 3 lần ở 0:45, 5:45, 10:45… (cách nhau 5 phút) (khi đang ở chế độ đi bộ) */
-        .card.blink .reel span { animation: blinkDigits 2s step-end 3; } /* mỗi lần nháy cách nhau 2 giây: tắt 1s, sáng 1s */
+        /* nhấp nháy số 3 lần ở 0:27, 1:27, 2:27… (cách nhau 1 phút) (khi đang ở chế độ đi bộ) */
+        /* mọi lần nháy cùng nhịp: tắt 0,4 giây, sáng 0,6 giây (1 giây một lần) */
+        .card.blink .reel span, #elapsed.blink { animation: blinkDigits 1s step-end 3; }
+        /* hết thời gian tự động dừng: đồng hồ đứng lại, nhấp nháy 5 lần (1 giây × 5 = 5 giây) rồi mới dừng hẳn */
+        .card.end-blink .reel span, #elapsed.end-blink { animation: blinkDigits 1s step-end 5; }
         @keyframes blinkDigits {
-            0%   { opacity: 0; }
-            50%  { opacity: 1; }
+            0%  { opacity: 0; }
+            40% { opacity: 1; } /* 0,4 / 1 */
         }
         /* cuộn số: số mới ở trên, số hiện tại ở dưới. Khi đổi số, cuộn trượt xuống
            đúng 1 thẻ: số mới đi từ trên xuống, số cũ trượt ra phía dưới.
@@ -579,28 +591,33 @@
         const $btnStop = $('#btnStop');
         const $stepInput = $('#stepInput');
         const $elapsed = $('#elapsed');
-        // Thanh tiến trình: 5 nhóm, mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
-        // Thanh trên: chạy hết trong 60 phút; mỗi nhóm 12 phút = 4 đoạn 3 phút → 20 đoạn.
+        // Thanh tiến trình: mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
+        // Thanh trên: 6 nhóm × 3 = 18 đoạn (2 nhóm cuối màu đỏ), chạy hết đúng số phút Tự động dừng
+        // (không cài thì 54 phút; xem render).
         // Thanh dưới: chạy hết trong 5 phút; 10 đoạn 30 giây.
         // Hết một vòng thì thanh về trống và chạy lại.
-        const GROUP_COLORS = ['var(--digit)', '#2fe31b', '#dbed11', '#f2cf07', '#d94625'];
+        const GROUP_COLORS = {
+            wide:   ['#6b6b6b', '#6b6b6b', '#6b6b6b', '#6b6b6b', '#d94625', '#d94625'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ
+            normal: ['#6b6b6b', '#6b6b6b', '#6b6b6b', '#f2cf07', '#d94625'] // thanh dưới: 6 đoạn đầu xám
+        };
         const BAR_GROUPS = {
-            wide:   [[180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180], [180, 180, 180, 180]],
+            wide:   [[180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180]], // 6 nhóm × 3 đoạn
             normal: [[30, 30], [30, 30], [30, 30], [30, 30], [30, 30]]
         };
-        const BAR_PERIOD = { wide: 3600, normal: 300 }; // giây cho một vòng của mỗi thanh
+        const BAR_PERIOD = { wide: 3240, normal: 300 }; // giây cho một vòng của mỗi thanh (= tổng các đoạn)
         const progressSegs = []; // { $fill, start, dur, period } (giây trong vòng của thanh)
         $('.minute-progress').each(function () {
             const kind = $(this).hasClass('wide') ? 'wide' : 'normal';
             const groups = BAR_GROUPS[kind], period = BAR_PERIOD[kind];
             let start = 0, n = 0; // n = số thứ tự đoạn trong thanh (thanh dưới dùng để tính chiều cao)
             groups.forEach((durs, g) => {
+                const groupEnd = start + durs.reduce((a, b) => a + b, 0); // giây lúc cả nhóm chạy xong
                 durs.forEach((dur, j) => {
                     const cls = 'seg' + (j === 0 ? ' g-start' : '') + (j === durs.length - 1 ? ' g-end' : '');
                     const $seg = $('<span class="' + cls + '"><i></i></span>')
-                        .css({ '--n': n, '--c': GROUP_COLORS[g], 'flex-grow': dur });
+                        .css({ '--n': n, '--c': GROUP_COLORS[kind][g], 'flex-grow': dur });
                     $(this).append($seg);
-                    progressSegs.push({ $fill: $seg.children('i'), start, dur, period });
+                    progressSegs.push({ $fill: $seg.children('i'), wide: kind === 'wide', start, dur, groupEnd, period });
                     start += dur;
                     n++;
                 });
@@ -616,11 +633,12 @@
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
-        const BLINK_AT = 45000;             // ms: mốc nhấp nháy đầu tiên 0:45
-        const BLINK_EVERY = 5 * 60000;      // ms: sau đó cứ 5 phút một lần (5:45, 10:45, …)
+        const BLINK_AT = 27000;             // ms: mốc nhấp nháy đầu tiên 0:27
+        const BLINK_EVERY = 60000;          // ms: sau đó cứ 1 phút một lần (1:27, 2:27, …)
         // Số mốc nhấp nháy đã đi qua khi hai thẻ to đếm được cardsMs.
         const blinkMarks = (cardsMs) => cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / BLINK_EVERY) + 1 : 0;
-        let lastBlink = 0;     // số mốc nhấp nháy (0:45, 5:45, …) đã báo
+        let lastBlink = 0;     // số mốc nhấp nháy (0:27, 1:27, …) đã báo
+        let endTimer = null;   // đang nhấp nháy báo hết giờ tự động dừng (chờ dừng hẳn)
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
@@ -631,6 +649,7 @@
         let walkMode = false;
         function setWalkMode(on) {
             walkMode = on;
+            $('body').toggleClass('walk', on);
             $('#modeWalk').toggleClass('active', on).attr('aria-pressed', String(on));
             $('#modeGym').toggleClass('active', !on).attr('aria-pressed', String(!on));
             try { localStorage.setItem(MODE_KEY, on ? '1' : '0'); } catch (e) {}
@@ -702,16 +721,27 @@
             const shown = countdown ? Math.max(0, COUNTDOWN_FROM - total) : total;
             const mm = pad(Math.floor(shown / 60)), ss = pad(shown % 60);
 
-            // Mỗi khi bộ đếm to chạm 0:45, 5:45, 10:45, … (cách nhau 5 phút, theo thời gian thực)
+            // Mỗi khi bộ đếm to chạm 0:27, 1:27, 2:27, … (cách nhau 1 phút, theo thời gian thực)
             // mà đang ở chế độ đi bộ thì cho số nhấp nháy 3 lần.
             const marks = blinkMarks(ms - cardsOffset);
 
             // Thanh tiến trình trên thẻ phút, tính theo thời gian của hai thẻ to:
             // mỗi thanh lấy phần đã qua trong vòng của nó (thanh trên 60 phút, thanh dưới 5 phút).
             // Đoạn đã qua thì đầy, đoạn đang chạy đầy một phần, đoạn sau thì trống.
+            // Riêng thanh trên: đi theo bộ đếm nhỏ (tổng thời gian đã chạy) và chạy hết đúng lúc
+            // Tự động dừng (20 đoạn chia đều số phút cài đặt), đầy rồi thì đứng yên, không chạy lại.
+            // Không cài tự động dừng (0 phút) thì vẫn chạy vòng 60 phút như cũ.
             const cardsSec = Math.max(0, ms - cardsOffset) / 1000;
+            const wideT = limitSec > 0 ? Math.min(ms / 1000, limitSec) / limitSec
+                                       : (ms / 1000 % BAR_PERIOD.wide) / BAR_PERIOD.wide; // phần đã qua 0…1
             progressSegs.forEach(function (s) {
-                const t = cardsSec % s.period;
+                const t = s.wide ? wideT * s.period : cardsSec % s.period;
+                // Thanh trên: không đầy dần; đủ thời gian của cả nhóm 3 đoạn thì cả 3 đoạn cùng sáng lên (CSS: sáng dần 1 giây).
+                if (s.wide) {
+                    const on = t >= s.groupEnd - 1e-6;
+                    if (s.$fill.hasClass('on') !== on) s.$fill.toggleClass('on', on);
+                    return;
+                }
                 const f = Math.min(1, Math.max(0, (t - s.start) / s.dur));
                 s.$fill.css('transform', 'scaleX(' + f + ')');
             });
@@ -780,6 +810,7 @@
 
         // Một nút: đang dừng thì chạy, đang chạy thì tạm dừng.
         $btnToggle.on('click', function () {
+            if (endTimer !== null) stopAll(); // đang nhấp nháy báo hết giờ: dừng hẳn rồi chạy lại từ đầu
             if (startedAt === null) {
                 startedAt = Date.now();
             } else {
@@ -792,11 +823,11 @@
 
         // Đặt lại: chỉ hai thẻ to về 00 rồi đếm lại từ đầu; bộ đếm nhỏ vẫn chạy tiếp.
         function blinkCards() {
-            const $cards = $('#minutes, #seconds').removeClass('blink');
+            const $cards = $('#minutes, #seconds, #elapsed').removeClass('blink'); // cả đồng hồ nhỏ (đi bộ chỉ còn nó)
             void $cards[0].offsetWidth; // khởi động lại animation
             $cards.addClass('blink');
         }
-        $('#minutes, #seconds').on('animationend', function (e) {
+        $('#minutes, #seconds, #elapsed').on('animationend', function (e) {
             if (e.originalEvent.animationName === 'blinkDigits') $(this).removeClass('blink');
         });
 
@@ -853,6 +884,9 @@
 
         // Dừng hẳn: dừng đồng hồ, cả bộ đếm nhỏ và hai thẻ to về 00.
         function stopAll() {
+            clearTimeout(endTimer);
+            endTimer = null;
+            $('#elapsed, #seconds, #minutes').removeClass('end-blink');
             accumulated = 0;
             startedAt = null;
             cardsOffset = 0;
@@ -989,15 +1023,25 @@
                 colorSettings.forEach(function (c) { localStorage.setItem(c.key, c.value); });
             } catch (e) {}
             settings.close();
+            render(); // thanh trên đổi ngay theo số phút mới
         }
         $('#settingsSave').on('click', saveAndClose);
 
-        // Đủ thời gian cài đặt (theo bộ đếm nhỏ = tổng thời gian đã chạy) thì tự dừng hẳn.
+        // Đủ thời gian cài đặt (theo bộ đếm nhỏ = tổng thời gian đã chạy) thì đồng hồ đứng lại
+        // đúng mốc đó, nhấp nháy 5 lần (5 giây) rồi mới dừng hẳn.
+        const END_BLINK_MS = 5 * 1000;
         function checkLimit() {
             if (startedAt === null || limitSec <= 0) return;
             if (elapsedMs() >= limitSec * 1000) {
                 if (confirmStop.open) confirmStop.close();
-                stopAll();
+                accumulated = limitSec * 1000;
+                startedAt = null;
+                updateButtons();
+                render(true);
+                const $blink = $('#elapsed, #seconds').removeClass('blink end-blink');
+                void $blink[0].offsetWidth; // khởi động lại animation
+                $blink.addClass('end-blink');
+                endTimer = setTimeout(stopAll, END_BLINK_MS);
             }
         }
 
