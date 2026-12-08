@@ -240,9 +240,9 @@
             --k: 1.44;
             --seg-gap: calc(var(--size) * 0.007);
             --group-gap: calc(var(--size) * 0.012 * 1.2);
-            /* mỗi đoạn rộng 0.6387 / 20 = 0.031935 cạnh thẻ; 18 đoạn = 0.57483;
+            /* mỗi đoạn rộng 0.031935 × 70% = 0.0223545 cạnh thẻ; 18 đoạn = 0.402381;
                rộng thanh = 18 đoạn + 12 khe trong nhóm + 5 khe giữa nhóm */
-            width: calc(var(--size) * 0.57483 + 12 * var(--seg-gap) + 5 * var(--group-gap));
+            width: calc(var(--size) * 0.402381 + 12 * var(--seg-gap) + 5 * var(--group-gap));
             position: relative;
             top: calc(var(--size) * 0.06); /* dịch thanh trên xuống một chút */
         }
@@ -313,7 +313,7 @@
            nhả tay mới trở lại bình thường */
         #minutes, #seconds { transition: background 0.15s ease-out; }
         #minutes.pressed, #seconds.pressed { background: #2c2c2c; }
-        /* nhấp nháy số 3 lần ở 0:27, 1:27, 2:27… (cách nhau 1 phút) (khi đang ở chế độ đi bộ) */
+        /* nhấp nháy số 3 lần ở 4:45, 9:45, 14:45… (cách nhau 5 phút) (khi đang ở chế độ đi bộ) */
         /* mọi lần nháy cùng nhịp: tắt 0,4 giây, sáng 0,6 giây (1 giây một lần) */
         .card.blink .reel span, #elapsed.blink { animation: blinkDigits 1s step-end 3; }
         /* hết thời gian tự động dừng: đồng hồ đứng lại, nhấp nháy 5 lần (1 giây × 5 = 5 giây) rồi mới dừng hẳn */
@@ -633,11 +633,11 @@
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
-        const BLINK_AT = 27000;             // ms: mốc nhấp nháy đầu tiên 0:27
-        const BLINK_EVERY = 60000;          // ms: sau đó cứ 1 phút một lần (1:27, 2:27, …)
+        const BLINK_AT = 285000;            // ms: mốc nhấp nháy đầu tiên 4:45
+        const BLINK_EVERY = 5 * 60000;      // ms: sau đó cứ 5 phút một lần (9:45, 14:45, …)
         // Số mốc nhấp nháy đã đi qua khi hai thẻ to đếm được cardsMs.
         const blinkMarks = (cardsMs) => cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / BLINK_EVERY) + 1 : 0;
-        let lastBlink = 0;     // số mốc nhấp nháy (0:27, 1:27, …) đã báo
+        let lastBlink = 0;     // số mốc nhấp nháy (4:45, 9:45, …) đã báo
         let endTimer = null;   // đang nhấp nháy báo hết giờ tự động dừng (chờ dừng hẳn)
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
@@ -721,7 +721,7 @@
             const shown = countdown ? Math.max(0, COUNTDOWN_FROM - total) : total;
             const mm = pad(Math.floor(shown / 60)), ss = pad(shown % 60);
 
-            // Mỗi khi bộ đếm to chạm 0:27, 1:27, 2:27, … (cách nhau 1 phút, theo thời gian thực)
+            // Mỗi khi bộ đếm to chạm 4:45, 9:45, 14:45, … (cách nhau 5 phút, theo thời gian thực)
             // mà đang ở chế độ đi bộ thì cho số nhấp nháy 3 lần.
             const marks = blinkMarks(ms - cardsOffset);
 
