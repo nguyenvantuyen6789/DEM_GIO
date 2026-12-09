@@ -15,7 +15,8 @@
             --size: min(64vw, 30vh);
             --card: #151515;
             --digit: #dbdbdb;
-            --mark: #dbdbdb;           /* màu số mốc (0), (5), … bên phải thanh dưới */
+            --lower-bg: #1e1e1e;       /* thanh dưới: màu nền cột (chỉnh trong cài đặt) */
+            --lower-run: #1c1c1c;      /* thanh dưới: màu khi thời gian chạy của các cột xám (chỉnh trong cài đặt) */
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
         }
         @supports (height: 1dvh) {
@@ -51,13 +52,13 @@
             font-weight: 500;
             font-size: calc(var(--size) * 0.16);
             line-height: 1;
-            color: #bdbdbd;
+            color: #404040; /* xám giống icon đi bộ, quả tạ */
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.04em;
         }
         /* 2 icon chế độ hai bên bộ đếm nhỏ: tập tạ bên trái, đi bộ bên phải;
            bộ đếm vẫn ở chính giữa.
-           Bộ đếm nhỏ luôn hiện ở cả 2 chế độ.
+           Bộ đếm nhỏ hiện ở cả 2 chế độ (đi bộ: bấm lại icon đi bộ để ẩn/hiện).
            Icon của chế độ không chọn bị gạch chéo. */
         /* hàng trên (quả tạ, bộ đếm nhỏ, đi bộ) dịch lên một chút; hai thẻ to giữ nguyên chỗ */
         .elapsed-row { position: relative; top: calc(var(--size) * -0.35); }
@@ -87,16 +88,10 @@
             border-radius: 999px;
             cursor: pointer;
         }
-        .mode-switch button.active { color: #e8e8e8; }
+        /* icon đang chọn cũng xám như icon bị gạch chéo; chỉ dấu gạch chéo cho biết chế độ */
         .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .mode-switch .slash { display: none; }
         .mode-switch button:not(.active) .slash { display: inline; }
-        /* mũi tên cạnh icon đi bộ: lên = hai thẻ to đếm lên, xuống = đang đếm ngược */
-        #modeWalk { display: flex; align-items: center; }
-        .mode-switch svg.dir { width: 0.58em; }
-        #modeWalk .dir-down,
-        #modeWalk.down .dir-up { display: none; }
-        #modeWalk.down .dir-down { display: inline; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
@@ -115,52 +110,10 @@
         @media (hover: hover) { .controls button:hover:not(:disabled)  { background: #222; } }
         .controls button:active:not(:disabled) { background: #2c2c2c; }
         .controls button:disabled { opacity: 0.35; cursor: default; }
-        /* ô nhập số giây mỗi lần đổi số */
-        .step {
-            display: inline-flex;
-            align-items: center;
-            font-size: calc(var(--size) * 0.065);
-            line-height: 1.2;
-            color: #2a2a2a;
-            background: #6d746e;
-            border: 1px solid #6d746e;
-            border-radius: 999px;
-            padding: 0.55em 0.5em;
-        }
         /* hàng nút chính: to gấp 1.5 lần (popup giữ cỡ cũ) */
-        /* hàng nút dưới (chạy, ô số giây, dừng) dịch xuống một chút; hai thẻ to giữ nguyên chỗ */
-        .controls.main { position: relative; top: calc(var(--size) * 0.3); }
-        .controls.main > button,
-        .controls.main .step { font-size: calc(var(--size) * 0.0975); }
-        .step:focus-within { border-color: #30a674; }
-        .step input {
-            width: 1.8em;
-            font: inherit;
-            color: inherit;
-            background: transparent;
-            border: 0;
-            outline: none;
-            text-align: center;
-            -moz-appearance: textfield;
-        }
-        .controls .step button {
-            font-size: 1em;
-            line-height: 1.2;
-            padding: 0 0.35em;
-            color: #2a2a2a;
-            background: transparent;
-            border: 0;
-            border-radius: 999px;
-        }
-        /* iPhone giữ trạng thái :hover sau khi chạm, nên mọi hiệu ứng :hover
-           chỉ bật khi có chuột thật (@media (hover: hover)) */
-        @media (hover: hover) {
-            .controls .step button:hover { background: #eee; }
-        }
-        .controls .step button:active { background: #ddd; }
-        .step .icon { width: 1em; height: 1em; }
-        .step input::-webkit-outer-spin-button,
-        .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        /* hàng nút dưới (chạy, dừng) dịch xuống một chút; hai thẻ to giữ nguyên chỗ */
+        .controls.main { position: relative; top: calc(var(--size) * 0.46); }
+        .controls.main > button { font-size: calc(var(--size) * 0.0975); }
         .controls button {
             display: inline-flex;
             align-items: center;
@@ -173,14 +126,14 @@
         #btnToggle.running .icon-play  { display: none; }
         #btnToggle.running .icon-pause { display: block; }
         #btnToggle { border-radius: 0.8em; } /* bo góc ít hơn dạng viên thuốc một chút */
-        #btnToggle { background: #30a674; border-color: #30a674; color: #fff; }
-        @media (hover: hover) { #btnToggle:hover  { background: #2b9568; border-color: #2b9568; } }
-        #btnToggle:active { background: #26855d; border-color: #26855d; }
+        #btnToggle { background: #103023; border-color: #103023; color: #454545; }
+        @media (hover: hover) { #btnToggle:hover  { background: #0e2b20; border-color: #0e2b20; } }
+        #btnToggle:active { background: #0d261c; border-color: #0d261c; }
         /* nút dừng: nền đỏ, icon trắng, lúc nào cũng bấm được */
         #btnStop { padding: 0.55em; } /* hình tròn: đệm đều 4 phía */
-        #btnStop { background: #e53935; border-color: #e53935; color: #fff; }
-        @media (hover: hover) { #btnStop:hover  { background: #d32f2f; border-color: #d32f2f; } }
-        #btnStop:active { background: #b71c1c; border-color: #b71c1c; }
+        #btnStop { background: #4a1413; border-color: #4a1413; color: #454545; }
+        @media (hover: hover) { #btnStop:hover  { background: #431211; border-color: #431211; } }
+        #btnStop:active { background: #3b100f; border-color: #3b100f; }
 
         /* ---------- Thẻ số ---------- */
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
@@ -216,7 +169,9 @@
             --bar-gap: calc(var(--size) * 0.05);  /* khoảng cách từ thanh dưới tới thẻ phút */
             position: absolute;
             left: 50%;
-            bottom: var(--bar-gap);
+            /* hạ cả khung xuống đúng phần thanh dưới cao thêm khi gấp đôi chiều cao
+               (cũ 0.04 cạnh thẻ + 54px, nay 0.08 + 96px): thanh trên ở yên chỗ cũ, thanh dưới dài xuống dưới */
+            bottom: calc(var(--bar-gap) - var(--size) * 0.04 - 42px);
             transform: translateX(-50%);
             display: flex;
             flex-direction: column;
@@ -239,10 +194,10 @@
         .minute-progress.wide {
             --k: 1.44;
             --seg-gap: calc(var(--size) * 0.007);
-            --group-gap: calc(var(--size) * 0.012 * 1.2);
-            /* mỗi đoạn rộng 0.031935 × 70% = 0.0223545 cạnh thẻ; 18 đoạn = 0.402381;
+            --group-gap: calc(var(--size) * 0.024 * 1.2); /* khe giữa các nhóm 3 đoạn (gấp đôi bản trước 0.012 × 1.2) */
+            /* mỗi đoạn rộng 0.0223545 × 60% = 0.0134127 cạnh thẻ; 18 đoạn = 0.241429;
                rộng thanh = 18 đoạn + 12 khe trong nhóm + 5 khe giữa nhóm */
-            width: calc(var(--size) * 0.402381 + 12 * var(--seg-gap) + 5 * var(--group-gap));
+            width: calc(var(--size) * 0.241429 + 12 * var(--seg-gap) + 5 * var(--group-gap));
             position: relative;
             top: calc(var(--size) * 0.06); /* dịch thanh trên xuống một chút */
         }
@@ -255,19 +210,27 @@
             --seg-gap: calc(var(--size) * 0.072);
             --group-gap: var(--seg-gap);
             width: calc(var(--size) * 0.669 + 10 * var(--seg-gap)); /* 10 đoạn, mỗi đoạn rộng thêm 1 khe */
-            height: calc(var(--size) * 0.04 + 9 * 6px); /* = đoạn cao nhất (đoạn 10) */
+            height: calc(var(--size) * 0.08 + 4 * 24px); /* = đoạn cao nhất (đoạn 5) */
             align-items: flex-end;
             position: relative;
             top: calc(var(--size) * 0.16); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
             gap: 0; /* các đoạn sát nhau, không có khe */
         }
         .minute-progress:not(.wide) .seg {
-            /* --n = số thứ tự đoạn 0…9 (đặt trong JS) */
-            height: calc(var(--size) * 0.04 + 6px * var(--n));
+            /* --n = số thứ tự đoạn 0…4 (đặt trong JS). Mỗi đoạn gộp từ 2 đoạn cũ và lấy chiều cao
+               của đoạn cũ lẻ (1, 3, 5, 7, 9), nên mỗi đoạn cao hơn đoạn trước 12px */
+            height: calc(var(--size) * 0.08 + 24px * var(--n)); /* gấp đôi chiều cao cũ */
         }
-        .minute-progress:not(.wide) .seg { flex-basis: var(--seg-gap); } /* cả 10 đoạn: rộng cũ + 1 khe, sát nhau */
+        /* thanh dưới: flex-basis của mỗi đoạn đặt trong JS, tỉ lệ theo thời lượng (30 giây = 1 khe) */
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
-        .minute-progress:not(.wide) .seg:nth-child(n) { border-radius: var(--seg-radius); }
+        /* thanh dưới: mỗi cột chỉ bo 2 góc bên trái, 2 góc bên phải vuông */
+        .minute-progress:not(.wide) .seg:nth-child(n) { border-radius: var(--seg-radius) 0 0 var(--seg-radius); }
+        /* thanh dưới: 2 đoạn kề nhau chồng lên nhau 1px để không lộ nét kẻ dọc màu tối (mép lẻ pixel) */
+        .minute-progress:not(.wide) .seg + .seg { margin-left: -1px; }
+        /* thanh dưới đang ở đoạn 5 (cuối): đoạn 3–4 biến mất, đoạn 5 rộng bằng đoạn 1–3 cộng lại
+           (3 lần phần rộng cố định + 3 lần flex-grow 12 giây), nên cả thanh vẫn dài như cũ */
+        .minute-progress.last-seg .seg:nth-child(3) { display: none; }
+        .minute-progress.last-seg .seg:nth-child(4) { flex-basis: calc(5 * var(--seg-gap)) !important; flex-grow: 150 !important; }
         /* Các đoạn do JS tạo (xem BAR_GROUPS): mỗi đoạn có thời lượng riêng, bề rộng tỉ lệ theo thời lượng
            (flex-grow đặt trong JS), màu --c theo nhóm (đặt trong JS). */
         .seg {
@@ -279,20 +242,6 @@
         .seg.g-start { border-top-left-radius: var(--seg-radius); border-bottom-left-radius: var(--seg-radius); }   /* đoạn đầu nhóm: bo trái */
         .seg.g-end   { border-top-right-radius: var(--seg-radius); border-bottom-right-radius: var(--seg-radius); } /* đoạn cuối nhóm: bo phải */
         .seg.g-start:not(:first-child) { margin-left: calc(var(--group-gap) - var(--seg-gap)); } /* khe giữa các nhóm */
-        /* mốc 5 phút bên phải đoạn 10 của thanh dưới: (0), (5), (10), … */
-        .bar-mark {
-            position: absolute;
-            left: 100%;
-            bottom: 0;
-            margin-left: calc(var(--size) * 0.04);
-            font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
-            font-weight: 500;
-            font-size: calc(var(--size) * 0.08);
-            line-height: 1;
-            color: var(--mark);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
         /* phần đã chạy của đoạn: đầy dần từ trái sang trong thời lượng của đoạn */
         .seg i {
             position: absolute;
@@ -301,8 +250,35 @@
             transform: scaleX(0);
             transform-origin: left center;
         }
-        /* thanh trên: đủ thời gian cả nhóm thì 3 đoạn sáng dần lên trong 1 giây (tắt thì tắt ngay) */
+        /* thanh trên: đủ thời gian nửa nhóm thì nửa nhóm đó sáng dần lên trong 1 giây (tắt thì tắt ngay).
+           Mỗi đoạn có 2 lớp: lớp 1 phủ nửa trái, lớp 2 phủ cả đoạn (luôn sáng sau lớp 1, không lộ đường nối). */
         .minute-progress.wide .seg i { transform: none; opacity: 0; }
+        .minute-progress.wide .seg i:first-child { right: 50%; }
+        /* đoạn 2 màu của thanh dưới: lớp 1 là nửa trái, lớp 2 là nửa phải */
+        .seg.two-tone i:first-child { right: 50%; }
+        .seg.two-tone i:last-child  { left: 50%; }
+        /* bắt đầu chạy nửa sau (màu 2) của đoạn cuối: nửa phải nhấp nháy màu 2 ba lần (1 giây × 3) */
+        .seg.two-tone::after {
+            content: "";
+            position: absolute;
+            top: 0; bottom: 0; left: 50%; right: 0;
+            background: var(--c2);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .seg.two-tone.half-blink::after { animation: halfBlink 1s step-end 3; }
+        /* trong lúc nhấp nháy: nền xám của đoạn thành trong suốt, nháy xong (bỏ lớp half-blink) mới về nền xám.
+           Nửa trái lúc này đã đầy màu 1 nên chỉ nửa phải lộ ra trong suốt. */
+        .minute-progress:not(.wide) .seg { background: var(--lower-bg); } /* thanh dưới: màu nền cột theo cài đặt */
+        /* thanh dưới: viền 1px #696969 ở trên và dưới cả 4 cột, bên trái cột đầu và bên phải cột cuối */
+        .minute-progress:not(.wide) .seg { border-top: 1px solid #696969; border-bottom: 1px solid #696969; }
+        .minute-progress:not(.wide) .seg:first-child { border-left: 1px solid #696969; }
+        .minute-progress:not(.wide) .seg:last-child  { border-right: 1px solid #696969; }
+        .minute-progress:not(.wide) .seg.two-tone.half-blink { background: transparent; }
+        @keyframes halfBlink {
+            0%  { opacity: 1; }
+            50% { opacity: 0; }
+        }
         .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
@@ -413,7 +389,7 @@
             border-radius: 0.4em;
             cursor: text;
         }
-        .limit-row:has(input.invalid) { border-color: #e53935; }
+        .limit-row:has(input.invalid) { border-color: #4a1413; }
         #limitInput {
             font: inherit;
             font-variant-numeric: tabular-nums;
@@ -428,7 +404,7 @@
             caret-color: transparent; /* không hiện con trỏ nhấp nháy */
         }
         .limit-sec { color: #555; }
-        /* ô mã màu hex của số phút, giây: "#" cố định + 6 ký tự + ô xem trước màu */
+        /* ô mã màu hex: "#" cố định + 6 ký tự + ô xem trước màu */
         .color-row { padding-left: 0.4em; }
         .color-row input {
             font: inherit;
@@ -447,12 +423,12 @@
             margin-left: 0.3em;
             border-radius: 0.2em;
             border: 1px solid #999;
-            background: var(--digit);
         }
-        #markColorRow .color-swatch { background: var(--mark); }
-        #settingsSave { background: #30a674; border-color: #30a674; color: #fff; }
-        @media (hover: hover) { #settingsSave:hover { background: #2b9568; border-color: #2b9568; } }
-        #settingsSave:active { background: #26855d; border-color: #26855d; }
+        #lowerBgRow .color-swatch  { background: var(--lower-bg); }
+        #lowerRunRow .color-swatch { background: var(--lower-run); }
+        #settingsSave { background: #103023; border-color: #103023; color: #fff; }
+        @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
+        #settingsSave:active { background: #0d261c; border-color: #0d261c; }
     </style>
 </head>
 <body>
@@ -464,10 +440,8 @@
         </div>
         <div class="elapsed" id="elapsed" aria-label="Thời gian đã chạy">00:00</div>
         <div class="mode-switch right">
-            <button id="modeWalk" type="button" aria-label="Đi bộ (bấm lại để đếm ngược 60 phút)" title="Đi bộ (bấm lại để đếm ngược 60 phút)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>
-                <svg class="dir" viewBox="0 0 14 24" aria-hidden="true"><path class="dir-up" d="M7 19V5M2.5 9.5L7 5l4.5 4.5"/><path class="dir-down" d="M7 5v14M2.5 14.5L7 19l4.5-4.5"/></svg>
-            </button>
+            <button id="modeWalk" type="button" aria-label="Đi bộ (bấm lại để ẩn bộ đếm nhỏ)" title="Đi bộ (bấm lại để ẩn bộ đếm nhỏ)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M12.5 7.5L11 13.5M11 13.5L8.5 21M11 13.5l3 3 .5 4.5M8 11l4.2-2.6 2.8 3.1 2.5.8"/><path class="slash" d="M3 3l18 18"/></svg>            </button>
         </div>
     </div>
 
@@ -484,20 +458,11 @@
     </div>
 
     <div class="controls main">
-        <button id="btnToggle" aria-label="Bắt đầu" title="Bắt đầu">
+        <button id="btnToggle" aria-label="Bắt đầu">
             <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
             <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         </button>
-        <div class="step" title="Số giây mỗi lần đổi số (1 = đổi nhanh từng giây)">
-            <button id="stepDown" type="button" aria-label="Giảm 1 giây" title="Giảm 1 giây">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="2.4" rx="1.2"/></svg>
-            </button>
-            <input id="stepInput" type="number" inputmode="numeric" min="1" max="30" step="1" value="5" aria-label="Số giây mỗi lần đổi số">
-            <button id="stepUp" type="button" aria-label="Tăng 1 giây" title="Tăng 1 giây">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.8" width="14" height="2.4" rx="1.2"/><rect x="10.8" y="5" width="2.4" height="14" rx="1.2"/></svg>
-            </button>
-        </div>
-        <button id="btnStop" aria-label="Dừng" title="Dừng">
+        <button id="btnStop" aria-label="Dừng">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
         </button>
     </div>
@@ -513,16 +478,16 @@
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
             </div>
-            <label class="settings-label" for="colorInput">Màu số phút, giây (mã hex)</label>
-            <div class="limit-row color-row" id="colorRow">
+            <label class="settings-label" for="lowerBgInput">Thanh dưới: màu nền cột (mã hex)</label>
+            <div class="limit-row color-row" id="lowerBgRow">
                 <span class="limit-sec">#</span>
-                <input id="colorInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DBDBDB">
+                <input id="lowerBgInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1E1E1E">
                 <span class="color-swatch" aria-hidden="true"></span>
             </div>
-            <label class="settings-label" for="markColorInput">Màu số mốc (0), (5), … (mã hex)</label>
-            <div class="limit-row color-row" id="markColorRow">
+            <label class="settings-label" for="lowerRunInput">Thanh dưới: màu khi thời gian chạy (mã hex)</label>
+            <div class="limit-row color-row" id="lowerRunRow">
                 <span class="limit-sec">#</span>
-                <input id="markColorInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DBDBDB">
+                <input id="lowerRunInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1C1C1C">
                 <span class="color-swatch" aria-hidden="true"></span>
             </div>
             <div class="controls">
@@ -589,44 +554,62 @@
         const secondsCard = createCard($('#seconds'));
         const $btnToggle = $('#btnToggle');
         const $btnStop = $('#btnStop');
-        const $stepInput = $('#stepInput');
         const $elapsed = $('#elapsed');
         // Thanh tiến trình: mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
         // Thanh trên: 6 nhóm × 3 = 18 đoạn (2 nhóm cuối màu đỏ), chạy hết đúng số phút Tự động dừng
         // (không cài thì 54 phút; xem render).
-        // Thanh dưới: chạy hết trong 5 phút; 10 đoạn 30 giây.
+        // Thanh dưới: chạy hết trong 5 phút; 4 đoạn 60, 90, 90, 60 giây.
         // Hết một vòng thì thanh về trống và chạy lại.
         const GROUP_COLORS = {
             wide:   ['#6b6b6b', '#6b6b6b', '#6b6b6b', '#6b6b6b', '#d94625', '#d94625'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ
-            normal: ['#6b6b6b', '#6b6b6b', '#6b6b6b', '#f2cf07', '#d94625'] // thanh dưới: 6 đoạn đầu xám
+            normal: ['var(--lower-run)', 'var(--lower-run)', 'var(--lower-run)', ['#6f8260', '#d94625']] // thanh dưới: 3 đoạn đầu màu chạy theo cài đặt; đoạn cuối: nửa đầu xanh, nửa sau đỏ
         };
         const BAR_GROUPS = {
             wide:   [[180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180], [180, 180, 180]], // 6 nhóm × 3 đoạn
-            normal: [[30, 30], [30, 30], [30, 30], [30, 30], [30, 30]]
+            normal: [[60], [90], [90], [60]] // 4 đoạn rời, cả thanh 5 phút; đoạn 2 và 3 dài gấp rưỡi
         };
+        // Thanh dưới: chiều cao (--n) tăng đều, mỗi đoạn cao hơn đoạn trước 24px (xem CSS).
+        const LOWER_N = [0, 1, 2, 3];
         const BAR_PERIOD = { wide: 3240, normal: 300 }; // giây cho một vòng của mỗi thanh (= tổng các đoạn)
         const progressSegs = []; // { $fill, start, dur, period } (giây trong vòng của thanh)
+        const $lowerBar = $('.minute-progress:not(.wide)');
         $('.minute-progress').each(function () {
             const kind = $(this).hasClass('wide') ? 'wide' : 'normal';
             const groups = BAR_GROUPS[kind], period = BAR_PERIOD[kind];
             let start = 0, n = 0; // n = số thứ tự đoạn trong thanh (thanh dưới dùng để tính chiều cao)
             groups.forEach((durs, g) => {
                 const groupEnd = start + durs.reduce((a, b) => a + b, 0); // giây lúc cả nhóm chạy xong
+                const half = (groupEnd - start) / 2; // thanh trên: sáng theo từng nửa nhóm
                 durs.forEach((dur, j) => {
                     const cls = 'seg' + (j === 0 ? ' g-start' : '') + (j === durs.length - 1 ? ' g-end' : '');
-                    const $seg = $('<span class="' + cls + '"><i></i></span>')
-                        .css({ '--n': n, '--c': GROUP_COLORS[kind][g], 'flex-grow': dur });
+                    const color = GROUP_COLORS[kind][g];
+                    if (Array.isArray(color)) {
+                        // Đoạn 2 màu (thanh dưới): nửa trái màu 1 đầy dần trong nửa thời gian đầu,
+                        // rồi nửa phải màu 2 đầy dần trong nửa thời gian sau.
+                        const $seg = $('<span class="' + cls + ' two-tone"><i></i><i></i></span>')
+                            .css({ '--n': LOWER_N[g], 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 30 + ' * var(--seg-gap))' });
+                        // Lớp nhấp nháy của nửa phải (màu 2), xem CSS .half-blink và render().
+                        $seg.css('--c2', color[1]).on('animationend', function () { $(this).removeClass('half-blink'); });
+                        $(this).append($seg);
+                        $seg.children('i').each(function (k) {
+                            $(this).css('--c', color[k]);
+                            progressSegs.push({ $fill: $(this), wide: false, start: start + dur * k / 2, dur: dur / 2, period });
+                        });
+                        start += dur;
+                        n++;
+                        return;
+                    }
+                    // Thanh trên: mỗi đoạn có 2 nửa (trái, phải) để sáng được nửa nhóm (1,5 đoạn).
+                    const $seg = $('<span class="' + cls + '">' + (kind === 'wide' ? '<i></i><i></i>' : '<i></i>') + '</span>')
+                        .css(kind === 'wide' ? { '--n': n, '--c': color, 'flex-grow': dur }
+                                            : { '--n': LOWER_N[g], '--c': color, 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 30 + ' * var(--seg-gap))' });
                     $(this).append($seg);
-                    progressSegs.push({ $fill: $seg.children('i'), wide: kind === 'wide', start, dur, groupEnd, period });
+                    progressSegs.push({ $fill: $seg.children('i'), wide: kind === 'wide', start, dur, half, period });
                     start += dur;
                     n++;
                 });
             });
         });
-        // Mốc 5 phút bên phải thanh dưới: số phút tròn 5 đã đi qua (0:00–4:59 → (0), 5:00–9:59 → (5), …).
-        const $barMark = $('<span class="bar-mark">(0)</span>').appendTo('.minute-progress:not(.wide)');
-        const $stepDown = $('#stepDown');
-        const $stepUp = $('#stepUp');
         const STEP_MIN = 1, STEP_MAX = 30;
 
         const FAST_SLIDE = 0.6; // giây trượt mỗi số khi bước = 1
@@ -638,12 +621,13 @@
         // Số mốc nhấp nháy đã đi qua khi hai thẻ to đếm được cardsMs.
         const blinkMarks = (cardsMs) => cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / BLINK_EVERY) + 1 : 0;
         let lastBlink = 0;     // số mốc nhấp nháy (4:45, 9:45, …) đã báo
+        let halfBlinkCycle = -1; // vòng (phút) của thanh dưới mà nửa sau đoạn cuối đã nhấp nháy
         let endTimer = null;   // đang nhấp nháy báo hết giờ tự động dừng (chờ dừng hẳn)
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
         const STEP_KEY = 'flipclock.step'; // lưu số giây vào trình duyệt để refresh vẫn giữ
 
-        // Chế độ: Đi bộ / Tập tạ. Bộ đếm nhỏ luôn hiện ở cả 2 chế độ.
-        // Đi bộ: có nhấp nháy ở các mốc và bấm lại icon để bật/tắt đếm ngược.
+        // Chế độ: Đi bộ / Tập tạ. Bộ đếm nhỏ hiện ở cả 2 chế độ (đi bộ: bấm lại icon đi bộ để ẩn/hiện).
+        // Đi bộ: có nhấp nháy ở các mốc và bấm lại icon để ẩn/hiện bộ đếm nhỏ.
         // Lưu lại khi refresh (giữ tên khoá cũ để không mất lựa chọn đã lưu).
         const MODE_KEY = 'flipclock.elapsedHidden'; // '1' = đi bộ
         let walkMode = false;
@@ -657,24 +641,24 @@
         let savedWalk = false;
         try { savedWalk = localStorage.getItem(MODE_KEY) === '1'; } catch (e) {}
         setWalkMode(savedWalk);
-        // Đếm ngược: hai thẻ to hiện 60:00 trừ đi thời gian đang chạy trên thẻ (thay cho số đếm lên).
-        // Đang ở chế độ đi bộ mà bấm lại icon đi bộ thì bật/tắt; chọn tập tạ thì tắt.
-        const COUNTDOWN_FROM = 60 * 60; // giây
-        let countdown = false;
-        function setCountdown(on) {
-            countdown = on;
-            const label = on ? 'Đi bộ: đang đếm ngược 60 phút (bấm lại để đếm lên)'
-                             : 'Đi bộ (bấm lại để đếm ngược 60 phút)';
-            $('#modeWalk').toggleClass('down', on).attr({ 'aria-label': label, title: label });
-            render(true); // đổi số ngay, không trượt
+        // Ẩn bộ đếm nhỏ: đang ở chế độ đi bộ mà bấm lại icon đi bộ thì ẩn/hiện; chọn tập tạ thì hiện lại.
+        // Chỉ ẩn đi (vẫn giữ chỗ), nên các phần khác không xê dịch; bộ đếm vẫn chạy ngầm.
+        let elapsedHidden = false;
+        function setElapsedHidden(on) {
+            elapsedHidden = on;
+            $elapsed.css('visibility', on ? 'hidden' : '');
+            const label = on ? 'Đi bộ: đang ẩn bộ đếm nhỏ (bấm lại để hiện)'
+                             : 'Đi bộ (bấm lại để ẩn bộ đếm nhỏ)';
+            $('#modeWalk').attr({ 'aria-label': label, title: label });
         }
+        setElapsedHidden(true); // mặc định (mở/tải lại trang) bộ đếm nhỏ ẩn đi
         // Bấm icon nào thì chọn chế độ của icon đó.
-        $('#modeGym').on('click', function () {  // tập tạ: thẻ to đếm lên
+        $('#modeGym').on('click', function () {
             setWalkMode(false);
-            if (countdown) setCountdown(false);
+            if (elapsedHidden) setElapsedHidden(false);
         });
-        $('#modeWalk').on('click', function () { // đi bộ; bấm lại = bật/tắt đếm ngược
-            if (walkMode) setCountdown(!countdown);
+        $('#modeWalk').on('click', function () { // đi bộ; bấm lại = ẩn/hiện bộ đếm nhỏ
+            if (walkMode) setElapsedHidden(!elapsedHidden);
             else setWalkMode(true);
         });
 
@@ -687,8 +671,9 @@
             return 5;
         }
 
-        let step = loadStep(); // mỗi lần đổi số cộng thêm bao nhiêu giây, và trượt trong bấy nhiêu giây
-        $stepInput.val(step);
+        // Mỗi lần đổi số cộng thêm bao nhiêu giây, và trượt trong bấy nhiêu giây.
+        // Ô nhập số giây đã bỏ: dùng giá trị đã lưu trước đó, không có thì 5.
+        const step = loadStep();
 
         function elapsedMs() {
             return accumulated + (startedAt === null ? 0 : Date.now() - startedAt);
@@ -703,8 +688,10 @@
             // và báo trước 2 giây: bước 5 thì hiện 00:05 lúc thực tế mới 3 giây.
             // Báo trước tối đa step - 1 giây, để lúc mới chạy vẫn là 00:00
             // (bước 2 báo trước 1 giây, bước 1 không báo trước).
-            const lead = Math.min(2, step - 1) * 1000;
-            const real = Math.floor((ms + lead) / 1000 / step) * step;
+            // Riêng bộ đếm nhỏ: nhảy mỗi 30 giây (00:00, 00:30, 01:00, …), không theo bước của thẻ to.
+            const ELAPSED_STEP = 30;
+            const lead = Math.min(2, ELAPSED_STEP - 1) * 1000;
+            const real = Math.floor((ms + lead) / 1000 / ELAPSED_STEP) * ELAPSED_STEP;
             $elapsed.text(pad(Math.floor(real / 60)) + ':' + pad(real % 60));
 
             let total, slide;
@@ -717,9 +704,7 @@
                 total = Math.floor((ms - cardsOffset) / 1000);
                 slide = FAST_SLIDE;
             }
-            // Đếm ngược: hiện 60:00 trừ đi số đang chạy; quá 60 phút thì đứng ở 00:00.
-            const shown = countdown ? Math.max(0, COUNTDOWN_FROM - total) : total;
-            const mm = pad(Math.floor(shown / 60)), ss = pad(shown % 60);
+            const mm = pad(Math.floor(total / 60)), ss = pad(total % 60);
 
             // Mỗi khi bộ đếm to chạm 4:45, 9:45, 14:45, … (cách nhau 5 phút, theo thời gian thực)
             // mà đang ở chế độ đi bộ thì cho số nhấp nháy 3 lần.
@@ -736,17 +721,36 @@
                                        : (ms / 1000 % BAR_PERIOD.wide) / BAR_PERIOD.wide; // phần đã qua 0…1
             progressSegs.forEach(function (s) {
                 const t = s.wide ? wideT * s.period : cardsSec % s.period;
-                // Thanh trên: không đầy dần; đủ thời gian của cả nhóm 3 đoạn thì cả 3 đoạn cùng sáng lên (CSS: sáng dần 1 giây).
+                // Thanh trên: không đầy dần; đủ thời gian của nửa nhóm (1,5 đoạn) thì nửa nhóm đó sáng lên
+                // (CSS: sáng dần 1 giây). Tự dừng 60 phút: cứ 5 phút sáng thêm nửa nhóm.
                 if (s.wide) {
-                    const on = t >= s.groupEnd - 1e-6;
-                    if (s.$fill.hasClass('on') !== on) s.$fill.toggleClass('on', on);
+                    const lit = Math.floor((t + 1e-6) / s.half) * s.half; // phần đã sáng, làm tròn xuống theo nửa nhóm
+                    s.$fill.each(function (k) {
+                        const on = lit >= s.start + s.dur * (k + 1) / 2 - 1e-6;
+                        const $i = $(this);
+                        if ($i.hasClass('on') !== on) $i.toggleClass('on', on);
+                    });
                     return;
                 }
                 const f = Math.min(1, Math.max(0, (t - s.start) / s.dur));
                 s.$fill.css('transform', 'scaleX(' + f + ')');
             });
-            const markText = '(' + Math.floor(cardsSec / 300) * 5 + ')';
-            if ($barMark.text() !== markText) $barMark.text(markText);
+            // Thanh dưới chạy tới đoạn cuối: ẩn đoạn 3, đoạn cuối rộng bằng đoạn 1 + đoạn 2 (xem CSS .last-seg).
+            const LOWER_LAST = BAR_GROUPS.normal[BAR_GROUPS.normal.length - 1][0];
+            const lastSeg = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
+            if ($lowerBar.hasClass('last-seg') !== lastSeg) $lowerBar.toggleClass('last-seg', lastSeg);
+            // Vừa chạy tới nửa sau (màu đỏ) của đoạn cuối (mỗi vòng 1 lần, khi đang chạy): nửa sau nhấp nháy 3 lần.
+            const $twoTone = $lowerBar.children('.two-tone');
+            const cycle = Math.floor(cardsSec / BAR_PERIOD.normal);
+            const redHalf = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST / 2 - 1e-6;
+            if (!redHalf) {
+                $twoTone.removeClass('half-blink');
+            } else if (startedAt !== null && cycle !== halfBlinkCycle) {
+                halfBlinkCycle = cycle;
+                $twoTone.removeClass('half-blink');
+                void $twoTone[0].offsetWidth; // chạy lại hiệu ứng từ đầu
+                $twoTone.addClass('half-blink');
+            }
             if (marks > lastBlink && startedAt !== null && walkMode) {
                 blinkCards();
             }
@@ -766,47 +770,9 @@
             const label = running ? 'Tạm dừng'
                         : accumulated > 0 ? 'Tiếp tục' : 'Bắt đầu';
             $btnToggle.toggleClass('running', running)
-                      .attr({ 'aria-label': label, title: label });
+                      .attr('aria-label', label); // không đặt title: hover không hiện chữ
             $('body').toggleClass('paused', step > 1 && !running && accumulated > 0);
         }
-
-        // Đổi số giây mỗi lần đổi số: áp dụng ngay khi gõ (chờ 400ms để gõ xong
-        // số nhiều chữ số như 10), hoặc ngay khi Enter / rời ô nhập.
-        // Chỉ nhận số nguyên 1–30.
-        function applyStep(raw) {
-            const v = Number(raw);
-            if (!Number.isInteger(v) || v < STEP_MIN || v > STEP_MAX || v === step) return;
-            step = v;
-            try { localStorage.setItem(STEP_KEY, String(step)); } catch (e) {}
-            updateButtons();
-            render(true); // bỏ lần trượt đang dở, hiện ngay theo nhịp mới
-        }
-        let stepTimer = null;
-        $stepInput.on('input', function () {
-            clearTimeout(stepTimer);
-            const raw = this.value;
-            stepTimer = setTimeout(function () { applyStep(raw); }, 400);
-        });
-        // Enter / rời ô: áp dụng ngay; sai thì trả về giá trị đang dùng.
-        $stepInput.on('change', function () {
-            clearTimeout(stepTimer);
-            applyStep(this.value);
-            this.value = step;
-        });
-        $stepInput.on('keydown', function (e) {
-            if (e.key === 'Enter') this.blur();
-        });
-        // Nút −/+ : giảm/tăng 1 giây, trong khoảng 1–30 (chạm biên thì bấm không đổi gì).
-        $stepDown.on('click', function () {
-            clearTimeout(stepTimer);
-            applyStep(step - 1);
-            $stepInput.val(step);
-        });
-        $stepUp.on('click', function () {
-            clearTimeout(stepTimer);
-            applyStep(step + 1);
-            $stepInput.val(step);
-        });
 
         // Một nút: đang dừng thì chạy, đang chạy thì tạm dừng.
         $btnToggle.on('click', function () {
@@ -833,8 +799,9 @@
 
         function resetCards() {
             lastBlink = 0;
+            halfBlinkCycle = -1;
             cardsOffset = elapsedMs();
-            render(true); // về 00:00 (đang đếm ngược thì 60:00) ngay, không trượt
+            render(true); // về 00:00 ngay, không trượt
         }
         // Cộng thêm 1 phút cho hai thẻ to (bộ đếm nhỏ không đổi), hiện ngay không trượt.
         function addMinute() {
@@ -891,8 +858,9 @@
             startedAt = null;
             cardsOffset = 0;
             lastBlink = 0;
+            halfBlinkCycle = -1;
             updateButtons();
-            render(true); // bộ đếm nhỏ và hai thẻ về 00:00 (đang đếm ngược thì 60:00) ngay lập tức
+            render(true); // bộ đếm nhỏ và hai thẻ về 00:00 ngay lập tức
         }
 
         // ----- Cài đặt: tự động dừng sau một khoảng thời gian (mặc định 60:00) -----
@@ -915,34 +883,41 @@
             if (saved !== null && /^\d+$/.test(saved)) limitSec = Math.floor(Number(saved) / 60) * 60;
         } catch (e) {}
 
-        // ----- Cài đặt màu (mã hex, mặc định DBDBDB): số phút, giây và số mốc (0), (5), … -----
-        const DEFAULT_COLOR = 'dbdbdb';
+        // Màu số phút, giây: ô nhập trong cài đặt đã bỏ; vẫn dùng màu đã lưu trước đó (nếu có, mã hex hợp lệ).
+        try {
+            const savedDigit = (localStorage.getItem('flipclock.digitColor') || '').trim().replace(/^#/, '');
+            if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(savedDigit)) {
+                document.documentElement.style.setProperty('--digit', '#' + savedDigit);
+            }
+        } catch (e) {}
+
+        // ----- Cài đặt màu thanh dưới (mã hex): màu nền cột và màu khi thời gian chạy -----
         const colorSettings = [
-            { key: 'flipclock.digitColor', cssVar: '--digit', $input: $('#colorInput'),     $row: $('#colorRow') },
-            { key: 'flipclock.markColor',  cssVar: '--mark',  $input: $('#markColorInput'), $row: $('#markColorRow') }
+            { key: 'flipclock.lowerBg',  cssVar: '--lower-bg',  def: '1e1e1e', $input: $('#lowerBgInput'),  $row: $('#lowerBgRow') },
+            { key: 'flipclock.lowerRun', cssVar: '--lower-run', def: '1c1c1c', $input: $('#lowerRunInput'), $row: $('#lowerRunRow') }
         ];
-        const $colorInputs = $('#colorInput, #markColorInput');
+        const $colorInputs = $('#lowerBgInput, #lowerRunInput');
         // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
-        // Trả về mã 6 hoặc 3 ký tự viết thường (không có "#"), hoặc null nếu sai.
-        function parseColor(text) {
+        // Trả về mã viết thường (không có "#"), hoặc null nếu sai.
+        function parseColor(text, def) {
             text = text.trim().replace(/^#/, '');
-            if (text === '') return DEFAULT_COLOR;
+            if (text === '') return def;
             return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) ? text.toLowerCase() : null;
         }
         function applyColor(c, hex) {
             document.documentElement.style.setProperty(c.cssVar, '#' + hex);
         }
         colorSettings.forEach(function (c) {
-            c.value = DEFAULT_COLOR;
+            c.value = c.def;
             try {
-                const saved = parseColor(localStorage.getItem(c.key) || '');
+                const saved = parseColor(localStorage.getItem(c.key) || '', c.def);
                 if (saved !== null) c.value = saved;
             } catch (e) {}
             applyColor(c, c.value);
             // Gõ tới đâu xem trước tới đó (chỉ khi mã đã hợp lệ); đóng popup mới lưu.
             c.$input.on('input', function () {
                 $(this).removeClass('invalid');
-                const hex = parseColor(this.value);
+                const hex = parseColor(this.value, c.def);
                 if (hex !== null) applyColor(c, hex);
             });
             // Bấm vào khung (kể cả "#" và ô màu) cũng là bấm vào ô nhập.
@@ -1012,7 +987,7 @@
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
             const hexes = [];
             for (const c of colorSettings) {
-                const hex = parseColor(c.$input.val());
+                const hex = parseColor(c.$input.val(), c.def);
                 if (hex === null) { c.$input.addClass('invalid').trigger('focus'); return; }
                 hexes.push(hex);
             }
