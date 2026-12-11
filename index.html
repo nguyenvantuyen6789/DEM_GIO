@@ -79,13 +79,13 @@
             display: flex;
             /* cách bộ đếm nhỏ; trên màn hình hẹp tự rút ngắn để icon không tràn mép màn hình
                (0.43 ≈ nửa bộ đếm nhỏ + 1 icon) */
-            --gap: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.43 - 6px));
+            --gap: min(calc(var(--size) * 0.14), calc(50vw - var(--size) * 0.43 - 6px));
         }
         .mode-switch.left  { right: 100%; margin-right: var(--gap); }
         .mode-switch.right {
             left: 100%;
             /* bên phải có thêm mũi tên (0.54 ≈ nửa bộ đếm nhỏ + icon + mũi tên) */
-            --gap: min(calc(var(--size) * 0.2), calc(50vw - var(--size) * 0.54 - 6px));
+            --gap: min(calc(var(--size) * 0.14), calc(50vw - var(--size) * 0.54 - 6px));
             margin-left: var(--gap);
         }
         .mode-switch button {
@@ -125,7 +125,7 @@
         .controls.main { position: relative; top: calc(var(--size) * 0.46); }
         /* hàng nút chính rộng bằng thanh dưới (xem .minute-progress:not(.wide)):
            nút chạy sát trái (dưới đoạn 1), nút dừng sát phải (dưới đoạn 4) */
-        .controls.main { width: calc(var(--size) * 0.669 + 10 * var(--size) * 0.072); justify-content: space-between; }
+        .controls.main { width: calc(var(--size) * 0.669 + 10 * var(--size) * 0.072 - var(--size) * 0.2); justify-content: space-between; } /* mỗi bên thụt vào 0.1 cạnh thẻ */
         .controls.main > button { font-size: calc(var(--size) * 0.0975); }
         .controls button {
             display: inline-flex;
