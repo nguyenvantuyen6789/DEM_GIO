@@ -274,7 +274,7 @@
         .seg.two-tone i:last-child  { left: var(--split, 50%); }
         /* bắt đầu chạy phần đỏ (màu 2) của đoạn cuối: chính phần đỏ đang đầy dần nhấp nháy ba lần (0,6 giây × 3),
            vẫn trôi dần theo thời gian chứ không nháy cả khối đỏ đầy */
-        .seg.two-tone.half-blink i:last-child { animation: halfBlink 0.6s step-end var(--blink-count, 5); } /* số lần: cài đặt */
+        .seg.two-tone.half-blink i:last-child { animation: halfBlink 0.6s step-end 5; } /* 5 lần × 0,6 giây = 3 giây */
         /* từ lúc chuyển sang cột 4 tới hết vòng: nền của cột 4 trong suốt (lớp red-run, xem render),
            sang vòng mới mới về màu nền cột. */
         .minute-progress:not(.wide) .seg { background: var(--lower-bg); } /* thanh dưới: màu nền cột */
@@ -412,7 +412,7 @@
             cursor: text;
         }
         .limit-row:has(input.invalid) { border-color: #4a1413; }
-        #limitInput, #blinkCountInput {
+        #limitInput {
             font: inherit;
             font-variant-numeric: tabular-nums;
             width: 2.2em;
@@ -500,11 +500,6 @@
             <div class="limit-row" id="limitRow">
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
-            </div>
-            <label class="settings-label" for="blinkCountInput">Thanh dưới: số lần nhấp nháy phần đỏ</label>
-            <div class="limit-row" id="blinkCountRow">
-                <input id="blinkCountInput" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
-                <span class="limit-sec">lần</span>
             </div>
             <label class="settings-label" for="upperBgInput">Thanh trên: màu nền đoạn (mã hex)</label>
             <div class="limit-row color-row" id="upperBgRow">
@@ -928,26 +923,6 @@
             if (saved !== null && /^\d+$/.test(saved)) limitSec = Math.floor(Number(saved) / 60) * 60;
         } catch (e) {}
 
-        // ----- Cài đặt: số lần nhấp nháy phần đỏ cột 4 thanh dưới (mặc định 5) -----
-        const BLINK_COUNT_KEY = 'flipclock.blinkCount';
-        const BLINK_COUNT_DEF = 5;
-        const $blinkCountInput = $('#blinkCountInput');
-        // 0–99 lần; để trống = mặc định. Trả về số lần, hoặc null nếu sai.
-        function parseBlinkCount(text) {
-            text = text.trim();
-            if (text === '') return BLINK_COUNT_DEF;
-            return /^\d{1,2}$/.test(text) ? Number(text) : null;
-        }
-        let blinkCount = BLINK_COUNT_DEF;
-        try {
-            const saved = localStorage.getItem(BLINK_COUNT_KEY);
-            if (saved !== null && /^\d{1,2}$/.test(saved)) blinkCount = Number(saved);
-        } catch (e) {}
-        function applyBlinkCount() {
-            document.documentElement.style.setProperty('--blink-count', String(blinkCount));
-        }
-        applyBlinkCount();
-
         // Màu số phút, giây: ô nhập trong cài đặt đã bỏ; vẫn dùng màu đã lưu trước đó (nếu có, mã hex hợp lệ).
         try {
             const savedDigit = (localStorage.getItem('flipclock.digitColor') || '').trim().replace(/^#/, '');
@@ -997,7 +972,6 @@
             if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
-            $blinkCountInput.val(String(blinkCount)).removeClass('invalid');
             colorSettings.forEach(function (c) { c.$input.val(c.value.toUpperCase()).removeClass('invalid'); });
             settings.showModal();
             // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
@@ -1035,28 +1009,23 @@
             e.preventDefault();
             saveAndClose();
         });
-        $limitInput.add($blinkCountInput).on('input', function () { $(this).removeClass('invalid'); });
-        $('#blinkCountRow').on('click', function (e) {
-            if (e.target !== $blinkCountInput[0]) $blinkCountInput.trigger('focus');
-        });
+        $limitInput.on('input', function () { $(this).removeClass('invalid'); });
         // Bấm vào khung (kể cả phần ":00") cũng là bấm vào ô nhập.
         $('#limitRow').on('click', function (e) {
             if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
         });
         // Bấm vào ô (ở bất cứ chỗ nào) thì bôi đen toàn bộ số, gõ vào là thay luôn số cũ.
-        $limitInput.add($blinkCountInput).add($colorInputs).on('focus click pointerup', function () {
+        $limitInput.add($colorInputs).on('focus click pointerup', function () {
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
-        $limitInput.add($blinkCountInput).add($colorInputs).on('keydown', function (e) {
+        $limitInput.add($colorInputs).on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
         // Lưu số phút và màu rồi đóng popup; ô nào nhập sai thì báo viền đỏ và giữ popup mở.
         function saveAndClose() {
             const sec = parseLimit($limitInput.val());
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
-            const count = parseBlinkCount($blinkCountInput.val());
-            if (count === null) { $blinkCountInput.addClass('invalid').trigger('focus'); return; }
             const hexes = [];
             for (const c of colorSettings) {
                 const hex = parseColor(c.$input.val(), c.def);
@@ -1064,12 +1033,9 @@
                 hexes.push(hex);
             }
             limitSec = sec;
-            blinkCount = count;
-            applyBlinkCount();
             colorSettings.forEach(function (c, i) { c.value = hexes[i]; applyColor(c, c.value); });
             try {
                 localStorage.setItem(LIMIT_KEY, String(limitSec));
-                localStorage.setItem(BLINK_COUNT_KEY, String(blinkCount));
                 colorSettings.forEach(function (c) { localStorage.setItem(c.key, c.value); });
             } catch (e) {}
             settings.close();
