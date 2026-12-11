@@ -18,8 +18,8 @@
             --upper-bg: #1e1e1e;       /* thanh trên: màu nền đoạn (chỉnh trong cài đặt) */
             --upper-run: #6b6b6b;      /* thanh trên: màu sáng của 4 nhóm đầu (chỉnh trong cài đặt) */
             --upper-end: #d94625;      /* thanh trên: màu sáng của 2 nhóm cuối (chỉnh trong cài đặt) */
-            --lower-bg: #1e1e1e;       /* thanh dưới: màu nền cột (chỉnh trong cài đặt) */
-            --lower-run: #1c1c1c;      /* thanh dưới: màu khi thời gian chạy của các cột xám (chỉnh trong cài đặt) */
+            --lower-bg: #1e1e1e;       /* thanh dưới: màu nền cột (cố định) */
+            --lower-run: #000000;      /* thanh dưới: màu khi thời gian chạy của 3 cột đầu (cố định) */
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
         }
         @supports (height: 1dvh) {
@@ -277,7 +277,7 @@
         .seg.two-tone.half-blink i:last-child { animation: halfBlink 0.6s step-end var(--blink-count, 5); } /* số lần: cài đặt */
         /* từ lúc chuyển sang cột 4 tới hết vòng: nền của cột 4 trong suốt (lớp red-run, xem render),
            sang vòng mới mới về màu nền cột. */
-        .minute-progress:not(.wide) .seg { background: var(--lower-bg); } /* thanh dưới: màu nền cột theo cài đặt */
+        .minute-progress:not(.wide) .seg { background: var(--lower-bg); } /* thanh dưới: màu nền cột */
         /* thanh dưới: viền 1px #696969 ở trên và dưới cả 4 cột, bên trái cột đầu và bên phải cột cuối */
         .minute-progress:not(.wide) .seg { border-top: 1px solid #696969; border-bottom: 1px solid #696969; }
         .minute-progress:not(.wide) .seg:first-child { border-left: 1px solid #696969; }
@@ -449,8 +449,6 @@
         #upperBgRow .color-swatch  { background: var(--upper-bg); }
         #upperRunRow .color-swatch { background: var(--upper-run); }
         #upperEndRow .color-swatch { background: var(--upper-end); }
-        #lowerBgRow .color-swatch  { background: var(--lower-bg); }
-        #lowerRunRow .color-swatch { background: var(--lower-run); }
         #settingsSave { background: #103023; border-color: #103023; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
         #settingsSave:active { background: #0d261c; border-color: #0d261c; }
@@ -526,18 +524,6 @@
                 <input id="upperEndInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="D94625">
                 <span class="color-swatch" aria-hidden="true"></span>
             </div>
-            <label class="settings-label" for="lowerBgInput">Thanh dưới: màu nền cột (mã hex)</label>
-            <div class="limit-row color-row" id="lowerBgRow">
-                <span class="limit-sec">#</span>
-                <input id="lowerBgInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1E1E1E">
-                <span class="color-swatch" aria-hidden="true"></span>
-            </div>
-            <label class="settings-label" for="lowerRunInput">Thanh dưới: màu khi thời gian chạy (mã hex)</label>
-            <div class="limit-row color-row" id="lowerRunRow">
-                <span class="limit-sec">#</span>
-                <input id="lowerRunInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1C1C1C">
-                <span class="color-swatch" aria-hidden="true"></span>
-            </div>
             <div class="controls">
                 <button id="settingsSave" type="button">Đóng</button>
             </div>
@@ -611,7 +597,7 @@
         // Hết một vòng thì thanh về trống và chạy lại.
         const GROUP_COLORS = {
             wide:   ['var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-end)', 'var(--upper-end)'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ (màu theo cài đặt)
-            normal: ['var(--lower-run)', 'var(--lower-run)', 'var(--lower-run)', ['#6f8260', '#d94625']] // thanh dưới: 3 đoạn đầu màu chạy theo cài đặt; đoạn cuối: xanh LOWER_GREEN giây rồi đỏ phần còn lại
+            normal: ['var(--lower-run)', 'var(--lower-run)', 'var(--lower-run)', ['#6f8260', '#d94625']] // thanh dưới: 3 đoạn đầu màu chạy (--lower-run); đoạn cuối: xanh LOWER_GREEN giây rồi đỏ phần còn lại
         };
         const BAR_GROUPS = {
             // 6 khối liền: mỗi khối gộp 3 đoạn cũ (540 giây). Bề rộng thanh giữ nguyên nên mỗi khối
@@ -974,9 +960,7 @@
         const colorSettings = [
             { key: 'flipclock.upperBg',  cssVar: '--upper-bg',  def: '1e1e1e', $input: $('#upperBgInput'),  $row: $('#upperBgRow') },
             { key: 'flipclock.upperRun', cssVar: '--upper-run', def: '6b6b6b', $input: $('#upperRunInput'), $row: $('#upperRunRow') },
-            { key: 'flipclock.upperEnd', cssVar: '--upper-end', def: 'd94625', $input: $('#upperEndInput'), $row: $('#upperEndRow') },
-            { key: 'flipclock.lowerBg',  cssVar: '--lower-bg',  def: '1e1e1e', $input: $('#lowerBgInput'),  $row: $('#lowerBgRow') },
-            { key: 'flipclock.lowerRun', cssVar: '--lower-run', def: '1c1c1c', $input: $('#lowerRunInput'), $row: $('#lowerRunRow') }
+            { key: 'flipclock.upperEnd', cssVar: '--upper-end', def: 'd94625', $input: $('#upperEndInput'), $row: $('#upperEndRow') }
         ];
         const $colorInputs = colorSettings.reduce(function ($all, c) { return $all.add(c.$input); }, $());
         // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
