@@ -230,7 +230,7 @@
             --seg-gap: calc(var(--size) * 0.072);
             --group-gap: var(--seg-gap);
             width: calc(var(--size) * 0.669 + 10 * var(--seg-gap)); /* 10 đoạn, mỗi đoạn rộng thêm 1 khe */
-            height: calc(var(--size) * 0.08 + 4 * 24px); /* = đoạn cao nhất (đoạn 5) */
+            height: calc(var(--size) * 0.16 + 4 * 48px); /* ≥ đoạn cao nhất */
             align-items: flex-end;
             position: relative;
             top: calc(var(--size) * 0.16); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
@@ -239,7 +239,7 @@
         .minute-progress:not(.wide) .seg {
             /* --n = số thứ tự đoạn 0…4 (đặt trong JS). Mỗi đoạn gộp từ 2 đoạn cũ và lấy chiều cao
                của đoạn cũ lẻ (1, 3, 5, 7, 9), nên mỗi đoạn cao hơn đoạn trước 12px */
-            height: calc(var(--size) * 0.08 + 24px * var(--n)); /* gấp đôi chiều cao cũ */
+            height: calc(var(--size) * 0.16 + 48px * var(--n)); /* gấp đôi: mỗi đoạn cao hơn đoạn trước 48px */
         }
         /* thanh dưới: flex-basis của mỗi đoạn đặt trong JS, tỉ lệ theo thời lượng (30 giây = 1 khe) */
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
@@ -288,7 +288,7 @@
         .minute-progress:not(.wide) .seg { border-top: 1px solid #696969; border-bottom: 1px solid #696969; }
         .minute-progress:not(.wide) .seg:first-child { border-left: 1px solid #696969; }
         .minute-progress:not(.wide) .seg:last-child  { border-right: 1px solid #696969; }
-        /* đoạn nối dọc: từ viền trên đoạn trước lên viền trên đoạn sau (1→2, 2→3, 3→4; đoạn sau cao hơn 24px),
+        /* đoạn nối dọc: từ viền trên đoạn trước lên viền trên đoạn sau (1→2, 2→3, 3→4; đoạn sau cao hơn 48px),
            viền liền mạch */
         .minute-progress:not(.wide) .seg + .seg::before {
             content: "";
@@ -296,12 +296,12 @@
             left: 0; top: 0;
             /* vẽ bằng viền (không dùng nền rộng 1px) để trình duyệt làm tròn nét giống các viền khác,
                màn hình tỉ lệ lẻ (125%, 150%) không bị nét dày hơn */
-            width: 0; height: 24px;
+            width: 0; height: 48px;
             border-left: 1px solid #696969;
             z-index: 1;
         }
-        /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 48px) */
-        .minute-progress.last-seg .seg:nth-child(4)::before { height: 48px; }
+        /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 96px) */
+        .minute-progress.last-seg .seg:nth-child(4)::before { height: 96px; }
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
         @keyframes halfBlink {
             0%  { opacity: 1; }
