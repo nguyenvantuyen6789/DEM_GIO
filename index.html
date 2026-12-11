@@ -217,6 +217,11 @@
         }
         /* thanh dưới: 10 đoạn cao dần đều, đáy thẳng hàng.
            Đoạn 1 cao 0.04 cạnh thẻ, mỗi đoạn sau cao hơn đoạn trước đúng 6px. */
+        /* mobile (màn hình hẹp): hàng quả tạ / bộ đếm nhỏ / đi bộ và thanh trên (6 khối) dịch lên thêm */
+        @media (max-width: 600px) {
+            .elapsed-row { top: calc(var(--size) * -0.5); }
+            .minute-progress.wide { top: calc(var(--size) * -0.09); }
+        }
         .minute-progress:not(.wide) {
             /* 10 đoạn cách đều nhau (không chia nhóm).
                Tổng 10 đoạn = 0.669 cạnh thẻ (gấp 3 bản gốc 0.223), khe = 0.072 (gấp 2 bản gốc 0.036);
