@@ -262,7 +262,7 @@
         /* thanh dưới đang ở đoạn 5 (cuối): đoạn 3–4 biến mất, đoạn 5 rộng bằng đoạn 1–3 cộng lại
            (3 lần phần rộng cố định + 3 lần flex-grow 12 giây), nên cả thanh vẫn dài như cũ */
         .minute-progress.last-seg .seg:nth-child(3) { display: none; }
-        .minute-progress.last-seg .seg:nth-child(4) { flex-basis: calc(560 / 90 * var(--seg-gap)) !important; flex-grow: 37.333 !important; } /* = đoạn 1 + đoạn 2 (2 × 18.67 giây) */
+        .minute-progress.last-seg .seg:nth-child(4) { flex-basis: calc(560 / 90 * var(--seg-gap)) !important; flex-grow: 186.667 !important; } /* = đoạn 1 + đoạn 2 (2 × 93.33 giây) */
         /* Các đoạn do JS tạo (xem BAR_GROUPS): mỗi đoạn có thời lượng riêng, bề rộng tỉ lệ theo thời lượng
            (flex-grow đặt trong JS), màu --c theo nhóm (đặt trong JS). */
         .seg {
@@ -630,7 +630,7 @@
         // Thanh tiến trình: mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
         // Thanh trên: 6 nhóm × 3 = 18 đoạn (2 nhóm cuối màu đỏ), chạy hết đúng số phút Tự động dừng
         // (không cài thì 54 phút; xem render).
-        // Thanh dưới: 4 đoạn 18.67, 18.67, 18.67, 4 giây (cả vòng đúng 60 giây = 1 phút).
+        // Thanh dưới: 4 đoạn 93.33, 93.33, 93.33, 20 giây (cả vòng đúng 300 giây = 5 phút).
         // Hết một vòng thì thanh về trống và chạy lại.
         const GROUP_COLORS = {
             wide:   ['var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-end)', 'var(--upper-end)'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ (màu cố định trong :root)
@@ -640,12 +640,12 @@
             // 6 khối liền: mỗi khối gộp 3 đoạn cũ (540 giây). Bề rộng thanh giữ nguyên nên mỗi khối
             // rộng bằng 3 đoạn cũ + 2 khe giữa chúng; vẫn sáng theo từng nửa khối (270 giây).
             wide:   [[540], [540], [540], [540], [540], [540]],
-            normal: [[56 / 3], [56 / 3], [56 / 3], [4]] // 4 đoạn rời: 3 cột đầu chia đều 56 giây (≈ 18.7 giây), cột cuối 4 giây
+            normal: [[280 / 3], [280 / 3], [280 / 3], [20]] // 4 đoạn rời, cả vòng 5 phút (gấp 5 bản 1 phút): 3 cột đầu chia đều 280 giây (≈ 93.3 giây), cột cuối 20 giây
         };
         // Thanh dưới: chiều cao (--n) tăng đều, mỗi đoạn cao hơn đoạn trước 24px (xem CSS).
         const LOWER_N = [0, 1, 2, 3];
-        const LOWER_GREEN = 1; // giây: đoạn cuối thanh dưới xanh 1 giây đầu, còn lại (3 giây) đỏ
-        const BAR_PERIOD = { wide: 3240, normal: 60 }; // giây cho một vòng của mỗi thanh (= tổng các đoạn)
+        const LOWER_GREEN = 5; // giây: đoạn cuối thanh dưới xanh 5 giây đầu, còn lại (15 giây) đỏ
+        const BAR_PERIOD = { wide: 3240, normal: 300 }; // giây cho một vòng của mỗi thanh (= tổng các đoạn)
         const progressSegs = []; // { $fill, start, dur, period } (giây trong vòng của thanh)
         const $lowerBar = $('.minute-progress:not(.wide)');
         $('.minute-progress').each(function () {
@@ -662,7 +662,7 @@
                         // Đoạn 2 màu (thanh dưới): phần trái màu 1 đầy dần trong LOWER_GREEN giây đầu,
                         // rồi phần phải màu 2 đầy dần trong thời gian còn lại. Bề rộng mỗi phần tỉ lệ theo số giây.
                         const $seg = $('<span class="' + cls + ' two-tone"><i></i><i></i></span>')
-                            .css({ '--n': LOWER_N[g], '--split': (LOWER_GREEN / dur * 100) + '%', 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 6 + ' * var(--seg-gap))' });
+                            .css({ '--n': LOWER_N[g], '--split': (LOWER_GREEN / dur * 100) + '%', 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 30 + ' * var(--seg-gap))' });
                         // Lớp nhấp nháy của phần đỏ (màu 2), xem CSS .half-blink và render().
                         $seg.css('--c2', color[1]).on('animationend', function (e) { if (e.originalEvent.animationName === 'halfBlink') $(this).removeClass('half-blink'); });
                         $(this).append($seg);
@@ -677,7 +677,7 @@
                     // Thanh trên: mỗi đoạn có 2 nửa (trái, phải) để sáng được nửa nhóm (1,5 đoạn).
                     const $seg = $('<span class="' + cls + '">' + (kind === 'wide' ? '<i></i><i></i>' : '<i></i>') + '</span>')
                         .css(kind === 'wide' ? { '--n': n, '--c': color, 'flex-grow': dur }
-                                            : { '--n': LOWER_N[g], '--c': color, 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 6 + ' * var(--seg-gap))' });
+                                            : { '--n': LOWER_N[g], '--c': color, 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 30 + ' * var(--seg-gap))' });
                     $(this).append($seg);
                     progressSegs.push({ $fill: $seg.children('i'), wide: kind === 'wide', start, dur, half, period });
                     start += dur;
@@ -820,7 +820,7 @@
             const marks = blinkMarks(ms - cardsOffset);
 
             // Thanh tiến trình trên thẻ phút, tính theo thời gian của hai thẻ to:
-            // mỗi thanh lấy phần đã qua trong vòng của nó (thanh trên 60 phút, thanh dưới 1 phút).
+            // mỗi thanh lấy phần đã qua trong vòng của nó (thanh trên 60 phút, thanh dưới 5 phút).
             // Đoạn đã qua thì đầy, đoạn đang chạy đầy một phần, đoạn sau thì trống.
             // Riêng thanh trên: đi theo bộ đếm nhỏ (tổng thời gian đã chạy) và chạy hết đúng lúc
             // Tự động dừng (20 đoạn chia đều số phút cài đặt), đầy rồi thì đứng yên, không chạy lại.
