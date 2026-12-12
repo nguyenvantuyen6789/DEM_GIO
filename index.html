@@ -18,6 +18,7 @@
             --upper-bg: #1e1e1e;       /* thanh trên: màu nền đoạn (chỉnh trong cài đặt) */
             --upper-run: #6b6b6b;      /* thanh trên: màu sáng của 4 nhóm đầu (chỉnh trong cài đặt) */
             --upper-end: #d94625;      /* thanh trên: màu sáng của 2 nhóm cuối (chỉnh trong cài đặt) */
+            --lower-flash: #2ff56a;    /* thanh dưới: màu sáng lên khi bấm vào 4 cột (chỉnh trong cài đặt) */
             --lower-bg: #1e1e1e;       /* thanh dưới: màu nền cột (cố định) */
             --lower-run: #000000;      /* thanh dưới: màu khi thời gian chạy của 3 cột đầu (cố định) */
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
@@ -365,10 +366,10 @@
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
         @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
-        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu #2ff56a rồi dần về màu cũ (0,5 giây) */
+        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu --lower-flash (chỉnh trong cài đặt) rồi dần về màu cũ (0,5 giây) */
         .minute-progress:not(.wide).tap-flash .seg,
         .minute-progress:not(.wide).tap-flash .seg i { animation: lowerFlash 0.5s ease-out; }
-        @keyframes lowerFlash { 0% { background-color: #2ff56a; } } /* không ghi 100%: tự về màu đang có */
+        @keyframes lowerFlash { 0% { background-color: var(--lower-flash); } } /* không ghi 100%: tự về màu đang có */
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -517,6 +518,7 @@
         #upperBgRow .color-swatch  { background: var(--upper-bg); }
         #upperRunRow .color-swatch { background: var(--upper-run); }
         #upperEndRow .color-swatch { background: var(--upper-end); }
+        #lowerFlashRow .color-swatch { background: var(--lower-flash); }
         #settingsSave { background: #103023; border-color: #103023; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
         #settingsSave:active { background: #0d261c; border-color: #0d261c; }
@@ -585,6 +587,12 @@
             <div class="limit-row color-row" id="upperEndRow">
                 <span class="limit-sec">#</span>
                 <input id="upperEndInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="D94625">
+                <span class="color-swatch" aria-hidden="true"></span>
+            </div>
+            <label class="settings-label" for="lowerFlashInput">Thanh dưới: màu sáng lên khi bấm vào 4 cột (mã hex)</label>
+            <div class="limit-row color-row" id="lowerFlashRow">
+                <span class="limit-sec">#</span>
+                <input id="lowerFlashInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="2FF56A">
                 <span class="color-swatch" aria-hidden="true"></span>
             </div>
             <div class="controls">
@@ -1057,7 +1065,8 @@
         const colorSettings = [
             { key: 'flipclock.upperBg',  cssVar: '--upper-bg',  def: '1e1e1e', $input: $('#upperBgInput'),  $row: $('#upperBgRow') },
             { key: 'flipclock.upperRun', cssVar: '--upper-run', def: '6b6b6b', $input: $('#upperRunInput'), $row: $('#upperRunRow') },
-            { key: 'flipclock.upperEnd', cssVar: '--upper-end', def: 'd94625', $input: $('#upperEndInput'), $row: $('#upperEndRow') }
+            { key: 'flipclock.upperEnd', cssVar: '--upper-end', def: 'd94625', $input: $('#upperEndInput'), $row: $('#upperEndRow') },
+            { key: 'flipclock.lowerFlash', cssVar: '--lower-flash', def: '2ff56a', $input: $('#lowerFlashInput'), $row: $('#lowerFlashRow') }
         ];
         const $colorInputs = colorSettings.reduce(function ($all, c) { return $all.add(c.$input); }, $());
         // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
