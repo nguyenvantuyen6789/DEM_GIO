@@ -238,9 +238,9 @@
             /* 10 đoạn cách đều nhau (không chia nhóm).
                Tổng 10 đoạn = 0.669 cạnh thẻ (gấp 3 bản gốc 0.223), khe = 0.072 (gấp 2 bản gốc 0.036);
                rộng thanh = tổng 10 đoạn + 9 khe */
-            --seg-gap: calc(var(--size) * 0.072 * 1.1); /* × 1.1: cả thanh rộng thêm 10%, tỉ lệ các cột giữ nguyên */
+            --seg-gap: calc(var(--size) * 0.072 * 1.21); /* × 1.21 (= 1.1 × 1.1, hai lần rộng thêm 10%): tỉ lệ các cột giữ nguyên */
             --group-gap: var(--seg-gap);
-            width: calc(var(--size) * 0.669 * 1.1 + 10 * var(--seg-gap)); /* rộng thêm 10% so với bản trước (0.669 cạnh thẻ + 10 khe) */
+            width: calc(var(--size) * 0.669 * 1.21 + 10 * var(--seg-gap)); /* hai lần rộng thêm 10% so với bản gốc (0.669 cạnh thẻ + 10 khe) */
             height: calc(var(--size) * 0.276 + 4 * 82.8px); /* ≥ đoạn cao nhất (cao gấp rưỡi bản trước 0.184 + 4 × 55.2px) */
             align-items: flex-end;
             position: relative;
