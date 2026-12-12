@@ -322,22 +322,37 @@
             content: "";
             position: absolute;
             inset: -1px;
-            border-top: 1px dashed #2e2e2e;
-            border-bottom: 1px dashed #2e2e2e;
             border-radius: inherit;
             clip-path: inset(0 calc(100% - var(--bp, 0%)) 0 0);
             pointer-events: none;
-            /* phần đã chạy là nét đứt: nền đen (màu trang) chỉ phủ dải viền để che viền liền #696969 bên dưới
-               lộ ra ở khe giữa các nét, bên trong cột không bị che */
-            background: #000;
-            -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+            /* phần đã chạy là nét đứt thưa: vẽ bằng dải nền 1px lặp lại (nét --dash, khe --dash-gap)
+               ở mép trên và mép dưới; khe tô đen (màu trang) để che viền liền #696969 bên dưới */
+            --dash-x: repeating-linear-gradient(to right, #2e2e2e 0 var(--dash), #000 var(--dash) calc(var(--dash) + var(--dash-gap)));
+            --dash-y: repeating-linear-gradient(to bottom, #2e2e2e 0 var(--dash), #000 var(--dash) calc(var(--dash) + var(--dash-gap)));
+            background:
+                var(--dash-x) left top / 100% 1px no-repeat,
+                var(--dash-x) left bottom / 100% 1px no-repeat;
         }
-        .minute-progress:not(.wide) .seg:first-child::after { border-left: 1px dashed #2e2e2e; }
-        .minute-progress:not(.wide) .seg:last-child::after  { border-right: 1px dashed #2e2e2e; }
-        /* đường nối bên trái của cột đổi màu và thành nét đứt ngay khi chạy tới cột đó (lớp active, xem render) */
-        .minute-progress:not(.wide) .seg.active::before { border-left: 1px dashed #2e2e2e; }
+        .minute-progress:not(.wide) { --dash: 3px; --dash-gap: 7px; } /* độ dài nét và khe của nét đứt */
+        .minute-progress:not(.wide) .seg:first-child::after {
+            background:
+                var(--dash-x) left top / 100% 1px no-repeat,
+                var(--dash-x) left bottom / 100% 1px no-repeat,
+                var(--dash-y) left top / 1px 100% no-repeat;
+        }
+        .minute-progress:not(.wide) .seg:last-child::after {
+            background:
+                var(--dash-x) left top / 100% 1px no-repeat,
+                var(--dash-x) left bottom / 100% 1px no-repeat,
+                var(--dash-y) right top / 1px 100% no-repeat;
+        }
+        /* đường nối bên trái của cột đổi màu và thành nét đứt thưa ngay khi chạy tới cột đó (lớp active, xem render);
+           khe trong suốt (đường nối nằm trên nền cột) */
+        .minute-progress:not(.wide) .seg.active::before {
+            border-left: 0;
+            width: 1px;
+            background: repeating-linear-gradient(to bottom, #2e2e2e 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--dash-gap)));
+        }
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
         @keyframes halfBlink {
             0%  { opacity: 1; }
