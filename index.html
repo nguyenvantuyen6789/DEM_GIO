@@ -363,7 +363,7 @@
         }
         .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
-        .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
@@ -738,7 +738,9 @@
             if (e.originalEvent.animationName === 'tapFlash') $(this).removeClass('tap-flash');
         });
         let upperTapTimer = null;
-        $('.minute-progress.wide').on('click', function () {
+        // Dùng pointerup (không dùng click): cú chạm bị chặn mặc định ở dưới để không hiện kính lúp, nên không có click.
+        $('.minute-progress.wide').on('pointerup', function (e) {
+            if (e.button !== 0) return;
             if (upperTapTimer !== null) { // lần bấm thứ 2: đổi chế độ
                 clearTimeout(upperTapTimer);
                 upperTapTimer = null;
@@ -750,6 +752,9 @@
                 setElapsedHidden(!elapsedHidden);
             }, DOUBLE_TAP_MS);
         });
+
+        // Bấm 2 lần rồi giữ tay trên thanh trên: chặn kính lúp / chọn chữ của iPhone.
+        $('.minute-progress.wide')[0].addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
