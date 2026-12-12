@@ -787,13 +787,13 @@
             const LOWER_LAST = BAR_GROUPS.normal[BAR_GROUPS.normal.length - 1][0];
             const lastSeg = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
             if ($lowerBar.hasClass('last-seg') !== lastSeg) $lowerBar.toggleClass('last-seg', lastSeg);
-            // Đoạn đang chạy màu (đã qua mốc bắt đầu, chưa hết): viền đổi màu (CSS .seg.active).
+            // Chạy tới đoạn nào thì viền đổi màu từ đoạn 1 tới đoạn đó (CSS .seg.active); sang vòng mới thì về lại.
             // Lúc 0 giây (chưa chạy) thì không đoạn nào active.
             const tLow = cardsSec % BAR_PERIOD.normal;
             let segStart = 0;
             $lowerBar.children('.seg').each(function (g) {
                 const segEnd = segStart + BAR_GROUPS.normal[g][0];
-                const active = cardsSec > 0 && tLow >= segStart && tLow < segEnd;
+                const active = cardsSec > 0 && tLow >= segStart; // đoạn đã chạy tới (kể cả đoạn đã xong)
                 if ($(this).hasClass('active') !== active) $(this).toggleClass('active', active);
                 segStart = segEnd;
             });
