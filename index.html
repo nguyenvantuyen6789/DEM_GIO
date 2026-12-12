@@ -15,10 +15,10 @@
             --size: min(64vw, 30vh);
             --card: #151515;
             --digit: #dbdbdb;
-            --upper-bg: #1e1e1e;       /* thanh trên: màu nền đoạn (chỉnh trong cài đặt) */
-            --upper-run: #6b6b6b;      /* thanh trên: màu sáng của 4 nhóm đầu (chỉnh trong cài đặt) */
-            --upper-end: #d94625;      /* thanh trên: màu sáng của 2 nhóm cuối (chỉnh trong cài đặt) */
-            --lower-flash: #2ff56a;    /* thanh dưới: màu sáng lên khi bấm vào 4 cột (chỉnh trong cài đặt) */
+            --upper-bg: #1e1e1e;       /* thanh trên: màu nền đoạn (cố định) */
+            --upper-run: #6b6b6b;      /* thanh trên: màu sáng của 4 nhóm đầu (cố định) */
+            --upper-end: #d94625;      /* thanh trên: màu sáng của 2 nhóm cuối (cố định) */
+            --lower-flash: #2ff56a;    /* thanh dưới: màu sáng lên khi bấm vào 4 cột (cố định) */
             --lower-bg: #1e1e1e;       /* thanh dưới: màu nền cột (cố định) */
             --lower-run: #000000;      /* thanh dưới: màu khi thời gian chạy của 3 cột đầu (cố định) */
             --slide: 0.6s;             /* thời gian số mới trượt từ trên xuống */
@@ -269,7 +269,7 @@
             flex: 1 1 0;
             position: relative;
             overflow: hidden;
-            background: var(--upper-bg); /* thanh trên: màu nền đoạn theo cài đặt (thanh dưới đặt lại ở dưới) */
+            background: var(--upper-bg); /* thanh trên: màu nền đoạn (--upper-bg) (thanh dưới đặt lại ở dưới) */
         }
         .seg.g-start { border-top-left-radius: var(--seg-radius); border-bottom-left-radius: var(--seg-radius); }   /* đoạn đầu nhóm: bo trái */
         .seg.g-end   { border-top-right-radius: var(--seg-radius); border-bottom-right-radius: var(--seg-radius); } /* đoạn cuối nhóm: bo phải */
@@ -366,7 +366,7 @@
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
         @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
-        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu --lower-flash (chỉnh trong cài đặt);
+        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu --lower-flash (cố định);
            giữ tay thì vẫn sáng (lớp held), nhả tay mới dần về màu cũ (0,5 giây, lớp tap-flash) */
         .minute-progress:not(.wide).held .seg,
         .minute-progress:not(.wide).held .seg i { background-color: var(--lower-flash); }
@@ -498,30 +498,6 @@
             caret-color: transparent; /* không hiện con trỏ nhấp nháy */
         }
         .limit-sec { color: #555; }
-        /* ô mã màu hex: "#" cố định + 6 ký tự + ô xem trước màu */
-        .color-row { padding-left: 0.4em; }
-        .color-row input {
-            font: inherit;
-            width: 4.2em;
-            padding: 0;
-            color: #000;
-            font-weight: 700;
-            text-transform: uppercase;
-            background: transparent;
-            border: 0;
-            outline: none;
-        }
-        .color-swatch {
-            width: 1em;
-            height: 1em;
-            margin-left: 0.3em;
-            border-radius: 0.2em;
-            border: 1px solid #999;
-        }
-        #upperBgRow .color-swatch  { background: var(--upper-bg); }
-        #upperRunRow .color-swatch { background: var(--upper-run); }
-        #upperEndRow .color-swatch { background: var(--upper-end); }
-        #lowerFlashRow .color-swatch { background: var(--lower-flash); }
         #settingsSave { background: #103023; border-color: #103023; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
         #settingsSave:active { background: #0d261c; border-color: #0d261c; }
@@ -573,30 +549,6 @@
             <div class="limit-row" id="limitRow">
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
-            </div>
-            <label class="settings-label" for="upperBgInput">Thanh trên: màu nền đoạn (mã hex)</label>
-            <div class="limit-row color-row" id="upperBgRow">
-                <span class="limit-sec">#</span>
-                <input id="upperBgInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1E1E1E">
-                <span class="color-swatch" aria-hidden="true"></span>
-            </div>
-            <label class="settings-label" for="upperRunInput">Thanh trên: màu sáng 4 nhóm đầu (mã hex)</label>
-            <div class="limit-row color-row" id="upperRunRow">
-                <span class="limit-sec">#</span>
-                <input id="upperRunInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6B6B6B">
-                <span class="color-swatch" aria-hidden="true"></span>
-            </div>
-            <label class="settings-label" for="upperEndInput">Thanh trên: màu sáng 2 nhóm cuối (mã hex)</label>
-            <div class="limit-row color-row" id="upperEndRow">
-                <span class="limit-sec">#</span>
-                <input id="upperEndInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="D94625">
-                <span class="color-swatch" aria-hidden="true"></span>
-            </div>
-            <label class="settings-label" for="lowerFlashInput">Thanh dưới: màu sáng lên khi bấm vào 4 cột (mã hex)</label>
-            <div class="limit-row color-row" id="lowerFlashRow">
-                <span class="limit-sec">#</span>
-                <input id="lowerFlashInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="2FF56A">
-                <span class="color-swatch" aria-hidden="true"></span>
             </div>
             <div class="controls">
                 <button id="settingsSave" type="button">Đóng</button>
@@ -670,7 +622,7 @@
         // Thanh dưới: 4 đoạn 18.67, 18.67, 18.67, 4 giây (cả vòng đúng 60 giây = 1 phút).
         // Hết một vòng thì thanh về trống và chạy lại.
         const GROUP_COLORS = {
-            wide:   ['var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-end)', 'var(--upper-end)'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ (màu theo cài đặt)
+            wide:   ['var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-run)', 'var(--upper-end)', 'var(--upper-end)'], // 12 đoạn đầu xám, 6 đoạn cuối đỏ (màu cố định trong :root)
             normal: ['var(--lower-run)', 'var(--lower-run)', 'var(--lower-run)', ['#6f8260', '#d94625']] // thanh dưới: 3 đoạn đầu màu chạy (--lower-run); đoạn cuối: xanh LOWER_GREEN giây rồi đỏ phần còn lại
         };
         const BAR_GROUPS = {
@@ -1070,49 +1022,11 @@
             }
         } catch (e) {}
 
-        // ----- Cài đặt màu (mã hex): thanh trên (nền, sáng, sáng 2 nhóm cuối) và thanh dưới (nền cột, khi chạy) -----
-        const colorSettings = [
-            { key: 'flipclock.upperBg',  cssVar: '--upper-bg',  def: '1e1e1e', $input: $('#upperBgInput'),  $row: $('#upperBgRow') },
-            { key: 'flipclock.upperRun', cssVar: '--upper-run', def: '6b6b6b', $input: $('#upperRunInput'), $row: $('#upperRunRow') },
-            { key: 'flipclock.upperEnd', cssVar: '--upper-end', def: 'd94625', $input: $('#upperEndInput'), $row: $('#upperEndRow') },
-            { key: 'flipclock.lowerFlash', cssVar: '--lower-flash', def: '2ff56a', $input: $('#lowerFlashInput'), $row: $('#lowerFlashRow') }
-        ];
-        const $colorInputs = colorSettings.reduce(function ($all, c) { return $all.add(c.$input); }, $());
-        // Nhận 3 hoặc 6 ký tự hex, có hoặc không có "#". Để trống = màu mặc định.
-        // Trả về mã viết thường (không có "#"), hoặc null nếu sai.
-        function parseColor(text, def) {
-            text = text.trim().replace(/^#/, '');
-            if (text === '') return def;
-            return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) ? text.toLowerCase() : null;
-        }
-        function applyColor(c, hex) {
-            document.documentElement.style.setProperty(c.cssVar, '#' + hex);
-        }
-        colorSettings.forEach(function (c) {
-            c.value = c.def;
-            try {
-                const saved = parseColor(localStorage.getItem(c.key) || '', c.def);
-                if (saved !== null) c.value = saved;
-            } catch (e) {}
-            applyColor(c, c.value);
-            // Gõ tới đâu xem trước tới đó (chỉ khi mã đã hợp lệ); đóng popup mới lưu.
-            c.$input.on('input', function () {
-                $(this).removeClass('invalid');
-                const hex = parseColor(this.value, c.def);
-                if (hex !== null) applyColor(c, hex);
-            });
-            // Bấm vào khung (kể cả "#" và ô màu) cũng là bấm vào ô nhập.
-            c.$row.on('click', function (e) {
-                if (e.target !== c.$input[0]) c.$input.trigger('focus');
-            });
-        });
-
         $('#btnMenu').on('click', function () {
             // popup đang mở thì bấm nút 3 chấm = lưu rồi đóng
             if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
-            colorSettings.forEach(function (c) { c.$input.val(c.value.toUpperCase()).removeClass('invalid'); });
             settings.showModal();
             // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
             // làm sau showModal để ô nhập phút vẫn được focus trước
@@ -1155,28 +1069,20 @@
             if (e.target !== $limitInput[0]) $limitInput.trigger('focus');
         });
         // Bấm vào ô (ở bất cứ chỗ nào) thì bôi đen toàn bộ số, gõ vào là thay luôn số cũ.
-        $limitInput.add($colorInputs).on('focus click pointerup', function () {
+        $limitInput.on('focus click pointerup', function () {
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
-        $limitInput.add($colorInputs).on('keydown', function (e) {
+        $limitInput.on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
-        // Lưu số phút và màu rồi đóng popup; ô nào nhập sai thì báo viền đỏ và giữ popup mở.
+        // Lưu số phút rồi đóng popup; nhập sai thì báo viền đỏ và giữ popup mở.
         function saveAndClose() {
             const sec = parseLimit($limitInput.val());
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
-            const hexes = [];
-            for (const c of colorSettings) {
-                const hex = parseColor(c.$input.val(), c.def);
-                if (hex === null) { c.$input.addClass('invalid').trigger('focus'); return; }
-                hexes.push(hex);
-            }
             limitSec = sec;
-            colorSettings.forEach(function (c, i) { c.value = hexes[i]; applyColor(c, c.value); });
             try {
                 localStorage.setItem(LIMIT_KEY, String(limitSec));
-                colorSettings.forEach(function (c) { localStorage.setItem(c.key, c.value); });
             } catch (e) {}
             settings.close();
             render(); // thanh trên đổi ngay theo số phút mới
