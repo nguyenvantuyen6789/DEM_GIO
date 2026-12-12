@@ -302,6 +302,9 @@
         }
         /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 96px) */
         .minute-progress.last-seg .seg:nth-child(4)::before { height: 96px; }
+        /* thanh dưới: đoạn đang chạy màu thì viền (kể cả đường nối bên trái) đổi sang #424242 (lớp active, xem render) */
+        .minute-progress:not(.wide) .seg.active { border-color: #424242; }
+        .minute-progress:not(.wide) .seg.active::before { border-left-color: #424242; }
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
         @keyframes halfBlink {
             0%  { opacity: 1; }
@@ -784,6 +787,16 @@
             const LOWER_LAST = BAR_GROUPS.normal[BAR_GROUPS.normal.length - 1][0];
             const lastSeg = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
             if ($lowerBar.hasClass('last-seg') !== lastSeg) $lowerBar.toggleClass('last-seg', lastSeg);
+            // Đoạn đang chạy màu (đã qua mốc bắt đầu, chưa hết): viền đổi màu (CSS .seg.active).
+            // Lúc 0 giây (chưa chạy) thì không đoạn nào active.
+            const tLow = cardsSec % BAR_PERIOD.normal;
+            let segStart = 0;
+            $lowerBar.children('.seg').each(function (g) {
+                const segEnd = segStart + BAR_GROUPS.normal[g][0];
+                const active = cardsSec > 0 && tLow >= segStart && tLow < segEnd;
+                if ($(this).hasClass('active') !== active) $(this).toggleClass('active', active);
+                segStart = segEnd;
+            });
             // Vừa chạy tới phần đỏ của đoạn cuối (mỗi vòng 1 lần, khi đang chạy): phần đỏ nhấp nháy 3 lần.
             const $twoTone = $lowerBar.children('.two-tone');
             const cycle = Math.floor(cardsSec / BAR_PERIOD.normal);
