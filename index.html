@@ -302,8 +302,24 @@
         }
         /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 110.4px) */
         .minute-progress.last-seg .seg:nth-child(4)::before { height: 110.4px; }
-        /* thanh dưới: đoạn đang chạy màu thì viền (kể cả đường nối bên trái) đổi sang #2e2e2e (lớp active, xem render) */
-        .minute-progress:not(.wide) .seg.active { border-color: #2e2e2e; }
+        /* thanh dưới: viền trên và viền dưới đổi sang #2e2e2e dần theo thời gian, chạy tới đâu đổi màu tới đó.
+           Lớp ::after trùng khít viền của cột (cùng bề rộng, cùng bo góc), cắt theo --bp (0…100%, đặt trong render).
+           Cột không cắt tràn (overflow) để lớp này nằm đè lên viền; phần màu bên trong bo góc theo cột. */
+        .minute-progress:not(.wide) .seg { overflow: visible; }
+        .minute-progress:not(.wide) .seg i { border-radius: inherit; }
+        .minute-progress:not(.wide) .seg::after {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-top: 1px solid #2e2e2e;
+            border-bottom: 1px solid #2e2e2e;
+            border-radius: inherit;
+            clip-path: inset(0 calc(100% - var(--bp, 0%)) 0 0);
+            pointer-events: none;
+        }
+        .minute-progress:not(.wide) .seg:first-child::after { border-left: 1px solid #2e2e2e; }
+        .minute-progress:not(.wide) .seg:last-child::after  { border-right: 1px solid #2e2e2e; }
+        /* đường nối bên trái của cột đổi màu ngay khi chạy tới cột đó (lớp active, xem render) */
         .minute-progress:not(.wide) .seg.active::before { border-left-color: #2e2e2e; }
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
         @keyframes halfBlink {
@@ -787,15 +803,18 @@
             const LOWER_LAST = BAR_GROUPS.normal[BAR_GROUPS.normal.length - 1][0];
             const lastSeg = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
             if ($lowerBar.hasClass('last-seg') !== lastSeg) $lowerBar.toggleClass('last-seg', lastSeg);
-            // Chạy tới đoạn nào thì viền đổi màu từ đoạn 1 tới đoạn đó (CSS .seg.active); sang vòng mới thì về lại.
-            // Lúc 0 giây (chưa chạy) thì không đoạn nào active.
+            // Viền trên và viền dưới đổi màu dần: chạy tới đâu trong đoạn thì viền đổi màu tới đó (--bp, CSS .seg::after);
+            // đoạn đã xong thì đổi hết, đoạn chưa tới thì chưa đổi; sang vòng mới thì về lại.
+            // Đường nối bên trái đổi màu khi vừa chạy tới đoạn (lớp active). Lúc 0 giây (chưa chạy) thì chưa đổi gì.
             const tLow = cardsSec % BAR_PERIOD.normal;
             let segStart = 0;
             $lowerBar.children('.seg').each(function (g) {
-                const segEnd = segStart + BAR_GROUPS.normal[g][0];
+                const dur = BAR_GROUPS.normal[g][0];
                 const active = cardsSec > 0 && tLow >= segStart; // đoạn đã chạy tới (kể cả đoạn đã xong)
                 if ($(this).hasClass('active') !== active) $(this).toggleClass('active', active);
-                segStart = segEnd;
+                const bp = active ? Math.min(1, (tLow - segStart) / dur) * 100 : 0;
+                this.style.setProperty('--bp', bp + '%');
+                segStart += dur;
             });
             // Vừa chạy tới phần đỏ của đoạn cuối (mỗi vòng 1 lần, khi đang chạy): phần đỏ nhấp nháy 3 lần.
             const $twoTone = $lowerBar.children('.two-tone');
