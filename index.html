@@ -318,6 +318,8 @@
            Lớp ::after trùng khít viền của cột (cùng bề rộng, cùng bo góc), cắt theo --bp (0…100%, đặt trong render).
            Cột không cắt tràn (overflow) để lớp này nằm đè lên viền; phần màu bên trong bo góc theo cột. */
         .minute-progress:not(.wide) .seg { overflow: visible; }
+        /* 4 cột: không chọn chữ, không hiện menu / kính lúp khi giữ tay, không phóng to khi chạm 2 lần */
+        .minute-progress:not(.wide) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
         .minute-progress:not(.wide) .seg i { border-radius: inherit; }
         .minute-progress:not(.wide) .seg::after {
             content: "";
@@ -962,6 +964,9 @@
         });
         // Giữ lâu trên iPhone không bật menu / kính lúp.
         $('#minutes, #seconds').add($lowerBar).on('contextmenu', function (e) { e.preventDefault(); });
+        // Bấm 2 lần rồi giữ tay trên 4 cột: iPhone hiện kính lúp (chọn chữ) — chặn mặc định của cú chạm
+        // (vẫn nhận pointerdown/pointerup nên bấm 2 lần và giữ sáng vẫn chạy).
+        $lowerBar[0].addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
 
         // Nút Dừng: hỏi xác nhận trước (đồng hồ vẫn chạy trong lúc hỏi).
         const confirmStop = document.getElementById('confirmStop');
