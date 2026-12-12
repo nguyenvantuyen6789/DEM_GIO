@@ -365,9 +365,10 @@
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
         @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
-        /* bấm vào thanh dưới (4 cột): các cột sáng lên rồi tối dần lại (0,5 giây) để biết đã bấm trúng */
-        .minute-progress:not(.wide).tap-flash .seg { animation: lowerFlash 0.5s ease-out; }
-        @keyframes lowerFlash { 0% { filter: brightness(2.5); } 100% { filter: brightness(1); } }
+        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu #2ff56a rồi dần về màu cũ (0,5 giây) */
+        .minute-progress:not(.wide).tap-flash .seg,
+        .minute-progress:not(.wide).tap-flash .seg i { animation: lowerFlash 0.5s ease-out; }
+        @keyframes lowerFlash { 0% { background-color: #2ff56a; } } /* không ghi 100%: tự về màu đang có */
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -689,7 +690,7 @@
                         const $seg = $('<span class="' + cls + ' two-tone"><i></i><i></i></span>')
                             .css({ '--n': LOWER_N[g], '--split': (LOWER_GREEN / dur * 100) + '%', 'flex-grow': dur, 'flex-basis': 'calc(' + dur / 6 + ' * var(--seg-gap))' });
                         // Lớp nhấp nháy của phần đỏ (màu 2), xem CSS .half-blink và render().
-                        $seg.css('--c2', color[1]).on('animationend', function () { $(this).removeClass('half-blink'); });
+                        $seg.css('--c2', color[1]).on('animationend', function (e) { if (e.originalEvent.animationName === 'halfBlink') $(this).removeClass('half-blink'); });
                         $(this).append($seg);
                         $seg.children('i').each(function (k) {
                             $(this).css('--c', color[k]);
