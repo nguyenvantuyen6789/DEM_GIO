@@ -127,6 +127,8 @@
            nút chạy sát trái (dưới đoạn 1), nút dừng sát phải (dưới đoạn 4) */
         .controls.main { width: calc(var(--size) * 0.669 + 10 * var(--size) * 0.072 - var(--size) * 0.2); justify-content: space-between; } /* mỗi bên thụt vào 0.1 cạnh thẻ */
         .controls.main > button { font-size: calc(var(--size) * 0.0975); }
+        /* bỏ nút chạy và dừng: ẩn đi nhưng vẫn giữ chỗ (bố cục không xê dịch); chạy/dừng bằng cách nhấn 2 lần vào thanh dưới */
+        .controls.main { visibility: hidden; }
         .controls button {
             display: inline-flex;
             align-items: center;
