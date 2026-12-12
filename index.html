@@ -909,14 +909,16 @@
         $(document).on('pointerup pointercancel', function () {
             $('#minutes, #seconds').removeClass('pressed');
         });
-        // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột) = như bấm nút Dừng (hiện popup hỏi xác nhận).
+        // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột): chưa chạy thì chạy,
+        // đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
         let lowerTap = 0;
         $lowerBar.on('pointerdown', function (e) {
             if (e.button !== 0) return;
             const now = Date.now();
             if (now - lowerTap > DOUBLE_TAP_MS) { lowerTap = now; return; } // lần nhấn thứ nhất: chờ lần thứ 2
             lowerTap = 0;
-            $btnStop.trigger('click');
+            if (startedAt === null) $btnToggle.trigger('click'); // chưa chạy (hoặc tạm dừng): chạy
+            else $btnStop.trigger('click');                       // đang chạy: hỏi xác nhận để dừng
         });
         // Giữ lâu trên iPhone không bật menu / kính lúp.
         $('#minutes, #seconds').add($lowerBar).on('contextmenu', function (e) { e.preventDefault(); });
