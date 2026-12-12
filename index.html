@@ -505,6 +505,9 @@
             outline: none;
             caret-color: transparent; /* không hiện con trỏ nhấp nháy */
         }
+        /* bấm vào ô: số vẫn được chọn hết (gõ là thay luôn) nhưng không hiện nền bôi đen, nên không nhấp nháy */
+        #limitInput::selection { background: transparent; color: #ff0000; }
+        .limit-row { -webkit-tap-highlight-color: transparent; }
         .limit-sec { color: #555; }
         #settingsSave { background: #103023; border-color: #103023; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
