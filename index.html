@@ -365,6 +365,9 @@
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
         @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
+        /* bấm vào thanh dưới (4 cột): các cột sáng lên rồi tối dần lại (0,5 giây) để biết đã bấm trúng */
+        .minute-progress:not(.wide).tap-flash .seg { animation: lowerFlash 0.5s ease-out; }
+        @keyframes lowerFlash { 0% { filter: brightness(2.5); } 100% { filter: brightness(1); } }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -971,6 +974,13 @@
         });
         // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột): chưa chạy thì chạy,
         // đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        $lowerBar.on('pointerdown', function () { // 4 cột sáng lên mỗi lần bấm (chạy lại từ đầu)
+            $lowerBar.removeClass('tap-flash');
+            void this.offsetWidth;
+            $lowerBar.addClass('tap-flash');
+        }).on('animationend', function (e) {
+            if (e.originalEvent.animationName === 'lowerFlash') $lowerBar.removeClass('tap-flash');
+        });
         let lowerTap = 0;
         $lowerBar.on('pointerdown', function (e) {
             if (e.button !== 0) return;
