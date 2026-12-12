@@ -337,6 +337,9 @@
             50% { opacity: 0; }
         }
         .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
+        /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (bấm = ẩn/hiện bộ đếm nhỏ, xem JS) */
+        .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .minute-progress.wide::after { content: ""; position: absolute; inset: -14px -8px; }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -729,6 +732,8 @@
             if (walkMode) setElapsedHidden(!elapsedHidden);
             else setWalkMode(true);
         });
+        // Bấm 1 lần vào thanh trên (6 đoạn) = ẩn/hiện bộ đếm nhỏ (ở cả 2 chế độ).
+        $('.minute-progress.wide').on('click', function () { setElapsedHidden(!elapsedHidden); });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
