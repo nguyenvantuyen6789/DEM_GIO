@@ -362,6 +362,9 @@
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
+        /* bấm vào thanh trên: các đoạn sáng lên rồi tối dần lại (0,5 giây) để biết đã bấm trúng */
+        .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
+        @keyframes tapFlash { 0% { filter: brightness(3); } 100% { filter: brightness(1); } }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -757,6 +760,13 @@
         // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
         // bấm 1 lần = ẩn/hiện bộ đếm nhỏ; bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ.
         // Bấm 1 lần phải chờ hết thời gian nhấn đúp (DOUBLE_TAP_MS) mới ẩn/hiện, để nhấn đúp không ẩn/hiện nhầm.
+        $('.minute-progress.wide').on('pointerdown', function () { // sáng lên mỗi lần bấm (chạy lại từ đầu)
+            const $bar = $(this).removeClass('tap-flash');
+            void this.offsetWidth;
+            $bar.addClass('tap-flash');
+        }).on('animationend', function (e) {
+            if (e.originalEvent.animationName === 'tapFlash') $(this).removeClass('tap-flash');
+        });
         let upperTapTimer = null;
         $('.minute-progress.wide').on('click', function () {
             if (upperTapTimer !== null) { // lần bấm thứ 2: đổi chế độ
