@@ -791,8 +791,8 @@
             // và báo trước 2 giây: bước 5 thì hiện 00:05 lúc thực tế mới 3 giây.
             // Báo trước tối đa step - 1 giây, để lúc mới chạy vẫn là 00:00
             // (bước 2 báo trước 1 giây, bước 1 không báo trước).
-            // Riêng bộ đếm nhỏ: nhảy mỗi 5 giây (00:00, 00:05, 00:10, …).
-            const ELAPSED_STEP = 5;
+            // Riêng bộ đếm nhỏ: nhảy mỗi 15 giây (00:00, 00:15, 00:30, …).
+            const ELAPSED_STEP = 15;
             const lead = Math.min(2, ELAPSED_STEP - 1) * 1000;
             const real = Math.floor((ms + lead) / 1000 / ELAPSED_STEP) * ELAPSED_STEP;
             const elapsedText = pad(Math.floor(real / 60)) + ':' + pad(real % 60);
