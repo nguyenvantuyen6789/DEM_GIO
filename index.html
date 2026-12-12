@@ -366,7 +366,10 @@
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
         .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
         @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
-        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu --lower-flash (chỉnh trong cài đặt) rồi dần về màu cũ (0,5 giây) */
+        /* bấm vào thanh dưới (4 cột): cả cột (nền và phần đã chạy) sáng lên màu --lower-flash (chỉnh trong cài đặt);
+           giữ tay thì vẫn sáng (lớp held), nhả tay mới dần về màu cũ (0,5 giây, lớp tap-flash) */
+        .minute-progress:not(.wide).held .seg,
+        .minute-progress:not(.wide).held .seg i { background-color: var(--lower-flash); }
         .minute-progress:not(.wide).tap-flash .seg,
         .minute-progress:not(.wide).tap-flash .seg i { animation: lowerFlash 0.5s ease-out; }
         @keyframes lowerFlash { 0% { background-color: var(--lower-flash); } } /* không ghi 100%: tự về màu đang có */
@@ -981,15 +984,21 @@
         $(document).on('pointerup pointercancel', function () {
             $('#minutes, #seconds').removeClass('pressed');
         });
-        // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột): chưa chạy thì chạy,
-        // đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
-        $lowerBar.on('pointerdown', function () { // 4 cột sáng lên mỗi lần bấm (chạy lại từ đầu)
-            $lowerBar.removeClass('tap-flash');
-            void this.offsetWidth;
-            $lowerBar.addClass('tap-flash');
+        // Bấm vào 4 cột: sáng lên ngay và giữ sáng suốt lúc giữ tay; nhả tay (ở bất cứ đâu) mới dần về màu cũ.
+        $lowerBar.on('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            $lowerBar.removeClass('tap-flash').addClass('held');
         }).on('animationend', function (e) {
             if (e.originalEvent.animationName === 'lowerFlash') $lowerBar.removeClass('tap-flash');
         });
+        $(document).on('pointerup pointercancel', function () {
+            if (!$lowerBar.hasClass('held')) return;
+            $lowerBar.removeClass('held');
+            void $lowerBar[0].offsetWidth; // chạy lại hiệu ứng tối dần từ đầu
+            $lowerBar.addClass('tap-flash');
+        });
+        // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột): chưa chạy thì chạy,
+        // đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
         let lowerTap = 0;
         $lowerBar.on('pointerdown', function (e) {
             if (e.button !== 0) return;
