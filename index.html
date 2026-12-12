@@ -220,16 +220,18 @@
             /* + 3 khe giữa nhóm nữa: khe giữa khối 3 và khối 4 gấp 4 lần (xem dưới), các khối giữ nguyên bề rộng */
             width: calc(var(--size) * 0.241429 + 12 * var(--seg-gap) + 8 * var(--group-gap));
             position: relative;
-            top: calc(var(--size) * 0.06); /* dịch thanh trên xuống một chút */
+            /* dịch thanh trên xuống một chút (0.06 cạnh thẻ), cộng phần thanh dưới cao thêm khi cao gấp rưỡi
+               (0.092 cạnh thẻ + 110.4px) để thanh trên giữ chỗ cũ, không bị đẩy ra khỏi màn hình */
+            top: calc(var(--size) * (0.06 + 0.092) + 110.4px);
         }
         /* thanh dưới: 10 đoạn cao dần đều, đáy thẳng hàng.
            Đoạn 1 cao 0.04 cạnh thẻ, mỗi đoạn sau cao hơn đoạn trước đúng 6px. */
         /* mobile (màn hình hẹp): hàng quả tạ / bộ đếm nhỏ / đi bộ và thanh trên (6 khối) dịch lên thêm */
         @media (max-width: 600px) {
             .elapsed-row { top: calc(var(--size) * -1.1); }
-            /* thanh dưới cao thêm (khung cao 0.184 cạnh thẻ + 220.8px, trước là 0.08 + 96px) đẩy thanh trên ra khỏi màn hình:
-               hạ thanh trên xuống đúng phần cao thêm đó (0.104 cạnh thẻ + 124.8px) để về chỗ cũ */
-            .minute-progress.wide { top: calc(var(--size) * (-0.69 + 0.104) + 124.8px); }
+            /* thanh dưới cao thêm (khung cao 0.276 cạnh thẻ + 331.2px, trước là 0.08 + 96px) đẩy thanh trên ra khỏi màn hình:
+               hạ thanh trên xuống đúng phần cao thêm đó (0.196 cạnh thẻ + 235.2px) để về chỗ cũ */
+            .minute-progress.wide { top: calc(var(--size) * (-0.69 + 0.196) + 235.2px); }
             .controls.main { top: calc(var(--size) * 0.96); } /* nút chạy, dừng dịch xuống */
         }
         .minute-progress:not(.wide) {
@@ -239,7 +241,7 @@
             --seg-gap: calc(var(--size) * 0.072);
             --group-gap: var(--seg-gap);
             width: calc(var(--size) * 0.669 + 10 * var(--seg-gap)); /* 10 đoạn, mỗi đoạn rộng thêm 1 khe */
-            height: calc(var(--size) * 0.184 + 4 * 55.2px); /* ≥ đoạn cao nhất */
+            height: calc(var(--size) * 0.276 + 4 * 82.8px); /* ≥ đoạn cao nhất (cao gấp rưỡi bản trước 0.184 + 4 × 55.2px) */
             align-items: flex-end;
             position: relative;
             top: calc(var(--size) * 0.16); /* dịch thanh dưới xuống (thanh trên giữ nguyên chỗ) */
@@ -248,7 +250,7 @@
         .minute-progress:not(.wide) .seg {
             /* --n = số thứ tự đoạn 0…4 (đặt trong JS). Mỗi đoạn gộp từ 2 đoạn cũ và lấy chiều cao
                của đoạn cũ lẻ (1, 3, 5, 7, 9), nên mỗi đoạn cao hơn đoạn trước 12px */
-            height: calc(var(--size) * 0.184 + 55.2px * var(--n)); /* mỗi đoạn cao hơn đoạn trước 55.2px */
+            height: calc(var(--size) * 0.276 + 82.8px * var(--n)); /* cao gấp rưỡi bản trước (0.184 + 55.2px × n): mỗi đoạn cao hơn đoạn trước 82.8px */
         }
         /* thanh dưới: flex-basis của mỗi đoạn đặt trong JS, tỉ lệ theo thời lượng (30 giây = 1 khe) */
         /* thanh dưới: đoạn nào cũng bo cả 4 góc (thanh trên vẫn bo theo cặp) */
@@ -297,7 +299,7 @@
         .minute-progress:not(.wide) .seg { border-top: 1px solid #696969; border-bottom: 1px solid #696969; }
         .minute-progress:not(.wide) .seg:first-child { border-left: 1px solid #696969; }
         .minute-progress:not(.wide) .seg:last-child  { border-right: 1px solid #696969; }
-        /* đoạn nối dọc: từ viền trên đoạn trước lên viền trên đoạn sau (1→2, 2→3, 3→4; đoạn sau cao hơn 55.2px),
+        /* đoạn nối dọc: từ viền trên đoạn trước lên viền trên đoạn sau (1→2, 2→3, 3→4; đoạn sau cao hơn 82.8px),
            viền liền mạch */
         .minute-progress:not(.wide) .seg + .seg::before {
             content: "";
@@ -305,12 +307,12 @@
             left: 0; top: 0;
             /* vẽ bằng viền (không dùng nền rộng 1px) để trình duyệt làm tròn nét giống các viền khác,
                màn hình tỉ lệ lẻ (125%, 150%) không bị nét dày hơn */
-            width: 0; height: 55.2px;
+            width: 0; height: 82.8px;
             border-left: 1px solid #696969;
             z-index: 1;
         }
-        /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 110.4px) */
-        .minute-progress.last-seg .seg:nth-child(4)::before { height: 110.4px; }
+        /* lúc chạy tới cột 4, cột 3 ẩn: cột 4 nối thẳng với cột 2 (cao hơn 165.6px) */
+        .minute-progress.last-seg .seg:nth-child(4)::before { height: 165.6px; }
         /* thanh dưới: viền trên và viền dưới đổi sang #2e2e2e dần theo thời gian, chạy tới đâu đổi màu tới đó.
            Lớp ::after trùng khít viền của cột (cùng bề rộng, cùng bo góc), cắt theo --bp (0…100%, đặt trong render).
            Cột không cắt tràn (overflow) để lớp này nằm đè lên viền; phần màu bên trong bo góc theo cột. */
