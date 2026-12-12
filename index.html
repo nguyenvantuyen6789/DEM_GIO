@@ -104,6 +104,9 @@
         .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .mode-switch .slash { display: none; }
         .mode-switch button:not(.active) .slash { display: inline; }
+        /* bỏ icon quả tạ và đi bộ: ẩn đi nhưng vẫn giữ chỗ (bộ đếm nhỏ không xê dịch);
+           đổi chế độ bằng cách bấm 2 lần vào thanh trên (6 đoạn) */
+        .mode-switch { visibility: hidden; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
