@@ -71,7 +71,9 @@
            Bộ đếm nhỏ hiện ở cả 2 chế độ (đi bộ: bấm lại icon đi bộ để ẩn/hiện).
            Icon của chế độ không chọn bị gạch chéo. */
         /* hàng trên (quả tạ, bộ đếm nhỏ, đi bộ) dịch lên một chút; hai thẻ to giữ nguyên chỗ */
-        .elapsed-row { position: relative; top: calc(var(--size) * -0.35 - 60px); } /* laptop: dịch lên thêm 60px để icon đi bộ không sát cột 4 của thanh dưới (mobile đặt lại ở dưới) */
+        /* laptop: dịch lên thêm 60px để icon đi bộ không sát cột 4 của thanh dưới (mobile đặt lại ở dưới);
+           z-index: nằm trên vùng bấm của thanh trên (kéo cả bề ngang màn hình) để icon vẫn bấm được */
+        .elapsed-row { position: relative; z-index: 2; top: calc(var(--size) * -0.35 - 60px); }
         .mode-switch {
             position: absolute;
             top: 50%;
@@ -337,9 +339,9 @@
             50% { opacity: 0; }
         }
         .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
-        /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (bấm = ẩn/hiện bộ đếm nhỏ, xem JS) */
+        /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .minute-progress.wide::after { content: ""; position: absolute; inset: -14px -8px; }
+        .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -732,8 +734,22 @@
             if (walkMode) setElapsedHidden(!elapsedHidden);
             else setWalkMode(true);
         });
-        // Bấm 1 lần vào thanh trên (6 đoạn) = ẩn/hiện bộ đếm nhỏ (ở cả 2 chế độ).
-        $('.minute-progress.wide').on('click', function () { setElapsedHidden(!elapsedHidden); });
+        // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
+        // bấm 1 lần = ẩn/hiện bộ đếm nhỏ; bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ.
+        // Bấm 1 lần phải chờ hết thời gian nhấn đúp (DOUBLE_TAP_MS) mới ẩn/hiện, để nhấn đúp không ẩn/hiện nhầm.
+        let upperTapTimer = null;
+        $('.minute-progress.wide').on('click', function () {
+            if (upperTapTimer !== null) { // lần bấm thứ 2: đổi chế độ
+                clearTimeout(upperTapTimer);
+                upperTapTimer = null;
+                $(walkMode ? '#modeGym' : '#modeWalk').trigger('click');
+                return;
+            }
+            upperTapTimer = setTimeout(function () {
+                upperTapTimer = null;
+                setElapsedHidden(!elapsedHidden);
+            }, DOUBLE_TAP_MS);
+        });
 
         // Đọc số giây đã lưu; không có hoặc không hợp lệ thì dùng 5.
         function loadStep() {
