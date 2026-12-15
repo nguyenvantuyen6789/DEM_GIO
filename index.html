@@ -509,6 +509,20 @@
         #limitInput::selection { background: transparent; color: #ff0000; }
         .limit-row { -webkit-tap-highlight-color: transparent; }
         .limit-sec { color: #555; }
+        /* ô tên file âm thanh (trong thư mục audio/) kêu mỗi lần chạy hết 4 cột */
+        #soundInput {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            font: inherit;
+            font-size: max(16px, 1em); /* >= 16px để Safari không tự zoom */
+            padding: 0.35em 0.5em;
+            margin-bottom: 0.75em;
+            background: #fff;
+            border: 2px solid #bbb;
+            border-radius: 0.4em;
+            outline: none;
+        }
         #settingsSave { background: #103023; border-color: #103023; color: #fff; }
         @media (hover: hover) { #settingsSave:hover { background: #0e2b20; border-color: #0e2b20; } }
         #settingsSave:active { background: #0d261c; border-color: #0d261c; }
@@ -561,6 +575,8 @@
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
             </div>
+            <label class="settings-label" for="soundInput">Âm thanh khi hết 4 cột (file trong audio/)</label>
+            <input id="soundInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ting.mp3">
             <div class="controls">
                 <button id="settingsSave" type="button">Đóng</button>
             </div>
@@ -696,6 +712,35 @@
         // Số mốc nhấp nháy đã đi qua khi hai thẻ to đếm được cardsMs.
         const blinkMarks = (cardsMs) => cardsMs >= BLINK_AT ? Math.floor((cardsMs - BLINK_AT) / BLINK_EVERY) + 1 : 0;
         let lastBlink = 0;     // số mốc nhấp nháy (4:45, 9:45, …) đã báo
+        let soundCycle = 0; // vòng của thanh dưới lúc render trước (để biết vừa chạy hết 4 cột)
+        // ----- Âm thanh khi chạy hết 4 cột: tên file (trong audio/) đổi được trong cài đặt -----
+        const SOUND_KEY = 'flipclock.sound';
+        const DEFAULT_SOUND = 'Ting.mp3';
+        let soundName = DEFAULT_SOUND;
+        try { soundName = localStorage.getItem(SOUND_KEY) || DEFAULT_SOUND; } catch (e) {}
+        const sound = new Audio();
+        function soundSrc(name) {
+            name = name.trim() || DEFAULT_SOUND;
+            if (!/\.[a-z0-9]+$/i.test(name)) name += '.mp3'; // gõ thiếu đuôi thì coi là .mp3
+            return 'audio/' + encodeURIComponent(name);
+        }
+        sound.src = soundSrc(soundName);
+        sound.preload = 'auto';
+        function playSound() {
+            try { sound.currentTime = 0; } catch (e) {}
+            const p = sound.play();
+            if (p && p.catch) p.catch(function () {});
+        }
+        // iPhone chỉ cho phát âm thanh sau khi người dùng chạm: lần chạm đầu tiên phát thử (tắt tiếng) để mở khoá.
+        let soundUnlocked = false;
+        document.addEventListener('pointerdown', function () {
+            if (soundUnlocked) return;
+            soundUnlocked = true;
+            sound.muted = true;
+            const p = sound.play();
+            const done = function () { sound.pause(); sound.currentTime = 0; sound.muted = false; };
+            if (p && p.then) p.then(done, function () { sound.muted = false; soundUnlocked = false; }); else done();
+        }, true);
         let halfBlinkCycle = -1; // vòng (phút) của thanh dưới mà nửa sau đoạn cuối đã nhấp nháy
         let endTimer = null;   // đang nhấp nháy báo hết giờ tự động dừng (chờ dừng hẳn)
         let cardsOffset = 0;   // ms: hai thẻ to đếm từ mốc này (nút Đặt lại dời mốc, bộ đếm nhỏ không bị ảnh hưởng)
@@ -866,6 +911,9 @@
             const cycle = Math.floor(cardsSec / BAR_PERIOD.normal);
             const redHalf = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - (LOWER_LAST - LOWER_GREEN) - 1e-6;
             if ($twoTone.hasClass('red-run') !== lastSeg) $twoTone.toggleClass('red-run', lastSeg); // vừa sang cột 4 là nền trong suốt
+            // Chạy hết 4 cột (sang vòng mới) khi đang chạy: kêu âm thanh. Nhảy số (đặt lại, cộng phút) thì không kêu.
+            if (!instant && startedAt !== null && cycle > soundCycle) playSound();
+            soundCycle = cycle;
             if (!redHalf) {
                 $twoTone.removeClass('half-blink');
             } else if (startedAt !== null && cycle !== halfBlinkCycle) {
@@ -1046,6 +1094,7 @@
             if (settings.open) { saveAndClose(); return; }
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
+            $('#soundInput').val(soundName);
             settings.showModal();
             // chuyển nút vào trong popup để nút nằm trên lớp phủ tối (vẫn ở đúng góc màn hình nhờ position: fixed);
             // làm sau showModal để ô nhập phút vẫn được focus trước
@@ -1092,6 +1141,9 @@
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
+        $('#soundInput').on('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
+        });
         $limitInput.on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
@@ -1100,8 +1152,15 @@
             const sec = parseLimit($limitInput.val());
             if (sec === null) { $limitInput.addClass('invalid').trigger('focus'); return; }
             limitSec = sec;
+            const newSound = $('#soundInput').val().trim() || DEFAULT_SOUND;
+            if (newSound !== soundName) {
+                soundName = newSound;
+                sound.src = soundSrc(soundName);
+                sound.load();
+            }
             try {
                 localStorage.setItem(LIMIT_KEY, String(limitSec));
+                localStorage.setItem(SOUND_KEY, soundName);
             } catch (e) {}
             settings.close();
             render(); // thanh trên đổi ngay theo số phút mới
