@@ -773,6 +773,8 @@
         const LOWER_N = [0, 1, 2, 3];
         const LOWER_GREEN = 1; // giây: đoạn cuối thanh dưới xanh 1 giây đầu, còn lại (3 giây) đỏ
         const BAR_PERIOD = { wide: 3240, normal: 60 }; // giây cho một vòng của mỗi thanh (= tổng các đoạn)
+        const LOWER_REAL_SEC = 20; // giây thật cho một vòng 4 cột của thanh dưới
+        const LOWER_SPEED = BAR_PERIOD.normal / LOWER_REAL_SEC; // 60 giây "của thanh" chạy hết trong 20 giây thật
         const progressSegs = []; // { $fill, start, dur, period } (giây trong vòng của thanh)
         const $lowerBar = $('.minute-progress:not(.wide)');
         $('.minute-progress').each(function () {
@@ -1069,10 +1071,12 @@
             // Tự động dừng (20 đoạn chia đều số phút cài đặt), đầy rồi thì đứng yên, không chạy lại.
             // Không cài tự động dừng (0 phút) thì vẫn chạy vòng 60 phút như cũ.
             const cardsSec = Math.max(0, ms - cardsOffset) / 1000;
+            // Thanh dưới chạy nhanh gấp LOWER_SPEED lần: cả 4 cột hết trong LOWER_REAL_SEC giây thật (tỉ lệ các cột giữ nguyên).
+            const lowSec = cardsSec * LOWER_SPEED;
             const wideT = limitSec > 0 ? Math.min(ms / 1000, limitSec) / limitSec
                                        : (ms / 1000 % BAR_PERIOD.wide) / BAR_PERIOD.wide; // phần đã qua 0…1
             progressSegs.forEach(function (s) {
-                const t = s.wide ? wideT * s.period : cardsSec % s.period;
+                const t = s.wide ? wideT * s.period : lowSec % s.period;
                 // Thanh trên: không đầy dần; đủ thời gian của nửa nhóm (1,5 đoạn) thì nửa nhóm đó sáng lên
                 // (CSS: sáng dần 1 giây). Tự dừng 60 phút: cứ 5 phút sáng thêm nửa nhóm.
                 if (s.wide) {
@@ -1089,16 +1093,16 @@
             });
             // Thanh dưới chạy tới đoạn cuối: ẩn đoạn 3, đoạn cuối rộng bằng đoạn 1 + đoạn 2 (xem CSS .last-seg).
             const LOWER_LAST = BAR_GROUPS.normal[BAR_GROUPS.normal.length - 1][0];
-            const lastSeg = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
+            const lastSeg = lowSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - LOWER_LAST - 1e-6;
             if ($lowerBar.hasClass('last-seg') !== lastSeg) $lowerBar.toggleClass('last-seg', lastSeg);
             // Viền trên và viền dưới đổi màu dần: chạy tới đâu trong đoạn thì viền đổi màu tới đó (--bp, CSS .seg::after);
             // đoạn đã xong thì đổi hết, đoạn chưa tới thì chưa đổi; sang vòng mới thì về lại.
             // Đường nối bên trái đổi màu khi vừa chạy tới đoạn (lớp active). Lúc 0 giây (chưa chạy) thì chưa đổi gì.
-            const tLow = cardsSec % BAR_PERIOD.normal;
+            const tLow = lowSec % BAR_PERIOD.normal;
             let segStart = 0;
             $lowerBar.children('.seg').each(function (g) {
                 const dur = BAR_GROUPS.normal[g][0];
-                const active = cardsSec > 0 && tLow >= segStart; // đoạn đã chạy tới (kể cả đoạn đã xong)
+                const active = lowSec > 0 && tLow >= segStart; // đoạn đã chạy tới (kể cả đoạn đã xong)
                 if ($(this).hasClass('active') !== active) $(this).toggleClass('active', active);
                 const bp = active ? Math.min(1, (tLow - segStart) / dur) * 100 : 0;
                 this.style.setProperty('--bp', bp + '%');
@@ -1106,8 +1110,8 @@
             });
             // Vừa chạy tới phần đỏ của đoạn cuối (mỗi vòng 1 lần, khi đang chạy): phần đỏ nhấp nháy 3 lần.
             const $twoTone = $lowerBar.children('.two-tone');
-            const cycle = Math.floor(cardsSec / BAR_PERIOD.normal);
-            const redHalf = cardsSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - (LOWER_LAST - LOWER_GREEN) - 1e-6;
+            const cycle = Math.floor(lowSec / BAR_PERIOD.normal);
+            const redHalf = lowSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - (LOWER_LAST - LOWER_GREEN) - 1e-6;
             if ($twoTone.hasClass('red-run') !== lastSeg) $twoTone.toggleClass('red-run', lastSeg); // vừa sang cột 4 là nền trong suốt
             // Chạy hết 4 cột (sang vòng mới) khi đang chạy: kêu âm thanh. Nhảy số (đặt lại, cộng phút) thì không kêu.
             if (!instant && startedAt !== null && cycle > soundCycle) playSound();
