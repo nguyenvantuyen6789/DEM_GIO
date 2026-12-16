@@ -374,7 +374,8 @@
            bấm 1 lần vào màn hình thì hiện, bấm lần nữa thì ẩn (lớp reveal trên body, xem JS).
            Bộ đếm nhỏ vẫn hiện lúc nhấp nháy báo mốc / báo hết giờ. */
         .minute-progress.wide .seg, .mode-switch, #elapsed { transition: opacity 0.4s; }
-        /* 6 đoạn thanh trên: luôn hiện (không theo lớp reveal) */
+        /* 6 đoạn thanh trên: ẩn/hiện cùng icon đi bộ (chạm 1 lần vào màn hình, lớp reveal) */
+        body:not(.reveal) .minute-progress.wide .seg { opacity: 0; }
         body:not(.reveal) .mode-switch { opacity: 0; pointer-events: none; }
         body:not(.reveal) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
         /* đang hiện mà bấm lại icon đi bộ (ở chế độ đi bộ) thì ẩn riêng bộ đếm nhỏ */
