@@ -363,12 +363,6 @@
             0%  { opacity: 1; }
             50% { opacity: 0; }
         }
-        /* lúc phần đỏ nhấp nháy: nền đen của trang cũng nhấp nháy màu #f7846a, cùng nhịp (đỏ hiện thì nền sáng, đỏ tắt thì nền đen) */
-        html:has(.seg.two-tone.half-blink), html:has(.seg.two-tone.half-blink) body { animation: bgBlink 0.6s step-end 5; }
-        @keyframes bgBlink {
-            0%  { background-color: #f7846a; }
-            50% { background-color: #000; }
-        }
         .minute-progress.wide .seg i.on { opacity: 1; transition: opacity 1s ease-in; }
         /* icon quả tạ, đi bộ, bộ đếm nhỏ và 6 đoạn thanh trên: bình thường ẩn (tối đen);
            bấm 1 lần vào màn hình thì hiện, bấm lần nữa thì ẩn (lớp reveal trên body, xem JS).
@@ -1101,14 +1095,7 @@
             // Chạy hết 4 cột (sang vòng mới) khi đang chạy: kêu âm thanh. Nhảy số (đặt lại, cộng phút) thì không kêu.
             if (!instant && startedAt !== null && cycle > soundCycle) playSound();
             soundCycle = cycle;
-            if (!redHalf) {
-                $twoTone.removeClass('half-blink');
-            } else if (startedAt !== null && cycle !== halfBlinkCycle) {
-                halfBlinkCycle = cycle;
-                $twoTone.removeClass('half-blink');
-                void $twoTone[0].offsetWidth; // chạy lại hiệu ứng từ đầu
-                $twoTone.addClass('half-blink');
-            }
+            // Cột 4 không nhấp nháy nữa (cả phần đỏ lẫn nền màn hình): màn hình chỉ nhấp nháy ở các mốc phút trong cài đặt.
             // Mốc phút trong cài đặt (mặc định 30, 40, 50), tính theo tổng thời gian đã chạy (bộ đếm nhỏ):
             // vừa đi qua mốc khi đang chạy thì cả màn hình nhấp nháy kèm số phút đó.
             if (!instant && startedAt !== null) {
