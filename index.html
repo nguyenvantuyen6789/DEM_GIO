@@ -447,8 +447,10 @@
         .confirm button:focus { outline: none; }
         /* popup hỏi dừng: rộng gấp 1,05 lần, cao gấp đôi (nội dung căn giữa dọc), 2 nút to gấp rưỡi */
         #confirmStop { width: min(90.3vw, calc(var(--size) * 1.47)); min-height: calc(var(--size) * 1.18); }
-        #confirmStop[open] { display: flex; align-items: center; justify-content: center; }
-        #confirmStop .confirm-body { width: 100%; }
+        #confirmStop[open] { display: flex; }
+        /* dòng hỏi dừng cách mép trên 20px; 2 nút nằm giữa phần còn lại bên dưới */
+        #confirmStop .confirm-body { width: 100%; display: flex; flex-direction: column; padding-top: 20px; }
+        #confirmStop .controls { margin: auto 0; }
         #confirmStop .controls button { font-size: calc(var(--size) * 0.0975); }
         #confirmNo { background: #73a79c; border-color: #73a79c; color: #000; } /* chữ Huỷ màu đen */
         @media (hover: hover) { #confirmNo:hover { background: #66968b; border-color: #66968b; } }
