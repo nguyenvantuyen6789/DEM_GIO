@@ -374,12 +374,17 @@
         body:not(.reveal) .minute-progress.wide .seg { opacity: 0; }
         body:not(.reveal) .mode-switch { opacity: 0; pointer-events: none; }
         body:not(.reveal) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
+        /* đồng hồ nhỏ chỉ hiện sau khi bấm 2 lần icon đi bộ rồi 2 lần icon quả tạ (lớp clock-on, xem JS) */
+        body:not(.clock-on) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
         /* đang hiện mà bấm lại icon đi bộ (ở chế độ đi bộ) thì ẩn riêng bộ đếm nhỏ */
         body.reveal #elapsed.user-hidden:not(.blink):not(.end-blink) { opacity: 0; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
+        /* bỏ 6 đoạn thanh trên: ẩn hẳn và không bấm được (vẫn giữ chỗ để bố cục không xê dịch); chạm vào chỗ đó tính là chạm màn hình */
+        .minute-progress.wide { visibility: hidden; pointer-events: none; }
+        .minute-progress.wide::after { display: none; }
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -991,6 +996,22 @@
         $('#modeWalk').on('click', function () { // đi bộ (bấm lại không ẩn/hiện bộ đếm nhỏ nữa)
             setWalkMode(true);
         });
+        // Bấm 2 lần icon đi bộ rồi 2 lần icon quả tạ (mỗi lần bấm cách lần trước không quá 1,5 giây)
+        // thì mới hiện đồng hồ nhỏ (lớp clock-on). Ẩn icon (chạm màn hình) thì đồng hồ nhỏ ẩn theo, phải bấm lại.
+        const CLOCK_SEQ = ['walk', 'walk', 'gym', 'gym'];
+        const CLOCK_SEQ_GAP_MS = 1500;
+        let clockTaps = [];
+        $('#modeWalk, #modeGym').on('click', function () {
+            const now = Date.now();
+            const last = clockTaps[clockTaps.length - 1];
+            if (last && now - last.t > CLOCK_SEQ_GAP_MS) clockTaps = [];
+            clockTaps.push({ k: this.id === 'modeWalk' ? 'walk' : 'gym', t: now });
+            if (clockTaps.length > CLOCK_SEQ.length) clockTaps.shift();
+            if (clockTaps.length === CLOCK_SEQ.length && clockTaps.every(function (x, i) { return x.k === CLOCK_SEQ[i]; })) {
+                $('body').addClass('clock-on');
+                clockTaps = [];
+            }
+        });
         // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
         // bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ. Bấm vào không sáng/tối nữa (đã bỏ hiệu ứng tap-flash).
         // Bấm 1 lần: không làm gì (bộ đếm nhỏ giờ chỉ hiện khi bấm 2 lần vào màn hình, xem showReveal).
@@ -1014,6 +1035,7 @@
             if (e.button !== 0) return;
             if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, dialog').length) return;
             $('body').toggleClass('reveal');
+            if (!$('body').hasClass('reveal')) $('body').removeClass('clock-on'); // ẩn icon thì ẩn luôn đồng hồ nhỏ
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
