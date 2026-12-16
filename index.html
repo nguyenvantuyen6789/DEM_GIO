@@ -15,7 +15,7 @@
             --size: min(64vw, 30vh);
             --card: #151515;
             --digit: #dbdbdb;
-            --upper-bg: #1e1e1e;       /* thanh trên: màu nền đoạn (cố định) */
+            --upper-bg: #d9d9d9;       /* thanh trên: màu nền đoạn (sáng như icon đi bộ) */
             --upper-run: #6b6b6b;      /* thanh trên: màu sáng của 4 nhóm đầu (cố định) */
             --upper-end: #d94625;      /* thanh trên: màu sáng của 2 nhóm cuối (cố định) */
             --lower-flash: #e8e8e8;    /* thanh dưới: màu sáng lên khi bấm vào 4 cột (cố định) */
@@ -372,7 +372,7 @@
            bấm 1 lần vào màn hình thì hiện, bấm lần nữa thì ẩn (lớp reveal trên body, xem JS).
            Bộ đếm nhỏ vẫn hiện lúc nhấp nháy báo mốc / báo hết giờ. */
         .minute-progress.wide .seg, .mode-switch, #elapsed { transition: opacity 0.4s; }
-        body:not(.reveal) .minute-progress.wide .seg { opacity: 0; }
+        /* 6 đoạn thanh trên: luôn hiện (không theo lớp reveal) */
         body:not(.reveal) .mode-switch { opacity: 0; pointer-events: none; }
         body:not(.reveal) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
         /* đang hiện mà bấm lại icon đi bộ (ở chế độ đi bộ) thì ẩn riêng bộ đếm nhỏ */
@@ -381,8 +381,6 @@
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
         /* bấm vào thanh trên: các đoạn đổi sang màu trắng rồi dần về màu cũ (0,5 giây) để biết đã bấm trúng */
-        .minute-progress.wide.tap-flash .seg { animation: tapFlash 0.5s ease-out; }
-        @keyframes tapFlash { 0% { filter: brightness(0) invert(1); } 100% { filter: brightness(1) invert(0); } } /* trắng hẳn rồi về màu cũ */
         #minutes, #seconds {
             cursor: pointer; /* nhấn 2 lần: thẻ giây = Đặt lại, thẻ phút = +1 phút */
             -webkit-tap-highlight-color: transparent;
@@ -970,15 +968,7 @@
             setWalkMode(true);
         });
         // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
-        // bấm 1 lần = ẩn/hiện bộ đếm nhỏ; bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ.
-        // Bấm 1 lần phải chờ hết thời gian nhấn đúp (DOUBLE_TAP_MS) mới ẩn/hiện, để nhấn đúp không ẩn/hiện nhầm.
-        $('.minute-progress.wide').on('pointerdown', function () { // sáng lên mỗi lần bấm (chạy lại từ đầu)
-            const $bar = $(this).removeClass('tap-flash');
-            void this.offsetWidth;
-            $bar.addClass('tap-flash');
-        }).on('animationend', function (e) {
-            if (e.originalEvent.animationName === 'tapFlash') $(this).removeClass('tap-flash');
-        });
+        // bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ. Bấm vào không sáng/tối nữa (đã bỏ hiệu ứng tap-flash).
         // Bấm 1 lần: không làm gì (bộ đếm nhỏ giờ chỉ hiện khi bấm 2 lần vào màn hình, xem showReveal).
         let upperTap = 0;
         // Dùng pointerup (không dùng click): cú chạm bị chặn mặc định ở dưới để không hiện kính lúp, nên không có click.
