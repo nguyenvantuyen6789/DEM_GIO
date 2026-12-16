@@ -847,37 +847,71 @@
             const v = Number(localStorage.getItem(VOLUME_KEY));
             if (localStorage.getItem(VOLUME_KEY) !== null && v >= 0 && v <= 100) volume = Math.round(v);
         } catch (e) {}
-        // iPhone/iPad không cho đổi audio.volume (luôn 100%): thử đặt rồi đọc lại;
-        // không đổi được thì chỉnh âm lượng qua Web Audio (GainNode), tạo ở lần chạm đầu tiên.
+        // iPhone/iPad không cho đổi audio.volume (luôn 100%): thử đặt rồi đọc lại.
+        // Không đổi được thì phát bằng Web Audio: tải file về thành AudioBuffer, phát qua GainNode
+        // (GainNode chỉnh được âm lượng trên iPhone). Tạo ở lần chạm đầu tiên (iPhone đòi người dùng chạm).
+        // Cần mở trang qua http/https (fetch không đọc được file:// ).
         sound.volume = 0.5;
         const needGain = Math.abs(sound.volume - 0.5) > 0.01 && /^https?:$/.test(location.protocol);
-        let audioCtx = null, gainNode = null;
+        let audioCtx = null, gainNode = null, soundBuffer = null, bufferFor = '';
         function setupGain() {
             if (!needGain || audioCtx) return;
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             try {
-                // vẫn kêu khi gạt nút im lặng (giống audio thường)
+                // vẫn kêu khi gạt nút im lặng (giống audio thường; Safari 17+)
                 if (navigator.audioSession) navigator.audioSession.type = 'playback';
                 audioCtx = new AC();
                 gainNode = audioCtx.createGain();
-                audioCtx.createMediaElementSource(sound).connect(gainNode);
                 gainNode.connect(audioCtx.destination);
-            } catch (e) { audioCtx = null; gainNode = null; }
+            } catch (e) { audioCtx = null; gainNode = null; return; }
             applyVolume();
+            loadBuffer();
+        }
+        // Tải file âm thanh hiện tại thành AudioBuffer (gọi lại khi đổi tên file).
+        function loadBuffer() {
+            if (!audioCtx) return;
+            const src = soundSrc(soundName);
+            if (bufferFor === src) return;
+            bufferFor = src;
+            soundBuffer = null;
+            fetch(src).then(function (r) {
+                if (!r.ok) throw new Error(r.status);
+                return r.arrayBuffer();
+            }).then(function (data) {
+                // Safari cũ chỉ có dạng callback của decodeAudioData
+                return new Promise(function (ok, fail) { audioCtx.decodeAudioData(data, ok, fail); });
+            }).then(function (buf) {
+                if (bufferFor === src) soundBuffer = buf;
+            }).catch(function () { if (bufferFor === src) bufferFor = ''; });
         }
         function applyVolume() {
-            if (gainNode) { gainNode.gain.value = volume / 100; sound.volume = 1; }
-            else sound.volume = volume / 100;
+            if (gainNode) gainNode.gain.value = volume / 100;
+            sound.volume = volume / 100; // iPhone bỏ qua, máy khác dùng cái này
         }
         applyVolume();
         function playSound() {
             if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(function () {});
+            if (audioCtx && soundBuffer) { // iPhone: phát qua GainNode để đúng âm lượng
+                const node = audioCtx.createBufferSource();
+                node.buffer = soundBuffer;
+                node.connect(gainNode);
+                node.start(0);
+                return;
+            }
+            loadBuffer(); // chưa tải được thì thử tải lại, lần này phát tạm bằng audio thường
             try { sound.currentTime = 0; } catch (e) {}
             const p = sound.play();
             if (p && p.catch) p.catch(function () {});
         }
         // iPhone chỉ cho phát âm thanh sau khi người dùng chạm: lần chạm đầu tiên phát thử (tắt tiếng) để mở khoá.
+        // Web Audio trên iPhone chỉ được bật trong touchend / click (pointerdown của ngón tay chưa đủ).
+        ['touchend', 'click'].forEach(function (type) {
+            document.addEventListener(type, function () {
+                setupGain();
+                if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(function () {});
+            }, true);
+        });
         let soundUnlocked = false;
         document.addEventListener('pointerdown', function () {
             setupGain();
@@ -1398,6 +1432,7 @@
                 soundName = newSound;
                 sound.src = soundSrc(soundName);
                 sound.load();
+                loadBuffer();
             }
             try {
                 localStorage.setItem(LIMIT_KEY, String(limitSec));
