@@ -669,8 +669,12 @@
                 <input id="limitInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
                 <span class="limit-sec">:&nbsp;00</span>
             </div>
-            <label class="settings-label" for="soundInput">Âm thanh khi hết 4 cột (file trong audio/)</label>
+            <label class="settings-label" for="soundInput">File âm thanh (trong audio/)</label>
             <input id="soundInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ting.mp3">
+            <label class="settings-label" for="soundEvery">Kêu mỗi số phút (trống = mỗi 4 cột, 20 giây)</label>
+            <div class="marks-row">
+                <input id="soundEvery" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+            </div>
             <label class="settings-label switch-row" for="marksOn">
                 <span>Nhấp nháy màn hình ở phút</span>
                 <input id="marksOn" type="checkbox" role="switch">
@@ -1092,8 +1096,13 @@
             const cycle = Math.floor(lowSec / BAR_PERIOD.normal);
             const redHalf = lowSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - (LOWER_LAST - LOWER_GREEN) - 1e-6;
             if ($twoTone.hasClass('red-run') !== lastSeg) $twoTone.toggleClass('red-run', lastSeg); // vừa sang cột 4 là nền trong suốt
-            // Chạy hết 4 cột (sang vòng mới) khi đang chạy: kêu âm thanh. Nhảy số (đặt lại, cộng phút) thì không kêu.
-            if (!instant && startedAt !== null && cycle > soundCycle) playSound();
+            // Kêu âm thanh khi đang chạy. Nhảy số (đặt lại, cộng phút) thì không kêu.
+            // Cài "Kêu mỗi … phút" (soundEveryMin > 0): kêu mỗi khi tổng thời gian đã chạy (bộ đếm nhỏ) qua bội số của số phút đó.
+            // Để trống (0): kêu mỗi lần chạy hết 4 cột (20 giây) như cũ.
+            if (soundEveryMin > 0) {
+                const every = soundEveryMin * 60000;
+                if (!instant && startedAt !== null && Math.floor(ms / every) > Math.floor(prevMarkMs / every)) playSound();
+            } else if (!instant && startedAt !== null && cycle > soundCycle) playSound();
             soundCycle = cycle;
             // Cột 4 không nhấp nháy nữa (cả phần đỏ lẫn nền màn hình): màn hình chỉ nhấp nháy ở các mốc phút trong cài đặt.
             // Mốc phút trong cài đặt (mặc định 30, 40, 50), tính theo tổng thời gian đã chạy (bộ đếm nhỏ):
@@ -1252,6 +1261,15 @@
         } catch (e) {}
 
         // ----- Cài đặt: 3 mốc phút nhấp nháy màn hình (mặc định 30, 40, 50; để trống = bỏ mốc đó) -----
+        // ----- Cài đặt: kêu âm thanh mỗi bao nhiêu phút (0 = mỗi lần hết 4 cột, 20 giây) -----
+        const SOUND_EVERY_KEY = 'flipclock.soundEvery';
+        let soundEveryMin = 0;
+        try {
+            const v = Number(localStorage.getItem(SOUND_EVERY_KEY));
+            if (Number.isInteger(v) && v >= 0 && v <= 999) soundEveryMin = v;
+        } catch (e) {}
+        $('#soundEvery').on('input', function () { $(this).removeClass('invalid'); })
+            .on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); } });
         const MARKS_KEY = 'flipclock.marks';
         const DEFAULT_MARKS = [30, 40, 50];
         let markMins = DEFAULT_MARKS.slice();
@@ -1306,6 +1324,7 @@
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
             $('#soundInput').val(soundName);
+            $('#soundEvery').val(soundEveryMin ? String(soundEveryMin) : '').removeClass('invalid');
             showVolume();
             showMarksOn();
             $markInputs.each(function (k) { $(this).val(markMins[k] ? String(markMins[k]) : '').removeClass('invalid'); });
@@ -1387,7 +1406,13 @@
             const bad = newMarks.indexOf(null);
             if (bad >= 0) { $markInputs.eq(bad).addClass('invalid').trigger('focus'); return; }
             markMins = newMarks;
-            try { localStorage.setItem(MARKS_KEY, JSON.stringify(markMins)); } catch (e) {}
+            const every = parseMark($('#soundEvery').val()); // cùng cách đọc như ô mốc phút (trống = 0)
+            if (every === null) { $('#soundEvery').addClass('invalid').trigger('focus'); return; }
+            soundEveryMin = every;
+            try {
+                localStorage.setItem(MARKS_KEY, JSON.stringify(markMins));
+                localStorage.setItem(SOUND_EVERY_KEY, String(soundEveryMin));
+            } catch (e) {}
             limitSec = sec;
             const newSound = $('#soundInput').val().trim() || DEFAULT_SOUND;
             if (newSound !== soundName) {
