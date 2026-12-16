@@ -615,6 +615,18 @@
             font-variant-numeric: tabular-nums;
         }
         #markFlash.show { display: flex; animation: markFlash 0.6s step-end 5; }
+        /* chạm 2 lần vào nửa dưới màn hình (chạy / dừng): nửa dưới nháy sáng rồi tối dần (0,5 giây) */
+        #tapFlash {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            height: 50%;
+            z-index: 9;
+            pointer-events: none;
+            background: #fff;
+            opacity: 0;
+        }
+        #tapFlash.show { animation: tapFlashHalf 0.5s ease-out; }
+        @keyframes tapFlashHalf { 0% { opacity: 0.35; } 100% { opacity: 0; } }
         @keyframes markFlash {
             0%  { background: #f7846a; color: #000; }
             50% { background: #000; color: #f7846a; }
@@ -701,6 +713,7 @@
     </dialog>
 
     <div id="markFlash" aria-live="assertive"></div>
+    <div id="tapFlash" aria-hidden="true"></div>
 
     <dialog class="confirm" id="confirmStop">
         <div class="confirm-body">
@@ -987,14 +1000,20 @@
         // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
         //  - 1 lần: hiện/ẩn icon quả tạ, đi bộ, bộ đếm nhỏ và 6 đoạn thanh trên (lớp reveal trên body).
         //    Chờ hết thời gian nhấn đúp (DOUBLE_TAP_MS) mới làm, để nhấn đúp không ẩn/hiện nhầm.
-        //  - 2 lần liên tiếp: chưa chạy thì chạy; đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        //  - 2 lần liên tiếp ở NỬA DƯỚI màn hình: nửa dưới nháy sáng; chưa chạy thì chạy,
+        //    đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận). Nửa trên chạm 2 lần thì không làm gì.
         let screenTapTimer = null;
+        const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
             if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, dialog').length) return;
-            if (screenTapTimer !== null) { // lần chạm thứ 2: chạy / dừng
+            if (screenTapTimer !== null) { // lần chạm thứ 2
                 clearTimeout(screenTapTimer);
                 screenTapTimer = null;
+                if (e.clientY < window.innerHeight / 2) return; // nửa trên: bỏ qua
+                $tapFlash.removeClass('show');
+                void $tapFlash[0].offsetWidth; // chạy lại hiệu ứng từ đầu
+                $tapFlash.addClass('show');
                 if (startedAt === null) $btnToggle.trigger('click');
                 else $btnStop.trigger('click');
                 return;
