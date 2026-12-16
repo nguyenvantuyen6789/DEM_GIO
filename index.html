@@ -56,7 +56,7 @@
             font-weight: 500;
             font-size: calc(var(--size) * 0.16);
             line-height: 1;
-            color: #404040; /* xám giống icon đi bộ, quả tạ */
+            color: #d9d9d9; /* cùng màu icon đi bộ, quả tạ */
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.04em;
             /* hộp rộng cố định, số căn giữa: số đổi không làm icon hai bên xê dịch */
@@ -95,7 +95,7 @@
             padding: calc(var(--size) * 0.01);
             font-size: calc(var(--size) * 0.18);
             line-height: 0;
-            color: #404040; /* icon bị gạch chéo: xám tối hơn */
+            color: #d9d9d9; /* icon quả tạ, đi bộ */
             background: transparent;
             border: 0;
             border-radius: 999px;
@@ -963,9 +963,8 @@
             setWalkMode(false);
             if (elapsedHidden) setElapsedHidden(false);
         });
-        $('#modeWalk').on('click', function () { // đi bộ; bấm lại = ẩn/hiện bộ đếm nhỏ
-            if (walkMode) setElapsedHidden(!elapsedHidden);
-            else setWalkMode(true);
+        $('#modeWalk').on('click', function () { // đi bộ (bấm lại không ẩn/hiện bộ đếm nhỏ nữa)
+            setWalkMode(true);
         });
         // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
         // bấm 1 lần = ẩn/hiện bộ đếm nhỏ; bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ.
