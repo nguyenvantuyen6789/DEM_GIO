@@ -105,6 +105,8 @@
         .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .mode-switch .slash { display: none; }
         .mode-switch button:not(.active) .slash { display: inline; }
+        /* icon của chế độ không chọn tối hơn (đi bộ thì quả tạ tối, tập tạ thì đi bộ tối) */
+        .mode-switch button:not(.active) { color: #4d4d4d; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
