@@ -476,6 +476,16 @@
 
         /* popup cài đặt (dùng chung khung với popup xác nhận): sát mép trên màn hình, không căn giữa dọc */
         #settings { margin: calc(12px + env(safe-area-inset-top)) auto auto; }
+        /* popup cài đặt gọn hơn (thấp đi ~30%): bớt đệm, bớt khoảng cách giữa các hàng */
+        #settings .confirm-body { padding: calc(var(--size) * 0.035) calc(var(--size) * 0.06); }
+        #settings .settings-label { margin-bottom: 0.2em; line-height: 1.2; }
+        #settings .limit-row { font-size: max(16px, 1.25em); padding: 0.05em 0.5em 0.05em 0.2em; margin-bottom: 0.35em; }
+        #settings #soundInput { padding: 0.15em 0.5em; margin-bottom: 0.35em; }
+        #settings .marks-row { margin-bottom: 0.35em; }
+        #settings .marks-row input { font-size: max(16px, 1.1em); padding: 0.05em 0; }
+        #settings .volume-row { margin-bottom: 0.4em; }
+        #settings .volume-row button { width: 1.7em; height: 1.7em; }
+        #settings .controls button { padding: 0.3em 1.3em; }
         .settings-label { display: block; margin-bottom: 0.6em; }
         /* ô phút + phần ":00" cố định nằm chung trong một khung viền
            (giây không sửa được) */
