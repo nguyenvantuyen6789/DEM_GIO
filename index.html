@@ -105,9 +105,6 @@
         .mode-switch svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .mode-switch .slash { display: none; }
         .mode-switch button:not(.active) .slash { display: inline; }
-        /* bỏ icon quả tạ và đi bộ: ẩn đi nhưng vẫn giữ chỗ (bộ đếm nhỏ không xê dịch);
-           đổi chế độ bằng cách bấm 2 lần vào thanh trên (6 đoạn) */
-        .mode-switch { visibility: hidden; }
         .controls {
             display: flex;
             gap: calc(var(--size) * 0.05);
@@ -373,8 +370,9 @@
            Bộ đếm nhỏ vẫn hiện lúc nhấp nháy báo mốc / báo hết giờ. */
         .minute-progress.wide .seg { transition: opacity 0.4s; }
         body:not(.reveal) .minute-progress.wide .seg { opacity: 0; }
-        #elapsed { visibility: visible !important; transition: opacity 0.4s; }
-        body:not(.reveal) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
+        /* bộ đếm nhỏ: đang ẩn (icon đi bộ / mặc định, lớp user-hidden) thì chỉ hiện khi bấm 2 lần vào màn hình */
+        #elapsed { transition: opacity 0.4s; }
+        body:not(.reveal) #elapsed.user-hidden:not(.blink):not(.end-blink) { opacity: 0; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
@@ -948,7 +946,7 @@
         let elapsedHidden = false;
         function setElapsedHidden(on) {
             elapsedHidden = on;
-            $elapsed.css('visibility', on ? 'hidden' : '');
+            $elapsed.toggleClass('user-hidden', on);
             const label = on ? 'Đi bộ: đang ẩn bộ đếm nhỏ (bấm lại để hiện)'
                              : 'Đi bộ (bấm lại để ẩn bộ đếm nhỏ)';
             $('#modeWalk').attr('aria-label', label); // không đặt title: hover không hiện chữ
@@ -996,7 +994,7 @@
         }
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress, #btnMenu, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress, .mode-switch, #btnMenu, dialog').length) return;
             const now = Date.now();
             const near = Math.abs(e.clientX - screenTap.x) < 60 && Math.abs(e.clientY - screenTap.y) < 60;
             if (now - screenTap.time > DOUBLE_TAP_MS || !near) {
