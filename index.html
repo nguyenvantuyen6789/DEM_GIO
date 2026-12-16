@@ -671,9 +671,9 @@
             </div>
             <label class="settings-label" for="soundInput">File âm thanh (trong audio/)</label>
             <input id="soundInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ting1.mp3">
-            <label class="settings-label" for="soundEvery">Kêu mỗi số phút (trống = mỗi 4 cột, 20 giây)</label>
+            <label class="settings-label" for="soundEvery">Số Phút Kêu Ting</label>
             <div class="marks-row">
-                <input id="soundEvery" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+                <input id="soundEvery" type="text" maxlength="6" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20s">
             </div>
             <label class="settings-label switch-row" for="marksOn">
                 <span>Nhấp nháy màn hình ở phút</span>
@@ -1098,12 +1098,12 @@
             const redHalf = lowSec % BAR_PERIOD.normal >= BAR_PERIOD.normal - (LOWER_LAST - LOWER_GREEN) - 1e-6;
             if ($twoTone.hasClass('red-run') !== lastSeg) $twoTone.toggleClass('red-run', lastSeg); // vừa sang cột 4 là nền trong suốt
             // Kêu âm thanh khi đang chạy. Nhảy số (đặt lại, cộng phút) thì không kêu.
-            // Cài "Kêu mỗi … phút" (soundEveryMin > 0): kêu mỗi khi tổng thời gian đã chạy (bộ đếm nhỏ) qua bội số của số phút đó.
-            // Để trống (0): kêu mỗi lần chạy hết 4 cột (20 giây) như cũ.
-            if (soundEveryMin > 0) {
-                const every = soundEveryMin * 60000;
+            // Cài "Số Phút Kêu Ting" (soundEverySec giây, mặc định 20 giây): kêu mỗi khi tổng thời gian đã chạy
+            // (bộ đếm nhỏ) qua bội số của khoảng đó. 0 = không kêu.
+            if (soundEverySec > 0) {
+                const every = soundEverySec * 1000;
                 if (!instant && startedAt !== null && Math.floor(ms / every) > Math.floor(prevMarkMs / every)) playSound();
-            } else if (!instant && startedAt !== null && cycle > soundCycle) playSound();
+            }
             soundCycle = cycle;
             // Cột 4 không nhấp nháy nữa (cả phần đỏ lẫn nền màn hình): màn hình chỉ nhấp nháy ở các mốc phút trong cài đặt.
             // Mốc phút trong cài đặt (mặc định 30, 40, 50), tính theo tổng thời gian đã chạy (bộ đếm nhỏ):
@@ -1262,13 +1262,31 @@
         } catch (e) {}
 
         // ----- Cài đặt: 3 mốc phút nhấp nháy màn hình (mặc định 30, 40, 50; để trống = bỏ mốc đó) -----
-        // ----- Cài đặt: kêu âm thanh mỗi bao nhiêu phút (0 = mỗi lần hết 4 cột, 20 giây) -----
-        const SOUND_EVERY_KEY = 'flipclock.soundEvery';
-        let soundEveryMin = 0;
+        // ----- Cài đặt "Số Phút Kêu Ting": kêu âm thanh mỗi bao nhiêu giây (mặc định 20 giây, 0 = không kêu) -----
+        // Ô nhập: "20s" = 20 giây, "5" = 5 phút, "1:30" = 1 phút 30 giây; để trống = 20 giây.
+        const SOUND_EVERY_KEY = 'flipclock.soundEverySec';
+        const DEFAULT_SOUND_EVERY = 20;
+        let soundEverySec = DEFAULT_SOUND_EVERY;
         try {
             const v = Number(localStorage.getItem(SOUND_EVERY_KEY));
-            if (Number.isInteger(v) && v >= 0 && v <= 999) soundEveryMin = v;
+            if (localStorage.getItem(SOUND_EVERY_KEY) !== null && Number.isInteger(v) && v >= 0 && v <= 999 * 60) soundEverySec = v;
         } catch (e) {}
+        function parseEvery(text) { // trả về số giây, hoặc null nếu sai
+            text = text.trim().toLowerCase();
+            if (text === '') return DEFAULT_SOUND_EVERY;
+            let m = /^(\d{1,3})\s*s$/.exec(text);
+            if (m) return Number(m[1]);
+            m = /^(\d{1,3})$/.exec(text);
+            if (m) return Number(m[1]) * 60;
+            m = /^(\d{1,3}):([0-5]\d)$/.exec(text);
+            if (m) return Number(m[1]) * 60 + Number(m[2]);
+            return null;
+        }
+        function formatEvery(sec) { // 20 -> "20s", 300 -> "5", 90 -> "1:30"
+            if (sec % 60 === 0) return String(sec / 60);
+            if (sec < 60) return sec + 's';
+            return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        }
         $('#soundEvery').on('input', function () { $(this).removeClass('invalid'); })
             .on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); } });
         const MARKS_KEY = 'flipclock.marks';
@@ -1325,7 +1343,7 @@
             // số phút hiện đúng như số, không thêm 0 đứng đầu (5 chứ không phải 05)
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
             $('#soundInput').val(soundName);
-            $('#soundEvery').val(soundEveryMin ? String(soundEveryMin) : '').removeClass('invalid');
+            $('#soundEvery').val(formatEvery(soundEverySec)).removeClass('invalid');
             showVolume();
             showMarksOn();
             $markInputs.each(function (k) { $(this).val(markMins[k] ? String(markMins[k]) : '').removeClass('invalid'); });
@@ -1407,12 +1425,12 @@
             const bad = newMarks.indexOf(null);
             if (bad >= 0) { $markInputs.eq(bad).addClass('invalid').trigger('focus'); return; }
             markMins = newMarks;
-            const every = parseMark($('#soundEvery').val()); // cùng cách đọc như ô mốc phút (trống = 0)
+            const every = parseEvery($('#soundEvery').val());
             if (every === null) { $('#soundEvery').addClass('invalid').trigger('focus'); return; }
-            soundEveryMin = every;
+            soundEverySec = every;
             try {
                 localStorage.setItem(MARKS_KEY, JSON.stringify(markMins));
-                localStorage.setItem(SOUND_EVERY_KEY, String(soundEveryMin));
+                localStorage.setItem(SOUND_EVERY_KEY, String(soundEverySec));
             } catch (e) {}
             limitSec = sec;
             const newSound = $('#soundInput').val().trim() || DEFAULT_SOUND;
