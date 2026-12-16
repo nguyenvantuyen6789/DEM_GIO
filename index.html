@@ -670,7 +670,7 @@
                 <span class="limit-sec">:&nbsp;00</span>
             </div>
             <label class="settings-label" for="soundInput">File âm thanh (trong audio/)</label>
-            <input id="soundInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ting.mp3">
+            <input id="soundInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ting1.mp3">
             <label class="settings-label" for="soundEvery">Kêu mỗi số phút (trống = mỗi 4 cột, 20 giây)</label>
             <div class="marks-row">
                 <input id="soundEvery" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
@@ -835,9 +835,10 @@
         let soundCycle = 0; // vòng của thanh dưới lúc render trước (để biết vừa chạy hết 4 cột)
         // ----- Âm thanh khi chạy hết 4 cột: tên file (trong audio/) đổi được trong cài đặt -----
         const SOUND_KEY = 'flipclock.sound';
-        const DEFAULT_SOUND = 'Ting.mp3';
+        const DEFAULT_SOUND = 'Ting1.mp3';
         let soundName = DEFAULT_SOUND;
         try { soundName = localStorage.getItem(SOUND_KEY) || DEFAULT_SOUND; } catch (e) {}
+        if (/^ting(\.mp3)?$/i.test(soundName.trim())) soundName = DEFAULT_SOUND; // file Ting.mp3 đã đổi tên thành Ting1.mp3
         const sound = new Audio();
         function soundSrc(name) {
             name = name.trim() || DEFAULT_SOUND;
