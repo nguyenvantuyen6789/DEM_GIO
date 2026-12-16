@@ -354,6 +354,9 @@
             background: repeating-linear-gradient(to bottom, #2e2e2e 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--dash-gap)));
         }
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
+        /* bỏ hết viền của 4 cột: viền xám, đường nối dọc và nét đứt đều không vẽ */
+        .minute-progress:not(.wide) .seg { border: 0 !important; }
+        .minute-progress:not(.wide) .seg::before, .minute-progress:not(.wide) .seg::after { display: none !important; }
         @keyframes halfBlink {
             0%  { opacity: 1; }
             50% { opacity: 0; }
