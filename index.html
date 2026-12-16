@@ -482,7 +482,8 @@
         @media (hover: hover) { #btnMenu:hover { color: #e8e8e8; } }
         #btnMenu.open, #btnMenu.open:active, #btnMenu.open:hover { color: #5c5c5c; } /* popup đang mở: 3 chấm cũng giữ màu #5c5c5c */
 
-        /* popup cài đặt (dùng chung khung với popup xác nhận) */
+        /* popup cài đặt (dùng chung khung với popup xác nhận): sát mép trên màn hình, không căn giữa dọc */
+        #settings { margin: calc(12px + env(safe-area-inset-top)) auto auto; }
         .settings-label { display: block; margin-bottom: 0.6em; }
         /* ô phút + phần ":00" cố định nằm chung trong một khung viền
            (giây không sửa được) */
