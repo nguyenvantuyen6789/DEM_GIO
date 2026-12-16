@@ -358,6 +358,8 @@
         .minute-progress:not(.wide) .seg.two-tone.red-run { background: transparent; }
         /* bỏ hết viền của 4 cột: viền xám, đường nối dọc và nét đứt đều không vẽ */
         .minute-progress:not(.wide) .seg { border: 0 !important; }
+        /* bỏ 4 cột: ẩn hẳn và không bấm được (vẫn giữ chỗ để thanh trên không xê dịch); chạm vào chỗ đó tính là chạm màn hình */
+        .minute-progress:not(.wide) { visibility: hidden; pointer-events: none; }
         .minute-progress:not(.wide) .seg::before, .minute-progress:not(.wide) .seg::after { display: none !important; }
         @keyframes halfBlink {
             0%  { opacity: 1; }
@@ -982,13 +984,25 @@
             $(walkMode ? '#modeGym' : '#modeWalk').trigger('click');
         });
 
-        // Icon quả tạ, đi bộ, bộ đếm nhỏ và 6 đoạn thanh trên: bình thường ẩn (tối đen).
-        // Bấm 1 lần vào chỗ trống trên màn hình thì hiện, bấm lần nữa thì ẩn hết (lớp reveal trên body).
-        // Không tính các chỗ đã có việc riêng khi bấm: thẻ số, thanh dưới, thanh trên, icon, nút 3 chấm, popup.
+        // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
+        //  - 1 lần: hiện/ẩn icon quả tạ, đi bộ, bộ đếm nhỏ và 6 đoạn thanh trên (lớp reveal trên body).
+        //    Chờ hết thời gian nhấn đúp (DOUBLE_TAP_MS) mới làm, để nhấn đúp không ẩn/hiện nhầm.
+        //  - 2 lần liên tiếp: chưa chạy thì chạy; đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        let screenTapTimer = null;
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress, .mode-switch, #btnMenu, dialog').length) return;
-            $('body').toggleClass('reveal');
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, dialog').length) return;
+            if (screenTapTimer !== null) { // lần chạm thứ 2: chạy / dừng
+                clearTimeout(screenTapTimer);
+                screenTapTimer = null;
+                if (startedAt === null) $btnToggle.trigger('click');
+                else $btnStop.trigger('click');
+                return;
+            }
+            screenTapTimer = setTimeout(function () {
+                screenTapTimer = null;
+                $('body').toggleClass('reveal');
+            }, DOUBLE_TAP_MS);
         });
 
         // Bấm 2 lần rồi giữ tay trên thanh trên: chặn kính lúp / chọn chữ của iPhone.
@@ -1192,18 +1206,7 @@
         $(document).on('pointerup pointercancel', function () {
             $('#minutes, #seconds').removeClass('pressed');
         });
-        // Bấm vào 4 cột: không sáng lên nữa (đã bỏ hiệu ứng held / tap-flash).
-        // Chạm/nhấn 2 lần liên tiếp vào thanh dưới (4 cột): chưa chạy thì chạy,
-        // đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
-        let lowerTap = 0;
-        $lowerBar.on('pointerdown', function (e) {
-            if (e.button !== 0) return;
-            const now = Date.now();
-            if (now - lowerTap > DOUBLE_TAP_MS) { lowerTap = now; return; } // lần nhấn thứ nhất: chờ lần thứ 2
-            lowerTap = 0;
-            if (startedAt === null) $btnToggle.trigger('click'); // chưa chạy (hoặc tạm dừng): chạy
-            else $btnStop.trigger('click');                       // đang chạy: hỏi xác nhận để dừng
-        });
+        // 4 cột đã bỏ (ẩn đi, không bấm được); chạy / dừng bằng cách chạm 2 lần vào màn hình (xem screenTapTimer).
         // Giữ lâu trên iPhone không bật menu / kính lúp.
         $('#minutes, #seconds').add($lowerBar).on('contextmenu', function (e) { e.preventDefault(); });
         // Bấm 2 lần rồi giữ tay trên 4 cột: iPhone hiện kính lúp (chọn chữ) — chặn mặc định của cú chạm
