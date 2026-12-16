@@ -1008,19 +1008,18 @@
         });
 
         // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
-        //  - mỗi lần chạm: hiện/ẩn ngay icon quả tạ, đi bộ, bộ đếm nhỏ và 6 đoạn thanh trên (lớp reveal trên body).
-        //  - 2 lần liên tiếp: lần 2 đưa ẩn/hiện về như trước lần 1 (không đổi); nếu ở NỬA DƯỚI màn hình thì
-        //    nửa dưới nháy sáng, chưa chạy thì chạy, đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        //  - chạm 1 lần: không làm gì.
+        //  - 2 lần liên tiếp ở NỬA TRÊN: hiện/ẩn icon quả tạ, đi bộ và bộ đếm nhỏ (lớp reveal trên body).
+        //  - 2 lần liên tiếp ở NỬA DƯỚI: nửa dưới nháy sáng, chưa chạy thì chạy, đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
         let screenTap = 0;
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
             if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, dialog').length) return;
-            $('body').toggleClass('reveal');
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
-            if (e.clientY < window.innerHeight / 2) return; // nửa trên: không chạy / dừng
+            if (e.clientY < window.innerHeight / 2) { $('body').toggleClass('reveal'); return; } // nửa trên: ẩn/hiện icon và đồng hồ nhỏ
             $tapFlash.removeClass('show');
             void $tapFlash[0].offsetWidth; // chạy lại hiệu ứng từ đầu
             $tapFlash.addClass('show');
