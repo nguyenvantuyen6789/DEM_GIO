@@ -444,6 +444,22 @@
         body:not(.walk) #gymLaps { display: flex; }
         #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
         #gymLaps .n { min-width: 1.6em; text-align: right; color: #616161; } /* số thứ tự */
+        /* icon xoá bên phải mỗi dòng: bấm = hỏi xác nhận rồi xoá dòng đó (danh sách đánh số lại) */
+        #gymLaps .del {
+            pointer-events: auto;
+            align-self: center;
+            margin-left: 0.3em;
+            padding: 0.3em; /* vùng bấm rộng hơn icon cho dễ chạm */
+            font-size: 0.8em;
+            line-height: 0;
+            color: #616161;
+            background: transparent;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        #gymLaps .del:active { color: #c4c4c4; }
+        #gymLaps .del svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         #gymBar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); border-radius: inherit; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
@@ -519,12 +535,12 @@
         .confirm button:focus { outline: none; }
         /* popup hỏi dừng: rộng gấp 1,05 lần, cao gấp đôi (nội dung căn giữa dọc), 2 nút to gấp rưỡi */
         /* popup hỏi đổi chế độ (tập tạ <-> đi bộ) dùng chung kiểu với popup hỏi dừng */
-        #confirmStop, #confirmMode { width: min(90.3vw, calc(var(--size) * 1.47)); min-height: calc(var(--size) * 1.18); }
-        #confirmStop[open], #confirmMode[open] { display: flex; }
+        #confirmStop, #confirmMode, #confirmLap { width: min(90.3vw, calc(var(--size) * 1.47)); min-height: calc(var(--size) * 1.18); }
+        #confirmStop[open], #confirmMode[open], #confirmLap[open] { display: flex; }
         /* dòng hỏi dừng cách mép trên 20px; 2 nút nằm giữa phần còn lại bên dưới */
-        #confirmStop .confirm-body, #confirmMode .confirm-body { width: 100%; display: flex; flex-direction: column; padding-top: 20px; }
-        #confirmStop .controls, #confirmMode .controls { margin: auto 0; }
-        #confirmStop .controls button, #confirmMode .controls button { font-size: calc(var(--size) * 0.0975); }
+        #confirmStop .confirm-body, #confirmMode .confirm-body, #confirmLap .confirm-body { width: 100%; display: flex; flex-direction: column; padding-top: 20px; }
+        #confirmStop .controls, #confirmMode .controls, #confirmLap .controls { margin: auto 0; }
+        #confirmStop .controls button, #confirmMode .controls button, #confirmLap .controls button { font-size: calc(var(--size) * 0.0975); }
         #confirmNo, #confirmModeNo { background: #73a79c; border-color: #73a79c; color: #000; } /* chữ Huỷ màu đen */
         @media (hover: hover) { #confirmNo:hover, #confirmModeNo:hover { background: #66968b; border-color: #66968b; } }
         #confirmNo:active, #confirmModeNo:active { background: #59857b; border-color: #59857b; }
@@ -539,6 +555,13 @@
         #confirmMode #confirmModeYes { background: #73a79c; border-color: #73a79c; color: #000; }
         @media (hover: hover) { #confirmMode #confirmModeYes:hover { background: #66968b; border-color: #66968b; } }
         #confirmMode #confirmModeYes:active { background: #59857b; border-color: #59857b; }
+        /* popup xoá 1 dòng trong danh sách bên quả tạ: nút Huỷ xám, nút Xoá đỏ */
+        #confirmLapNo { background: #c4c4c4; border-color: #c4c4c4; color: #000; }
+        @media (hover: hover) { #confirmLapNo:hover { background: #b5b5b5; border-color: #b5b5b5; } }
+        #confirmLapNo:active { background: #a6a6a6; border-color: #a6a6a6; }
+        #confirmLapYes { background: #9e110d; border-color: #9e110d; color: #fff; font-weight: 700; }
+        @media (hover: hover) { #confirmLapYes:hover { background: #8b0f0b; border-color: #8b0f0b; } }
+        #confirmLapYes:active { background: #780d0a; border-color: #780d0a; }
         /* nút 3 chấm dọc ở góc trên bên phải: mở cài đặt */
         #btnMenu {
             position: fixed;
@@ -818,6 +841,16 @@
             <div class="controls">
                 <button id="confirmNo" type="button">Huỷ</button>
                 <button id="confirmYes" type="button">Dừng</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="confirm" id="confirmLap">
+        <div class="confirm-body">
+            <p>Xoá dòng <strong id="confirmLapName">1. 00:00</strong>?</p>
+            <div class="controls">
+                <button id="confirmLapNo" type="button">Huỷ</button>
+                <button id="confirmLapYes" type="button">Xoá</button>
             </div>
         </div>
     </dialog>
@@ -1125,6 +1158,25 @@
             $items.slice(0, Math.max(0, $items.length - fit)).hide();
         }
         $(window).on('resize', fitLaps);
+        // Xoá 1 dòng trong danh sách bên quả tạ: bấm icon xoá -> hỏi xác nhận -> xoá, rồi đánh số lại từ 1.
+        const confirmLap = document.getElementById('confirmLap');
+        let pendingLap = null; // dòng đang chờ xác nhận xoá
+        const DEL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+        $('#gymLaps').on('click', '.del', function () {
+            pendingLap = $(this).closest('li');
+            $('#confirmLapName').text(pendingLap.children('.n').text() + ' ' + pendingLap.children('.t').text());
+            confirmLap.showModal();
+            $('#confirmLapNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
+        });
+        $('#confirmLapNo').on('click', function () { confirmLap.close(); });
+        $(confirmLap).on('click', function (e) { if (e.target === confirmLap) confirmLap.close(); }); // bấm ra ngoài = Huỷ
+        $(confirmLap).on('close', function () { pendingLap = null; });
+        $('#confirmLapYes').on('click', function () {
+            if (pendingLap) pendingLap.remove();
+            confirmLap.close();
+            $('#gymLaps').children().each(function (k) { $(this).children('.n').text((k + 1) + '.'); });
+            fitLaps();
+        });
         // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
             if (elapsedMs() <= 0) return; // chưa chạy giây nào: không có gì để ghi
@@ -1133,7 +1185,8 @@
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
             const $laps = $('#gymLaps');
             $('<li>').append($('<span class="n">').text(($laps.children().length + 1) + '.'),
-                             $('<span>').text(pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60)))
+                             $('<span class="t">').text(pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60)),
+                             $('<button type="button" class="del" aria-label="Xoá dòng này">').html(DEL_ICON))
                      .appendTo($laps);
             fitLaps();
             gymStart = elapsedMs();
@@ -1175,7 +1228,7 @@
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .del, dialog').length) return;
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
