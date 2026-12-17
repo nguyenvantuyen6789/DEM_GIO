@@ -416,11 +416,10 @@
             z-index: 3;
         }
         body:not(.walk) #gymReplay { display: block; }
-        /* trước lần đầu thanh chạy đầy: icon màu #616161, bấm không được; từ lần đầu đầy (lớp gym-replay, xem render): #c4c4c4, bấm được */
-        #gymReplay { color: #616161; cursor: default; }
-        body.gym-replay #gymReplay { color: #c4c4c4; cursor: pointer; }
+        /* icon vòng lại luôn sáng (#c4c4c4) và bấm được ngay từ đầu */
+        #gymReplay { color: #c4c4c4; cursor: pointer; }
         #gymReplay svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        body.gym-replay #gymReplay:active { color: #ffffff; }
+        #gymReplay:active { color: #ffffff; }
         /* bên quả tạ: danh sách thời gian mỗi lần bấm icon vòng lại (1. 01:40, 2. 03:25, …), nằm giữa đồng hồ nhỏ và thanh.
            Vị trí (top, height) tính trong JS (fitLaps) theo chỗ trống giữa đồng hồ nhỏ và thanh; dòng xếp từ trên xuống,
            nhiều quá thì ẩn các dòng cũ nhất (dòng mới luôn thấy). */
@@ -1128,7 +1127,7 @@
         $(window).on('resize', fitLaps);
         // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
-            if (!$('body').hasClass('gym-replay')) return; // chưa đầy lần nào: chưa bấm được
+            if (elapsedMs() <= 0) return; // chưa chạy giây nào: không có gì để ghi
             // Ghi vào danh sách (có số thứ tự ở trước) khoảng thời gian từ lần bấm vòng lại trước (lần đầu: từ lúc bắt đầu) tới lần bấm này.
             const lapSec = Math.floor((elapsedMs() - gymStart) / 1000); // gymStart = lúc bấm vòng lại lần trước (0 nếu chưa bấm)
             const $laps = $('#gymLaps');
