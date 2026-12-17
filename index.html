@@ -1129,8 +1129,8 @@
         // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
             if (!$('body').hasClass('gym-replay')) return; // chưa đầy lần nào: chưa bấm được
-            // Ghi lại thời gian lúc bấm (theo đồng hồ nhỏ) vào danh sách, có số thứ tự ở trước.
-            const lapSec = Math.floor(elapsedMs() / 1000);
+            // Ghi vào danh sách (có số thứ tự ở trước) khoảng thời gian từ lần bấm vòng lại trước (lần đầu: từ lúc bắt đầu) tới lần bấm này.
+            const lapSec = Math.floor((elapsedMs() - gymStart) / 1000); // gymStart = lúc bấm vòng lại lần trước (0 nếu chưa bấm)
             const $laps = $('#gymLaps');
             $('<li>').append($('<span class="n">').text(($laps.children().length + 1) + '.'),
                              $('<span>').text(pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60)))
