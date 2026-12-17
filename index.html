@@ -970,8 +970,8 @@
             if (!/\.[a-z0-9]+$/i.test(name)) name += '.mp3'; // gõ thiếu đuôi thì coi là .mp3
             return 'audio/' + encodeURIComponent(name);
         }
-        sound.src = soundSrc(soundName);
-        sound.preload = 'auto';
+        // Không gắn file mp3 vào thẻ audio sẵn: Cốc Cốc thấy thẻ audio có file nhạc thì hiện nút "Tải về" đè lên trang.
+        // Mở qua http/https thì phát bằng Web Audio (tải file bằng fetch); thẻ audio chỉ dùng dự phòng (file://, máy không có Web Audio).
         // ----- Âm lượng (0–100%), lưu lại khi refresh -----
         const VOLUME_KEY = 'flipclock.volume';
         let volume = 100;
@@ -979,12 +979,11 @@
             const v = Number(localStorage.getItem(VOLUME_KEY));
             if (localStorage.getItem(VOLUME_KEY) !== null && v >= 0 && v <= 100) volume = Math.round(v);
         } catch (e) {}
-        // iPhone/iPad không cho đổi audio.volume (luôn 100%): thử đặt rồi đọc lại.
-        // Không đổi được thì phát bằng Web Audio: tải file về thành AudioBuffer, phát qua GainNode
-        // (GainNode chỉnh được âm lượng trên iPhone). Tạo ở lần chạm đầu tiên (iPhone đòi người dùng chạm).
+        // Phát bằng Web Audio: tải file về thành AudioBuffer, phát qua GainNode (chỉnh được âm lượng cả trên iPhone,
+        // iPhone không cho đổi audio.volume). Tạo ở lần chạm đầu tiên (iPhone đòi người dùng chạm).
         // Cần mở trang qua http/https (fetch không đọc được file:// ).
-        sound.volume = 0.5;
-        const needGain = Math.abs(sound.volume - 0.5) > 0.01 && /^https?:$/.test(location.protocol);
+        // Mở qua http/https và có Web Audio: luôn phát bằng Web Audio (cả máy không phải iPhone), để không có thẻ audio chứa file nhạc.
+        const needGain = /^https?:$/.test(location.protocol) && !!(window.AudioContext || window.webkitAudioContext);
         let audioCtx = null, gainNode = null, soundBuffer = null, bufferFor = '';
         function setupGain() {
             if (!needGain || audioCtx) return;
@@ -1031,7 +1030,8 @@
                 node.start(0);
                 return;
             }
-            loadBuffer(); // chưa tải được thì thử tải lại, lần này phát tạm bằng audio thường
+            if (audioCtx) { loadBuffer(); return; } // Web Audio: file chưa tải xong thì bỏ lần kêu này (không dùng thẻ audio, tránh nút Tải về của Cốc Cốc)
+            if (!sound.src) { sound.src = soundSrc(soundName); sound.preload = 'auto'; } // dự phòng: thẻ audio thường
             try { sound.currentTime = 0; } catch (e) {}
             const p = sound.play();
             if (p && p.catch) p.catch(function () {});
@@ -1048,8 +1048,9 @@
         document.addEventListener('pointerdown', function () {
             setupGain();
             if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(function () {});
-            if (soundUnlocked) return;
+            if (soundUnlocked || audioCtx) return; // dùng Web Audio thì không cần mở khoá thẻ audio
             soundUnlocked = true;
+            if (!sound.src) { sound.src = soundSrc(soundName); sound.preload = 'auto'; } // dự phòng (không có Web Audio): mới gắn file
             sound.muted = true;
             const p = sound.play();
             const done = function () { sound.pause(); sound.currentTime = 0; sound.muted = false; };
@@ -1642,8 +1643,8 @@
             const newSound = $('#soundInput').val().trim() || DEFAULT_SOUND;
             if (newSound !== soundName) {
                 soundName = newSound;
-                sound.src = soundSrc(soundName);
-                sound.load();
+                if (sound.src) sound.src = soundSrc(soundName); // thẻ audio chỉ đổi file khi đang dùng dự phòng
+                if (sound.src) sound.load();
                 loadBuffer();
             }
             try {
