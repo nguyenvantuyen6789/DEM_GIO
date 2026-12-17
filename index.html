@@ -159,7 +159,7 @@
         #seconds { --card-size: calc(var(--size) * 0.8); } /* thẻ giây = 80% thẻ phút */
         /* thẻ phút ẩn đi, chỉ để lại thẻ giây (thẻ phút vẫn chạy ngầm trong code) */
         #minutes { display: none; }
-        body.walk #seconds { display: none; } /* chế độ đi bộ: chỉ còn đồng hồ nhỏ bên trên */
+        #seconds { display: none; } /* cả 2 chế độ (đi bộ, tập tạ): bỏ đồng hồ dưới (thẻ giây), chỉ còn đồng hồ nhỏ bên trên; vẫn chạy ngầm trong code */
         .card {
             --card-size: var(--size);                       /* cạnh thẻ (thẻ giây nhỏ hơn) */
             --card-radius: calc(var(--card-size) * 0.14);
@@ -373,9 +373,79 @@
         /* 6 đoạn thanh trên: ẩn/hiện cùng icon đi bộ (chạm 1 lần vào màn hình, lớp reveal) */
         body:not(.reveal) .minute-progress.wide .seg { opacity: 0; }
         body:not(.reveal) .mode-switch { opacity: 0; pointer-events: none; }
+        /* bên quả tạ: icon quả tạ và đi bộ luôn hiện (chạm 2 lần nửa trên không ẩn); chỉ bên đi bộ mới ẩn/hiện được */
+        body:not(.walk) .mode-switch { opacity: 1; pointer-events: auto; }
         body:not(.reveal) #elapsed:not(.blink):not(.end-blink) { opacity: 0; }
         /* đang hiện mà bấm lại icon đi bộ (ở chế độ đi bộ) thì ẩn riêng bộ đếm nhỏ */
         body.reveal #elapsed.user-hidden:not(.blink):not(.end-blink) { opacity: 0; }
+        /* chế độ tập tạ: luôn ẩn đồng hồ nhỏ (kể cả khi chạm 2 lần hiện icon, hay lúc nhấp nháy); vẫn giữ chỗ, vẫn chạy ngầm */
+        body:not(.walk) #elapsed { visibility: hidden; }
+        /* bên quả tạ: thanh chạy đầy rồi thì đồng hồ nhỏ hiện lên (kể cả đang ẩn icon), tới khi bấm icon vòng lại */
+        body.gym-done:not(.walk) #elapsed:not(.blink):not(.end-blink),
+        body.gym-done:not(.walk) #elapsed { visibility: visible; opacity: 1; }
+        /* bên quả tạ: thanh tiến trình giữa màn hình, chạy hết trong gymBarSec giây (mặc định 10) thì giữ nguyên đầy;
+           màu đổi dần từ xanh sang đỏ (đặt trong render) */
+        :root { --gym-w: min(84vw, calc(var(--size) * 1.44)); --gym-h: calc(var(--size) * 0.06); }
+        #gymBar {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: var(--gym-w);
+            height: var(--gym-h);
+            border-radius: 999px;
+            background: #1a1a1a;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        body:not(.walk) #gymBar { display: block; }
+        /* icon vòng lại: bên trên thanh, sát mép phải thanh; bấm = ẩn đồng hồ, thanh chạy lại từ đầu */
+        #gymReplay {
+            display: none;
+            position: fixed;
+            left: calc(50% + var(--gym-w) / 2);
+            top: calc(50% - var(--gym-h) / 2 - var(--size) * 0.04);
+            transform: translate(-100%, -100%);
+            padding: calc(var(--size) * 0.02);
+            font-size: calc(var(--size) * 0.14);
+            line-height: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 999px;
+            z-index: 3;
+        }
+        body:not(.walk) #gymReplay { display: block; }
+        /* trước lần đầu thanh chạy đầy: icon màu #616161, bấm không được; từ lần đầu đầy (lớp gym-replay, xem render): #c4c4c4, bấm được */
+        #gymReplay { color: #616161; cursor: default; }
+        body.gym-replay #gymReplay { color: #c4c4c4; cursor: pointer; }
+        #gymReplay svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        body.gym-replay #gymReplay:active { color: #ffffff; }
+        /* bên quả tạ: danh sách thời gian mỗi lần bấm icon vòng lại (1. 01:40, 2. 03:25, …), nằm giữa đồng hồ nhỏ và thanh.
+           Vị trí (top, height) tính trong JS (fitLaps) theo chỗ trống giữa đồng hồ nhỏ và thanh; dòng xếp từ trên xuống,
+           nhiều quá thì ẩn các dòng cũ nhất (dòng mới luôn thấy). */
+        #gymLaps {
+            display: none;
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+            flex-direction: column;
+            justify-content: flex-start; /* dòng đầu sát dưới đồng hồ, dòng sau xếp xuống dưới */
+            list-style: none;
+            font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
+            font-weight: 500;
+            font-size: calc(var(--size) * 0.085);
+            line-height: 1.3;
+            color: #c4c4c4;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+            pointer-events: none;
+        }
+        body:not(.walk) #gymLaps { display: flex; }
+        #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
+        #gymLaps .n { min-width: 1.6em; text-align: right; color: #616161; } /* số thứ tự */
+        #gymBar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); border-radius: inherit; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
@@ -449,18 +519,27 @@
         /* popup tự focus vào HUỶ; Safari mobile vẽ viền focus xanh lệch, nên bỏ viền */
         .confirm button:focus { outline: none; }
         /* popup hỏi dừng: rộng gấp 1,05 lần, cao gấp đôi (nội dung căn giữa dọc), 2 nút to gấp rưỡi */
-        #confirmStop { width: min(90.3vw, calc(var(--size) * 1.47)); min-height: calc(var(--size) * 1.18); }
-        #confirmStop[open] { display: flex; }
+        /* popup hỏi đổi chế độ (tập tạ <-> đi bộ) dùng chung kiểu với popup hỏi dừng */
+        #confirmStop, #confirmMode { width: min(90.3vw, calc(var(--size) * 1.47)); min-height: calc(var(--size) * 1.18); }
+        #confirmStop[open], #confirmMode[open] { display: flex; }
         /* dòng hỏi dừng cách mép trên 20px; 2 nút nằm giữa phần còn lại bên dưới */
-        #confirmStop .confirm-body { width: 100%; display: flex; flex-direction: column; padding-top: 20px; }
-        #confirmStop .controls { margin: auto 0; }
-        #confirmStop .controls button { font-size: calc(var(--size) * 0.0975); }
-        #confirmNo { background: #73a79c; border-color: #73a79c; color: #000; } /* chữ Huỷ màu đen */
-        @media (hover: hover) { #confirmNo:hover { background: #66968b; border-color: #66968b; } }
-        #confirmNo:active { background: #59857b; border-color: #59857b; }
-        #confirmYes { background: #9e110d; border-color: #9e110d; color: #fff; font-weight: 700; } /* chữ Dừng in đậm */
-        @media (hover: hover) { #confirmYes:hover  { background: #8b0f0b; border-color: #8b0f0b; } }
-        #confirmYes:active { background: #780d0a; border-color: #780d0a; }
+        #confirmStop .confirm-body, #confirmMode .confirm-body { width: 100%; display: flex; flex-direction: column; padding-top: 20px; }
+        #confirmStop .controls, #confirmMode .controls { margin: auto 0; }
+        #confirmStop .controls button, #confirmMode .controls button { font-size: calc(var(--size) * 0.0975); }
+        #confirmNo, #confirmModeNo { background: #73a79c; border-color: #73a79c; color: #000; } /* chữ Huỷ màu đen */
+        @media (hover: hover) { #confirmNo:hover, #confirmModeNo:hover { background: #66968b; border-color: #66968b; } }
+        #confirmNo:active, #confirmModeNo:active { background: #59857b; border-color: #59857b; }
+        #confirmYes, #confirmModeYes { background: #9e110d; border-color: #9e110d; color: #fff; font-weight: 700; } /* chữ Dừng / Đổi in đậm */
+        @media (hover: hover) { #confirmYes:hover, #confirmModeYes:hover { background: #8b0f0b; border-color: #8b0f0b; } }
+        #confirmYes:active, #confirmModeYes:active { background: #780d0a; border-color: #780d0a; }
+        /* popup chuyển chế độ (cả tập tạ lẫn đi bộ): tiêu đề xanh, nút Huỷ xám, nút Đổi xanh */
+        #confirmMode p { background: #9fd3bf; }
+        #confirmMode #confirmModeNo { background: #c4c4c4; border-color: #c4c4c4; color: #000; } /* Huỷ màu xám */
+        @media (hover: hover) { #confirmMode #confirmModeNo:hover { background: #b5b5b5; border-color: #b5b5b5; } }
+        #confirmMode #confirmModeNo:active { background: #a6a6a6; border-color: #a6a6a6; }
+        #confirmMode #confirmModeYes { background: #73a79c; border-color: #73a79c; color: #000; }
+        @media (hover: hover) { #confirmMode #confirmModeYes:hover { background: #66968b; border-color: #66968b; } }
+        #confirmMode #confirmModeYes:active { background: #59857b; border-color: #59857b; }
         /* nút 3 chấm dọc ở góc trên bên phải: mở cài đặt */
         #btnMenu {
             position: fixed;
@@ -664,6 +743,11 @@
         <div class="minute-progress wide"></div>
         <div class="minute-progress"></div>
     </div></div>
+    <div id="gymBar" aria-hidden="true"><i></i></div>
+    <ol id="gymLaps" aria-label="Thời gian các lần bấm vòng lại"></ol>
+    <button id="gymReplay" type="button" aria-label="Chạy lại thanh bên quả tạ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v5h5"/></svg>
+    </button>
     <div class="card" id="minutes" aria-label="Phút">
         <div class="reel"><span class="next">00</span><span class="cur">00</span></div>
     </div>
@@ -699,6 +783,10 @@
             <div class="marks-row">
                 <input id="soundEvery" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="5">
             </div>
+            <label class="settings-label" for="gymBarInput">Số giây bên quả tạ</label>
+            <div class="marks-row">
+                <input id="gymBarInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="10">
+            </div>
             <label class="settings-label switch-row" for="marksOn">
                 <span>Nhấp nháy màn hình ở phút</span>
                 <input id="marksOn" type="checkbox" role="switch">
@@ -731,6 +819,16 @@
             <div class="controls">
                 <button id="confirmNo" type="button">Huỷ</button>
                 <button id="confirmYes" type="button">Dừng</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="confirm" id="confirmMode">
+        <div class="confirm-body">
+            <p>Chuyển chế độ?</p>
+            <div class="controls">
+                <button id="confirmModeNo" type="button">Huỷ</button>
+                <button id="confirmModeYes" type="button">Đổi</button>
             </div>
         </div>
     </dialog>
@@ -784,6 +882,7 @@
         const $btnToggle = $('#btnToggle');
         const $btnStop = $('#btnStop');
         const $elapsed = $('#elapsed');
+        const $gymFill = $('#gymBar i'); // phần đầy của thanh tập tạ
         let lastElapsedText = ''; // chữ đang hiện trên bộ đếm nhỏ (chỉ vẽ lại khi đổi)
         // Thanh tiến trình: mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
         // Thanh trên: 6 nhóm × 3 = 18 đoạn (2 nhóm cuối màu đỏ), chạy hết đúng số phút Tự động dừng
@@ -850,6 +949,7 @@
         const FAST_SLIDE = 0.6; // giây trượt mỗi số khi bước = 1
 
         let accumulated = 0;   // ms đã đếm trước lần bắt đầu gần nhất
+        let gymStart = 0;      // ms (theo tổng thời gian đã chạy): thanh bên quả tạ chạy lại từ mốc này (icon vòng lại dời mốc)
         let startedAt = null;  // mốc Date.now() khi đang chạy, null khi đang dừng
         const BLINK_AT = 285000;            // ms: mốc nhấp nháy đầu tiên 4:45
         const BLINK_EVERY = 5 * 60000;      // ms: sau đó cứ 5 phút một lần (9:45, 14:45, …)
@@ -968,6 +1068,7 @@
         function setWalkMode(on) {
             walkMode = on;
             $('body').toggleClass('walk', on);
+            if (!on) fitLaps(); // sang bên quả tạ: đặt lại chỗ danh sách thời gian
             $('#modeWalk').toggleClass('active', on).attr('aria-pressed', String(on));
             $('#modeGym').toggleClass('active', !on).attr('aria-pressed', String(!on));
             try { localStorage.setItem(MODE_KEY, on ? '1' : '0'); } catch (e) {}
@@ -986,13 +1087,70 @@
             $('#modeWalk').attr('aria-label', label); // không đặt title: hover không hiện chữ
         }
         setElapsedHidden(false); // bộ đếm nhỏ ẩn/hiện theo bấm màn hình (lớp reveal); icon đi bộ bấm lại vẫn ẩn riêng nó
-        // Bấm icon nào thì chọn chế độ của icon đó.
-        $('#modeGym').on('click', function () {
-            setWalkMode(false);
-            if (elapsedHidden) setElapsedHidden(false);
+        // Bấm icon nào thì chọn chế độ của icon đó. Đổi sang chế độ khác (tập tạ <-> đi bộ) phải hỏi xác nhận;
+        // bấm lại icon của chế độ đang chọn thì không hỏi.
+        const confirmMode = document.getElementById('confirmMode');
+        let pendingWalk = null; // chế độ đang chờ xác nhận (true = đi bộ)
+        function applyMode(on) {
+            setWalkMode(on);
+            if (!on && elapsedHidden) setElapsedHidden(false);
+        }
+        function requestMode(on) {
+            if (on === walkMode) { applyMode(on); return; }
+            if (confirmMode.open) return;
+            pendingWalk = on;
+            confirmMode.showModal();
+            $('#confirmModeNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
+        }
+        // Bấm 1 lần vào icon: không làm gì. Bấm 2 lần liên tiếp (trong DOUBLE_TAP_MS) mới hỏi đổi chế độ.
+        let modeTap = 0, modeTapId = null;
+        $('#modeGym, #modeWalk').on('click', function () {
+            const now = Date.now();
+            if (modeTapId !== this.id || now - modeTap > DOUBLE_TAP_MS) { modeTap = now; modeTapId = this.id; return; }
+            modeTap = 0; modeTapId = null; // lần bấm thứ 2
+            requestMode(this.id === 'modeWalk');
         });
-        $('#modeWalk').on('click', function () { // đi bộ (bấm lại không ẩn/hiện bộ đếm nhỏ nữa)
-            setWalkMode(true);
+        // Đặt danh sách thời gian bên quả tạ vào chỗ trống giữa đồng hồ nhỏ và thanh; chỉ hiện số dòng vừa chỗ (dòng mới nhất).
+        function fitLaps() {
+            const laps = document.getElementById('gymLaps');
+            if (walkMode) return;
+            const top = $elapsed[0].getBoundingClientRect().bottom + 8;
+            const bottom = document.getElementById('gymBar').getBoundingClientRect().top - 8;
+            const h = Math.max(0, bottom - top);
+            laps.style.top = top + 'px';
+            laps.style.height = h + 'px';
+            const $items = $(laps).children().show();
+            if (!$items.length) return;
+            const fit = Math.floor(h / $items[0].getBoundingClientRect().height);
+            $items.slice(0, Math.max(0, $items.length - fit)).hide();
+        }
+        $(window).on('resize', fitLaps);
+        // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm), đồng hồ nhỏ ẩn đi. Đồng hồ nhỏ vẫn đếm tiếp.
+        $('#gymReplay').on('click', function () {
+            if (!$('body').hasClass('gym-replay')) return; // chưa đầy lần nào: chưa bấm được
+            // Ghi lại thời gian lúc bấm (theo đồng hồ nhỏ) vào danh sách, có số thứ tự ở trước.
+            const lapSec = Math.floor(elapsedMs() / 1000);
+            const $laps = $('#gymLaps');
+            $('<li>').append($('<span class="n">').text(($laps.children().length + 1) + '.'),
+                             $('<span>').text(pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60)))
+                     .appendTo($laps);
+            fitLaps();
+            gymStart = elapsedMs();
+            render();
+        });
+        $('#confirmModeNo').on('click', function () { confirmMode.close(); });
+        // Bấm ra ngoài popup cũng là Huỷ (Esc thì trình duyệt tự đóng).
+        $(confirmMode).on('click', function (e) {
+            if (e.target === confirmMode) confirmMode.close();
+        });
+        $('#confirmModeYes').on('click', function () {
+            confirmMode.close();
+            if (pendingWalk !== null) {
+                applyMode(pendingWalk);
+                if (confirmStop.open) confirmStop.close();
+                stopAll(); // đổi chế độ: không chạy tiếp, dừng hẳn và về lúc bắt đầu (00:00)
+            }
+            pendingWalk = null;
         });
         // Thanh trên (6 đoạn), vùng bấm kéo dài từ mép trái tới mép phải màn hình:
         // bấm 2 lần liên tiếp = đổi chế độ đi bộ <-> tập tạ. Bấm vào không sáng/tối nữa (đã bỏ hiệu ứng tap-flash).
@@ -1004,7 +1162,7 @@
             const now = Date.now();
             if (now - upperTap > DOUBLE_TAP_MS) { upperTap = now; return; }
             upperTap = 0; // lần bấm thứ 2: đổi chế độ
-            $(walkMode ? '#modeGym' : '#modeWalk').trigger('click');
+            requestMode(!walkMode); // cũng hỏi xác nhận trước khi đổi
         });
 
         // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
@@ -1015,11 +1173,14 @@
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, dialog').length) return;
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
-            if (e.clientY < window.innerHeight / 2) { $('body').toggleClass('reveal'); return; } // nửa trên: ẩn/hiện icon và đồng hồ nhỏ
+            if (e.clientY < window.innerHeight / 2) { // nửa trên
+                if (walkMode) $('body').toggleClass('reveal'); // bên đi bộ: ẩn/hiện icon và đồng hồ nhỏ; bên quả tạ: không làm gì (icon luôn hiện)
+                return;
+            }
             $tapFlash.removeClass('show');
             void $tapFlash[0].offsetWidth; // chạy lại hiệu ứng từ đầu
             $tapFlash.addClass('show');
@@ -1052,12 +1213,8 @@
             // Tính theo thời gian thực để không bị trôi giây.
             const ms = elapsedMs();
 
-            // Bộ đếm nhỏ: nhảy theo bước của ô nhập (step giây mỗi lần), không trượt,
-            // và báo trước 2 giây: bước 5 thì hiện 00:05 lúc thực tế mới 3 giây.
-            // Báo trước tối đa step - 1 giây, để lúc mới chạy vẫn là 00:00
-            // (bước 2 báo trước 1 giây, bước 1 không báo trước).
-            // Riêng bộ đếm nhỏ: nhảy mỗi 5 giây (00:00, 00:05, 00:10, …).
-            const ELAPSED_STEP = 5;
+            // Riêng bộ đếm nhỏ: tăng từng giây một (00:00, 00:01, 00:02, …), đúng giờ thật, không báo trước.
+            const ELAPSED_STEP = 1;
             const lead = Math.min(2, ELAPSED_STEP - 1) * 1000;
             const real = Math.floor((ms + lead) / 1000 / ELAPSED_STEP) * ELAPSED_STEP;
             const elapsedText = pad(Math.floor(real / 60)) + ':' + pad(real % 60);
@@ -1067,6 +1224,16 @@
                     return ch === ':' ? '<span class="colon">:</span>' : '<span>' + ch + '</span>';
                 }).join(''));
             }
+
+            // Thanh bên quả tạ: đầy dần trong gymBarSec giây, tính từ mốc gymStart (lúc bắt đầu, hoặc lúc bấm icon vòng lại).
+            // Màu từ xanh (lúc mới chạy) đổi dần sang đỏ. Đầy rồi thì giữ nguyên (không chạy vòng lại) và hiện đồng hồ nhỏ
+            // (lớp gym-done trên body), cho tới khi bấm icon vòng lại.
+            const gymMs = Math.max(0, ms - gymStart);
+            const gymDone = ms > 0 && gymMs >= gymBarSec * 1000;
+            const gymF = gymDone ? 1 : gymMs / (gymBarSec * 1000);
+            $gymFill.css({ transform: 'scaleX(' + gymF + ')', background: 'hsl(' + Math.round(120 * (1 - gymF)) + ', 75%, 42%)' });
+            if ($('body').hasClass('gym-done') !== gymDone) $('body').toggleClass('gym-done', gymDone);
+            if (gymDone && !$('body').hasClass('gym-replay')) $('body').addClass('gym-replay'); // icon vòng lại hiện từ lần đầu thanh đầy
 
             let total, slide;
             if (step > 1) {
@@ -1260,6 +1427,9 @@
             accumulated = 0;
             startedAt = null;
             cardsOffset = 0;
+            gymStart = 0;
+            $('#gymLaps').empty(); // dừng hẳn: xoá danh sách thời gian
+            $('body').removeClass('gym-replay'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa
             lastBlink = 0;
             halfBlinkCycle = -1;
             updateButtons();
@@ -1303,6 +1473,22 @@
         }
         function formatEvery(sec) { return String(Math.round(sec / 60)); } // 300 -> "5"
         $('#soundEvery').on('input', function () { $(this).removeClass('invalid'); })
+            .on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); } });
+        // ----- Cài đặt "Số giây thanh tập tạ": thanh tiến trình ở chế độ tập tạ chạy hết trong bao nhiêu giây (mặc định 10) -----
+        // Ô nhập: số giây 1…999; để trống = 10.
+        const GYM_BAR_KEY = 'flipclock.gymBarSec10'; // khoá mới: máy đã lưu 90 (mặc định cũ) về mặc định 10
+        const DEFAULT_GYM_BAR = 10;
+        let gymBarSec = DEFAULT_GYM_BAR;
+        try {
+            const v = Number(localStorage.getItem(GYM_BAR_KEY));
+            if (localStorage.getItem(GYM_BAR_KEY) !== null && Number.isInteger(v) && v >= 1 && v <= 999) gymBarSec = v;
+        } catch (e) {}
+        function parseGymBar(text) { // trả về số giây, hoặc null nếu sai
+            text = text.trim();
+            if (text === '') return DEFAULT_GYM_BAR;
+            return /^\d{1,3}$/.test(text) && Number(text) >= 1 ? Number(text) : null;
+        }
+        $('#gymBarInput').on('input', function () { $(this).removeClass('invalid'); })
             .on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); } });
         const MARKS_KEY = 'flipclock.marks';
         const DEFAULT_MARKS = [30, 40, 50];
@@ -1359,6 +1545,7 @@
             $limitInput.val(String(limitSec / 60)).removeClass('invalid');
             $('#soundInput').val(soundName);
             $('#soundEvery').val(formatEvery(soundEverySec)).removeClass('invalid');
+            $('#gymBarInput').val(String(gymBarSec)).removeClass('invalid');
             showVolume();
             showMarksOn();
             $markInputs.each(function (k) { $(this).val(markMins[k] ? String(markMins[k]) : '').removeClass('invalid'); });
@@ -1443,9 +1630,13 @@
             const every = parseEvery($('#soundEvery').val());
             if (every === null) { $('#soundEvery').addClass('invalid').trigger('focus'); return; }
             soundEverySec = every;
+            const gymBar = parseGymBar($('#gymBarInput').val());
+            if (gymBar === null) { $('#gymBarInput').addClass('invalid').trigger('focus'); return; }
+            gymBarSec = gymBar;
             try {
                 localStorage.setItem(MARKS_KEY, JSON.stringify(markMins));
                 localStorage.setItem(SOUND_EVERY_KEY, String(soundEverySec));
+                localStorage.setItem(GYM_BAR_KEY, String(gymBarSec));
             } catch (e) {}
             limitSec = sec;
             const newSound = $('#soundInput').val().trim() || DEFAULT_SOUND;
