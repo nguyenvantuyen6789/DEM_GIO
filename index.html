@@ -704,11 +704,11 @@
             font-variant-numeric: tabular-nums;
         }
         #markFlash.show { display: flex; animation: markFlash 0.6s step-end 5; }
-        /* chạm 2 lần vào nửa dưới màn hình (chạy / dừng): nửa dưới nháy sáng rồi tối dần (1 giây) */
+        /* chạm 2 lần vào 30% dưới cùng màn hình (chạy / dừng): vùng đó nháy sáng rồi tối dần (1 giây) */
         #tapFlash {
             position: fixed;
             left: 0; right: 0; bottom: 0;
-            height: 50%;
+            height: 30%;
             z-index: 9;
             pointer-events: none;
             background: #fff;
@@ -1169,7 +1169,8 @@
         // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
         //  - chạm 1 lần: không làm gì.
         //  - 2 lần liên tiếp ở NỬA TRÊN: hiện/ẩn icon quả tạ, đi bộ và bộ đếm nhỏ (lớp reveal trên body).
-        //  - 2 lần liên tiếp ở NỬA DƯỚI: nửa dưới nháy sáng, chưa chạy thì chạy, đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        //  - 2 lần liên tiếp ở 30% DƯỚI CÙNG màn hình: vùng đó nháy sáng, chưa chạy thì chạy, đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
+        //  - 2 lần liên tiếp ở khoảng giữa (50%–70% tính từ trên): không làm gì.
         let screenTap = 0;
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
@@ -1182,6 +1183,7 @@
                 if (walkMode) $('body').toggleClass('reveal'); // bên đi bộ: ẩn/hiện icon và đồng hồ nhỏ; bên quả tạ: không làm gì (icon luôn hiện)
                 return;
             }
+            if (e.clientY < window.innerHeight * 0.7) return; // chỉ 30% dưới cùng màn hình mới chạy / dừng; khoảng giữa không làm gì
             $tapFlash.removeClass('show');
             void $tapFlash[0].offsetWidth; // chạy lại hiệu ứng từ đầu
             $tapFlash.addClass('show');
