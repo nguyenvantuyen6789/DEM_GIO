@@ -380,9 +380,9 @@
         body.reveal #elapsed.user-hidden:not(.blink):not(.end-blink) { opacity: 0; }
         /* chế độ tập tạ: luôn ẩn đồng hồ nhỏ (kể cả khi chạm 2 lần hiện icon, hay lúc nhấp nháy); vẫn giữ chỗ, vẫn chạy ngầm */
         body:not(.walk) #elapsed { visibility: hidden; }
-        /* bên quả tạ: thanh chạy đầy rồi thì đồng hồ nhỏ hiện lên (kể cả đang ẩn icon), tới khi bấm icon vòng lại */
-        body.gym-done:not(.walk) #elapsed:not(.blink):not(.end-blink),
-        body.gym-done:not(.walk) #elapsed { visibility: visible; opacity: 1; }
+        /* bên quả tạ: từ lần đầu thanh chạy đầy thì đồng hồ nhỏ hiện lên (kể cả đang ẩn icon) và giữ luôn, bấm icon vòng lại cũng không ẩn; dừng hẳn thì ẩn lại */
+        body.gym-replay:not(.walk) #elapsed:not(.blink):not(.end-blink),
+        body.gym-replay:not(.walk) #elapsed { visibility: visible; opacity: 1; }
         /* bên quả tạ: thanh tiến trình giữa màn hình, chạy hết trong gymBarSec giây (mặc định 10) thì giữ nguyên đầy;
            màu đổi dần từ xanh sang đỏ (đặt trong render) */
         :root { --gym-w: min(84vw, calc(var(--size) * 1.44)); --gym-h: calc(var(--size) * 0.06); }
@@ -1126,7 +1126,7 @@
             $items.slice(0, Math.max(0, $items.length - fit)).hide();
         }
         $(window).on('resize', fitLaps);
-        // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm), đồng hồ nhỏ ẩn đi. Đồng hồ nhỏ vẫn đếm tiếp.
+        // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
             if (!$('body').hasClass('gym-replay')) return; // chưa đầy lần nào: chưa bấm được
             // Ghi lại thời gian lúc bấm (theo đồng hồ nhỏ) vào danh sách, có số thứ tự ở trước.
