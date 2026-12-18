@@ -380,9 +380,9 @@
         body.reveal #elapsed.user-hidden:not(.blink):not(.end-blink) { opacity: 0; }
         /* chế độ tập tạ: luôn ẩn đồng hồ nhỏ (kể cả khi chạm 2 lần hiện icon, hay lúc nhấp nháy); vẫn giữ chỗ, vẫn chạy ngầm */
         body:not(.walk) #elapsed { visibility: hidden; }
-        /* bên quả tạ: từ lần đầu thanh chạy đầy thì đồng hồ nhỏ hiện lên (kể cả đang ẩn icon) và giữ luôn, bấm icon vòng lại cũng không ẩn; dừng hẳn thì ẩn lại */
-        body.gym-replay:not(.walk) #elapsed:not(.blink):not(.end-blink),
-        body.gym-replay:not(.walk) #elapsed { visibility: visible; opacity: 1; }
+        /* bên quả tạ: bấm bắt đầu là đồng hồ nhỏ hiện ngay (lớp started, xem updateButtons) và giữ luôn; dừng hẳn thì ẩn lại */
+        body.started:not(.walk) #elapsed:not(.blink):not(.end-blink),
+        body.started:not(.walk) #elapsed { visibility: visible; opacity: 1; }
         /* bên quả tạ: 3 thanh tiến trình xếp dọc, mỗi thanh chạy hết trong gymBarSec giây (mặc định 10);
            thanh trên đầy thì chạy tiếp xuống thanh 2, rồi thanh 3; thanh 3 đầy thì giữ nguyên.
            Thanh trên đổi màu dần từ xanh sang đỏ, 2 thanh dưới chỉ màu xanh (đặt trong render). --i = thứ tự thanh (0, 1, 2). */
@@ -436,7 +436,7 @@
             list-style: none;
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
-            font-size: calc(var(--size) * 0.085 + 2px);
+            font-size: calc(var(--size) * 0.085 + 6px);
             line-height: 1.3;
             color: #c4c4c4;
             font-variant-numeric: tabular-nums;
@@ -463,6 +463,9 @@
             line-height: 1;
         }
         #gymLaps li.last .n { visibility: visible; }
+        /* thời gian: mỗi ký tự một ô rộng cố định để các dòng rộng bằng nhau, icon xoá thẳng hàng */
+        #gymLaps .t span { display: inline-block; width: 0.5em; text-align: center; }
+        #gymLaps .t span.colon { width: 0.3em; }
         /* dòng thêm bằng nút + (chưa chạy tới): 00:00 màu xám; bấm vòng lại thì ghi thời gian vào dòng này */
         #gymLaps li.pending .t { color: #616161; }
         /* nút + dưới các dòng: thêm 1 dòng 00:00 màu xám */
@@ -1212,10 +1215,16 @@
             $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last');
             $l.last().addClass('last');
         }
+        // Thời gian dạng ô ký tự rộng cố định (giống đồng hồ nhỏ): các dòng rộng bằng nhau, icon xoá thẳng hàng.
+        function lapHtml(text) {
+            return text.split('').map(function (ch) {
+                return ch === ':' ? '<span class="colon">:</span>' : '<span>' + ch + '</span>';
+            }).join('');
+        }
         function newLap(text, pending) {
             const $li = $('<li class="lap">').toggleClass('pending', pending).append(
                 $('<span class="n">'),
-                $('<span class="t">').text(text),
+                $('<span class="t">').html(lapHtml(text)),
                 $('<button type="button" class="del" aria-label="Xoá dòng này">').html(DEL_ICON));
             $li.insertBefore($('#gymLaps').children('.add'));
             renumberLaps();
@@ -1246,7 +1255,7 @@
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
             const lapText = pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60);
             const $pending = $('#gymLaps').children('.lap.pending').first();
-            if ($pending.length) { $pending.removeClass('pending').children('.t').text(lapText); fitLaps(); } // có dòng xám: ghi vào đó
+            if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); fitLaps(); } // có dòng xám: ghi vào đó
             else newLap(lapText, false);
             gymStart = elapsedMs();
             render();
@@ -1459,6 +1468,7 @@
             $btnToggle.toggleClass('running', running)
                       .attr('aria-label', label); // không đặt title: hover không hiện chữ
             $('body').toggleClass('paused', step > 1 && !running && accumulated > 0);
+            $('body').toggleClass('started', running || accumulated > 0); // đã bấm bắt đầu (đang chạy hoặc tạm dừng)
         }
 
         // Một nút: đang dừng thì chạy, đang chạy thì tạm dừng.
