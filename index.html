@@ -446,11 +446,20 @@
         }
         body:not(.walk) #gymLaps { display: flex; }
         #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
+        /* số thứ tự nằm ngoài dòng (bên trái, position absolute) nên số 10, 100… không đẩy dòng sang phải;
+           khung danh sách chừa lề 2 bên để số không bị cắt và dòng vẫn ở giữa */
+        #gymLaps { padding: 0 2.2em; }
         #gymLaps li { align-items: center; }
+        #gymLaps li.lap { position: relative; }
         /* số thứ tự: chỉ hiện ở dòng dưới cùng trong các dòng tạo bằng icon vòng lại (lớp last; dòng xám từ nút + không hiện),
            các dòng khác ẩn nhưng vẫn giữ chỗ; hình tròn tô đặc màu #78adaa, số màu đen */
         #gymLaps .n {
             visibility: hidden;
+            position: absolute;
+            right: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-right: 0.5em;
             box-sizing: border-box;
             min-width: 1.5em;
             height: 1.5em;
