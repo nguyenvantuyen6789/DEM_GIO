@@ -420,7 +420,7 @@
         body:not(.walk) #gymReplay { display: block; }
         /* icon vòng lại luôn sáng (#c4c4c4) và bấm được ngay từ đầu */
         #gymReplay { color: #c4c4c4; cursor: pointer; }
-        #gymReplay svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        #gymReplay svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; /* mảnh hơn (trước 2) */ stroke-linecap: round; stroke-linejoin: round; }
         #gymReplay:active { color: #ffffff; }
         /* bên quả tạ: danh sách thời gian mỗi lần bấm icon vòng lại (1. 01:40, 2. 03:25, …), nằm giữa đồng hồ nhỏ và thanh.
            Vị trí (top, height) tính trong JS (fitLaps) theo chỗ trống giữa đồng hồ nhỏ và thanh; dòng xếp từ trên xuống,
