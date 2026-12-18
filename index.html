@@ -383,14 +383,16 @@
         /* bên quả tạ: từ lần đầu thanh chạy đầy thì đồng hồ nhỏ hiện lên (kể cả đang ẩn icon) và giữ luôn, bấm icon vòng lại cũng không ẩn; dừng hẳn thì ẩn lại */
         body.gym-replay:not(.walk) #elapsed:not(.blink):not(.end-blink),
         body.gym-replay:not(.walk) #elapsed { visibility: visible; opacity: 1; }
-        /* bên quả tạ: thanh tiến trình giữa màn hình, chạy hết trong gymBarSec giây (mặc định 10) thì giữ nguyên đầy;
-           màu đổi dần từ xanh sang đỏ (đặt trong render) */
+        /* bên quả tạ: 3 thanh tiến trình xếp dọc, mỗi thanh chạy hết trong gymBarSec giây (mặc định 10);
+           thanh trên đầy thì chạy tiếp xuống thanh 2, rồi thanh 3; thanh 3 đầy thì giữ nguyên.
+           Thanh trên đổi màu dần từ xanh sang đỏ, 2 thanh dưới chỉ màu xanh (đặt trong render). --i = thứ tự thanh (0, 1, 2). */
         :root { --gym-w: min(84vw, calc(var(--size) * 1.44)); --gym-h: calc(var(--size) * 0.06); }
-        #gymBar {
+        .gym-bar {
             display: none;
             position: fixed;
             left: 50%;
-            top: calc(50% + 100px); /* hạ xuống 100px so với giữa màn hình */
+            /* thanh trên hạ 100px so với giữa màn hình; mỗi thanh dưới cách thanh trên nó 0.05 cạnh thẻ */
+            top: calc(50% + 100px + var(--i, 0) * (var(--gym-h) + var(--size) * 0.05));
             transform: translate(-50%, -50%);
             width: var(--gym-w);
             height: var(--gym-h);
@@ -399,7 +401,7 @@
             overflow: hidden;
             pointer-events: none;
         }
-        body:not(.walk) #gymBar { display: block; }
+        body:not(.walk) .gym-bar { display: block; }
         /* icon vòng lại: bên trên thanh, sát mép phải thanh; bấm = ẩn đồng hồ, thanh chạy lại từ đầu */
         #gymReplay {
             display: none;
@@ -408,7 +410,7 @@
             top: calc(50% + 100px - var(--gym-h) / 2 - var(--size) * 0.04); /* đi theo thanh (hạ 100px) */
             transform: translate(-100%, -100%);
             padding: calc(var(--size) * 0.02);
-            font-size: calc(var(--size) * 0.14);
+            font-size: calc(var(--size) * 0.21); /* to gấp rưỡi (trước 0.14) */
             line-height: 0;
             background: transparent;
             border: 0;
@@ -443,7 +445,46 @@
         }
         body:not(.walk) #gymLaps { display: flex; }
         #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
-        #gymLaps .n { min-width: 1.6em; text-align: right; color: #616161; } /* số thứ tự */
+        #gymLaps li { align-items: center; }
+        /* số thứ tự: chỉ hiện ở dòng dưới cùng (lớp last), các dòng trên ẩn nhưng vẫn giữ chỗ; có vòng tròn ngoài màu #78adaa */
+        #gymLaps .n {
+            visibility: hidden;
+            box-sizing: border-box;
+            min-width: 1.5em;
+            height: 1.5em;
+            padding: 0 0.3em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #78adaa;
+            border-radius: 999px;
+            color: #78adaa;
+            font-size: 0.7em;
+            line-height: 1;
+        }
+        #gymLaps li.last .n { visibility: visible; }
+        /* dòng thêm bằng nút + (chưa chạy tới): 00:00 màu xám; bấm vòng lại thì ghi thời gian vào dòng này */
+        #gymLaps li.pending .t { color: #616161; }
+        /* nút + dưới các dòng: thêm 1 dòng 00:00 màu xám */
+        #gymLaps li.add { justify-content: center; padding-top: 0.15em; }
+        #gymLaps .add-btn {
+            pointer-events: auto;
+            width: 1.3em;
+            height: 1.3em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font: inherit;
+            font-size: 0.8em;
+            line-height: 1;
+            color: #c4c4c4;
+            background: transparent;
+            border: 2px solid #616161;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        #gymLaps .add-btn:active { color: #ffffff; border-color: #c4c4c4; }
         /* icon xoá bên phải mỗi dòng: bấm = hỏi xác nhận rồi xoá dòng đó (danh sách đánh số lại) */
         #gymLaps .del {
             pointer-events: auto;
@@ -460,7 +501,7 @@
         }
         #gymLaps .del:active { color: #c4c4c4; }
         #gymLaps .del svg { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        #gymBar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); border-radius: inherit; }
+        .gym-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); border-radius: inherit; }
         /* thanh trên mỏng: nới rộng vùng bấm ra quanh thanh để dễ bấm (1 lần = ẩn/hiện bộ đếm nhỏ, 2 lần = đổi chế độ, xem JS) */
         .minute-progress.wide { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } /* không chọn chữ, không kính lúp, không phóng to */
         .minute-progress.wide::after { content: ""; position: absolute; top: -14px; bottom: -14px; left: 50%; width: 100vw; transform: translateX(-50%); } /* vùng bấm: cả bề ngang màn hình */
@@ -765,8 +806,10 @@
         <div class="minute-progress wide"></div>
         <div class="minute-progress"></div>
     </div></div>
-    <div id="gymBar" aria-hidden="true"><i></i></div>
-    <ol id="gymLaps" aria-label="Thời gian các lần bấm vòng lại"></ol>
+    <div id="gymBar" class="gym-bar" aria-hidden="true"><i></i></div>
+    <div id="gymBar2" class="gym-bar" style="--i: 1" aria-hidden="true"><i></i></div>
+    <div id="gymBar3" class="gym-bar" style="--i: 2" aria-hidden="true"><i></i></div>
+    <ol id="gymLaps" aria-label="Thời gian các lần bấm vòng lại"><li class="add"><button type="button" class="add-btn" aria-label="Thêm dòng">+</button></li></ol>
     <button id="gymReplay" type="button" aria-label="Chạy lại thanh bên quả tạ">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v5h5"/></svg>
     </button>
@@ -847,7 +890,7 @@
 
     <dialog class="confirm" id="confirmLap">
         <div class="confirm-body">
-            <p>Xoá dòng <strong id="confirmLapName">1. 00:00</strong>?</p>
+            <p>Xoá dòng <strong id="confirmLapName">1 (00:00)</strong>?</p>
             <div class="controls">
                 <button id="confirmLapNo" type="button">Huỷ</button>
                 <button id="confirmLapYes" type="button">Xoá</button>
@@ -914,7 +957,7 @@
         const $btnToggle = $('#btnToggle');
         const $btnStop = $('#btnStop');
         const $elapsed = $('#elapsed');
-        const $gymFill = $('#gymBar i'); // phần đầy của thanh tập tạ
+        const $gymFill = $('.gym-bar i'); // phần đầy của 3 thanh bên quả tạ (trên, giữa, dưới)
         let lastElapsedText = ''; // chữ đang hiện trên bộ đếm nhỏ (chỉ vẽ lại khi đổi)
         // Thanh tiến trình: mỗi nhóm một màu; mỗi nhóm chia thành các đoạn (số giây mỗi đoạn).
         // Thanh trên: 6 nhóm × 3 = 18 đoạn (2 nhóm cuối màu đỏ), chạy hết đúng số phút Tự động dừng
@@ -1152,9 +1195,10 @@
             const h = Math.max(0, bottom - top);
             laps.style.top = top + 'px';
             laps.style.height = h + 'px';
-            const $items = $(laps).children().show();
+            const $items = $(laps).children('.lap').show();
             if (!$items.length) return;
-            const fit = Math.floor(h / $items[0].getBoundingClientRect().height);
+            const addH = $(laps).children('.add')[0].getBoundingClientRect().height; // nút + luôn hiện ở dưới
+            const fit = Math.floor((h - addH) / $items[0].getBoundingClientRect().height);
             $items.slice(0, Math.max(0, $items.length - fit)).hide();
         }
         $(window).on('resize', fitLaps);
@@ -1162,9 +1206,26 @@
         const confirmLap = document.getElementById('confirmLap');
         let pendingLap = null; // dòng đang chờ xác nhận xoá
         const DEL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+        // Đánh số lại các dòng từ 1; chỉ dòng dưới cùng hiện số (lớp last).
+        function renumberLaps() {
+            const $l = $('#gymLaps').children('.lap');
+            $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last');
+            $l.last().addClass('last');
+        }
+        function newLap(text, pending) {
+            const $li = $('<li class="lap">').toggleClass('pending', pending).append(
+                $('<span class="n">'),
+                $('<span class="t">').text(text),
+                $('<button type="button" class="del" aria-label="Xoá dòng này">').html(DEL_ICON));
+            $li.insertBefore($('#gymLaps').children('.add'));
+            renumberLaps();
+            fitLaps();
+        }
+        // Nút +: thêm 1 dòng 00:00 màu xám ở dưới; bấm vòng lại thì thời gian ghi vào dòng xám đầu tiên.
+        $('#gymLaps').on('click', '.add-btn', function () { newLap('00:00', true); });
         $('#gymLaps').on('click', '.del', function () {
             pendingLap = $(this).closest('li');
-            $('#confirmLapName').text(pendingLap.children('.n').text() + ' ' + pendingLap.children('.t').text());
+            $('#confirmLapName').text(pendingLap.children('.n').text() + ' (' + pendingLap.children('.t').text() + ')');
             confirmLap.showModal();
             $('#confirmLapNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
         });
@@ -1174,21 +1235,19 @@
         $('#confirmLapYes').on('click', function () {
             if (pendingLap) pendingLap.remove();
             confirmLap.close();
-            $('#gymLaps').children().each(function (k) { $(this).children('.n').text((k + 1) + '.'); });
+            renumberLaps();
             fitLaps();
         });
         // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
-            if (elapsedMs() <= 0) return; // chưa chạy giây nào: không có gì để ghi
+            if (startedAt === null) { $btnToggle.trigger('click'); return; } // chưa chạy: icon vòng lại là nút bắt đầu
             // Ghi vào danh sách (có số thứ tự ở trước) khoảng thời gian từ lần bấm vòng lại trước (lần đầu: từ lúc bắt đầu) tới lần bấm này.
             // gymStart = lúc bấm vòng lại lần trước (0 nếu chưa bấm); chưa tới 1 giây thì ghi là 1 giây
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
-            const $laps = $('#gymLaps');
-            $('<li>').append($('<span class="n">').text(($laps.children().length + 1) + '.'),
-                             $('<span class="t">').text(pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60)),
-                             $('<button type="button" class="del" aria-label="Xoá dòng này">').html(DEL_ICON))
-                     .appendTo($laps);
-            fitLaps();
+            const lapText = pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60);
+            const $pending = $('#gymLaps').children('.lap.pending').first();
+            if ($pending.length) { $pending.removeClass('pending').children('.t').text(lapText); fitLaps(); } // có dòng xám: ghi vào đó
+            else newLap(lapText, false);
             gymStart = elapsedMs();
             render();
         });
@@ -1228,7 +1287,7 @@
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .del, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .del, #gymLaps .add-btn, dialog').length) return;
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
@@ -1284,10 +1343,16 @@
             // Thanh bên quả tạ: đầy dần trong gymBarSec giây, tính từ mốc gymStart (lúc bắt đầu, hoặc lúc bấm icon vòng lại).
             // Màu từ xanh (lúc mới chạy) đổi dần sang đỏ. Đầy rồi thì giữ nguyên (không chạy vòng lại) và hiện đồng hồ nhỏ
             // (lớp gym-done trên body), cho tới khi bấm icon vòng lại.
+            // Thanh trên đầy thì chạy tiếp xuống thanh 2, rồi thanh 3 (mỗi thanh gymBarSec giây); 2 thanh dưới chỉ màu xanh.
             const gymMs = Math.max(0, ms - gymStart);
-            const gymDone = ms > 0 && gymMs >= gymBarSec * 1000;
-            const gymF = gymDone ? 1 : gymMs / (gymBarSec * 1000);
-            $gymFill.css({ transform: 'scaleX(' + gymF + ')', background: 'hsl(' + Math.round(120 * (1 - gymF)) + ', 75%, 42%)' });
+            const gymPer = gymBarSec * 1000;
+            const gymDone = ms > 0 && gymMs >= gymPer; // thanh trên đã đầy
+            $gymFill.each(function (k) {
+                const f = Math.min(1, Math.max(0, (gymMs - k * gymPer) / gymPer));
+                const hue = k === 0 ? Math.round(120 * (1 - f)) : 120;
+                this.style.transform = 'scaleX(' + f + ')';
+                this.style.background = 'hsl(' + hue + ', 75%, 42%)';
+            });
             if ($('body').hasClass('gym-done') !== gymDone) $('body').toggleClass('gym-done', gymDone);
             if (gymDone && !$('body').hasClass('gym-replay')) $('body').addClass('gym-replay'); // icon vòng lại hiện từ lần đầu thanh đầy
 
@@ -1484,7 +1549,7 @@
             startedAt = null;
             cardsOffset = 0;
             gymStart = 0;
-            $('#gymLaps').empty(); // dừng hẳn: xoá danh sách thời gian
+            $('#gymLaps').children('.lap').remove(); // dừng hẳn: xoá danh sách thời gian (giữ nút +)
             $('body').removeClass('gym-replay'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa
             lastBlink = 0;
             halfBlinkCycle = -1;
