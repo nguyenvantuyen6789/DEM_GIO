@@ -429,7 +429,7 @@
             display: none;
             position: fixed;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translateX(calc(-50% + 10px)); /* các dòng dịch sang phải 10px */
             min-width: 2.5em; /* chưa có dòng nào vẫn đủ rộng để thấy nút + (khung cắt phần tràn) */
             overflow: hidden;
             flex-direction: column;
@@ -482,7 +482,7 @@
         #gymLaps li.pending .t { color: #616161; }
         /* nút + dưới các dòng: thêm 1 dòng 00:00 màu xám */
         /* nút + nằm cố định ở đáy vùng danh sách (ngay trên thanh), thêm dòng không làm nó dịch xuống */
-        #gymLaps li.add { position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(-50%); justify-content: center; }
+        #gymLaps li.add { position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(calc(-50% - 10px)); /* bù lại 10px: nút + giữ nguyên chỗ */ justify-content: center; }
         #gymLaps .add-btn {
             pointer-events: auto;
             width: 1.3em;
