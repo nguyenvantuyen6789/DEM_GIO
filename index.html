@@ -1078,8 +1078,9 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             try {
-                // vẫn kêu khi gạt nút im lặng (giống audio thường; Safari 17+)
-                if (navigator.audioSession) navigator.audioSession.type = 'playback';
+                // âm thanh phụ (ambient): kêu chồng lên nhạc/video khác (YouTube thu nhỏ không bị dừng);
+                // đổi lại, gạt nút im lặng của iPhone thì tiếng ting cũng tắt (Safari 17+)
+                if (navigator.audioSession) navigator.audioSession.type = 'ambient';
                 audioCtx = new AC();
                 gainNode = audioCtx.createGain();
                 gainNode.connect(audioCtx.destination);
