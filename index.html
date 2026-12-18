@@ -901,7 +901,7 @@
 
     <dialog class="confirm" id="confirmLap">
         <div class="confirm-body">
-            <p>Xoá dòng <strong id="confirmLapName">1 (00:00)</strong>?</p>
+            <p>Xoá dòng <strong id="confirmLapName">1</strong>?</p>
             <div class="controls">
                 <button id="confirmLapNo" type="button">Huỷ</button>
                 <button id="confirmLapYes" type="button">Xoá</button>
@@ -1248,7 +1248,7 @@
         $('#gymLaps').on('click', '.add-btn', function () { newLap('00:00', true); });
         $('#gymLaps').on('click', '.del', function () {
             pendingLap = $(this).closest('li');
-            $('#confirmLapName').text(pendingLap.children('.n').text() + ' (' + pendingLap.children('.t').text() + ')');
+            $('#confirmLapName').text(pendingLap.children('.n').text()); // "Xoá dòng 2?"
             confirmLap.showModal();
             $('#confirmLapNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
         });
