@@ -436,7 +436,7 @@
             list-style: none;
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
-            font-size: calc(var(--size) * 0.085 + 6px);
+            font-size: calc(var(--size) * 0.085 + 10px);
             line-height: 1.3;
             color: #c4c4c4;
             font-variant-numeric: tabular-nums;
@@ -471,7 +471,8 @@
         /* dòng thêm bằng nút + (chưa chạy tới): 00:00 màu xám; bấm vòng lại thì ghi thời gian vào dòng này */
         #gymLaps li.pending .t { color: #616161; }
         /* nút + dưới các dòng: thêm 1 dòng 00:00 màu xám */
-        #gymLaps li.add { justify-content: center; padding-top: 0.15em; }
+        /* nút + nằm cố định ở đáy vùng danh sách (ngay trên thanh), thêm dòng không làm nó dịch xuống */
+        #gymLaps li.add { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); justify-content: center; }
         #gymLaps .add-btn {
             pointer-events: auto;
             width: 1.3em;
@@ -481,22 +482,23 @@
             justify-content: center;
             padding: 0;
             font: inherit;
-            font-size: 0.8em;
+            font-size: calc(0.8em + 4px);
+            font-weight: 700;
             line-height: 1;
-            color: #c4c4c4;
-            background: transparent;
-            border: 2px solid #616161;
+            color: #2e9b4f; /* dấu + màu xanh trên nền trắng */
+            background: #ffffff;
+            border: 2px solid #ffffff;
             border-radius: 999px;
             cursor: pointer;
         }
-        #gymLaps .add-btn:active { color: #ffffff; border-color: #c4c4c4; }
+        #gymLaps .add-btn:active { background: #d9d9d9; border-color: #d9d9d9; }
         /* icon xoá bên phải mỗi dòng: bấm = hỏi xác nhận rồi xoá dòng đó (danh sách đánh số lại) */
         #gymLaps .del {
             pointer-events: auto;
             align-self: center;
             margin-left: 0.3em;
             padding: 0.3em; /* vùng bấm rộng hơn icon cho dễ chạm */
-            font-size: calc(0.8em + 2px);
+            font-size: calc(0.8em + 6px);
             line-height: 0;
             color: #616161;
             background: transparent;
@@ -595,6 +597,9 @@
         #confirmYes:active, #confirmModeYes:active { background: #780d0a; border-color: #780d0a; }
         /* popup chuyển chế độ (cả tập tạ lẫn đi bộ): tiêu đề xanh, nút Huỷ xám, nút Đổi xanh */
         #confirmMode p { background: #9fd3bf; }
+        /* icon chế độ trong tiêu đề "Chuyển sang <icon>?" */
+        #confirmModeIcon svg { display: inline-block; width: 1.6em; height: 1.6em; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         #confirmMode #confirmModeNo { background: #c4c4c4; border-color: #c4c4c4; color: #000; } /* Huỷ màu xám */
         @media (hover: hover) { #confirmMode #confirmModeNo:hover { background: #b5b5b5; border-color: #b5b5b5; } }
         #confirmMode #confirmModeNo:active { background: #a6a6a6; border-color: #a6a6a6; }
@@ -905,7 +910,7 @@
 
     <dialog class="confirm" id="confirmMode">
         <div class="confirm-body">
-            <p>Chuyển chế độ?</p>
+            <p>Chuyển sang <span id="confirmModeIcon" aria-hidden="true"></span><span id="confirmModeName" class="sr-only"></span>?</p>
             <div class="controls">
                 <button id="confirmModeNo" type="button">Huỷ</button>
                 <button id="confirmModeYes" type="button">Đổi</button>
@@ -1180,6 +1185,11 @@
             if (on === walkMode) { applyMode(on); return; }
             if (confirmMode.open) return;
             pendingWalk = on;
+            // tiêu đề "Chuyển sang <icon>?": lấy icon của chế độ muốn chuyển sang (bỏ dấu gạch chéo)
+            const $icon = $(on ? '#modeWalk svg' : '#modeGym svg').clone();
+            $icon.find('.slash').remove();
+            $('#confirmModeIcon').empty().append($icon);
+            $('#confirmModeName').text(on ? 'đi bộ' : 'quả tạ');
             confirmMode.showModal();
             $('#confirmModeNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
         }
