@@ -600,6 +600,7 @@
         #confirmMode p { background: #9fd3bf; }
         /* icon chế độ trong tiêu đề "Chuyển sang <icon>?" */
         #confirmModeIcon svg { display: inline-block; width: 1.6em; height: 1.6em; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        #confirmModeIcon.to-gym svg { color: #ffffff; stroke-width: 3.2; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         #confirmMode #confirmModeNo { background: #c4c4c4; border-color: #c4c4c4; color: #000; } /* Huỷ màu xám */
         @media (hover: hover) { #confirmMode #confirmModeNo:hover { background: #b5b5b5; border-color: #b5b5b5; } }
@@ -1189,7 +1190,7 @@
             // tiêu đề "Chuyển sang <icon>?": lấy icon của chế độ muốn chuyển sang (bỏ dấu gạch chéo)
             const $icon = $(on ? '#modeWalk svg' : '#modeGym svg').clone();
             $icon.find('.slash').remove();
-            $('#confirmModeIcon').empty().append($icon);
+            $('#confirmModeIcon').empty().append($icon).toggleClass('to-gym', !on); // sang quả tạ: icon trắng, nét đậm
             $('#confirmModeName').text(on ? 'đi bộ' : 'quả tạ');
             confirmMode.showModal();
             $('#confirmModeNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
