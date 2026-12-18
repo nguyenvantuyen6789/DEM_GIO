@@ -480,6 +480,9 @@
         #gymLaps .t span.colon { width: 0.3em; }
         /* dòng thêm bằng nút + (chưa chạy tới): 00:00 màu xám; bấm vòng lại thì ghi thời gian vào dòng này */
         #gymLaps li.pending .t { color: #616161; }
+        /* dòng đã tính giây (không phải dòng xám): chạm 2 lần thì đổi màu #801212, chạm 2 lần nữa thì về màu cũ */
+        #gymLaps li.lap:not(.pending) { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        #gymLaps li.marked .t { color: #801212; }
         /* nút + dưới các dòng: thêm 1 dòng 00:00 màu xám */
         /* nút + nằm cố định ở đáy vùng danh sách (ngay trên thanh), thêm dòng không làm nó dịch xuống */
         #gymLaps li.add { position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(calc(-50% - 10px)); /* bù lại 10px: nút + giữ nguyên chỗ */ justify-content: center; }
@@ -1257,6 +1260,15 @@
             renumberLaps();
             fitLaps();
         }
+        // Chạm 2 lần vào dòng đã tính giây: đổi màu #801212 (chạm 2 lần nữa thì về màu cũ). Dòng xám (từ nút +) không đổi.
+        let lapTap = 0, lapTapEl = null;
+        $('#gymLaps').on('click', 'li.lap', function (e) {
+            if ($(e.target).closest('.del').length || $(this).hasClass('pending')) return;
+            const now = Date.now();
+            if (lapTapEl !== this || now - lapTap > DOUBLE_TAP_MS) { lapTap = now; lapTapEl = this; return; }
+            lapTap = 0; lapTapEl = null; // lần chạm thứ 2
+            $(this).toggleClass('marked');
+        });
         // Nút +: thêm 1 dòng 00:00 màu xám ở dưới; bấm vòng lại thì thời gian ghi vào dòng xám đầu tiên.
         $('#gymLaps').on('click', '.add-btn', function () { newLap('00:00', true); });
         $('#gymLaps').on('click', '.del', function () {
@@ -1323,7 +1335,7 @@
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .del, #gymLaps .add-btn, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .del, #gymLaps .add-btn, #gymLaps li.lap:not(.pending), dialog').length) return;
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
