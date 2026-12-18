@@ -1308,6 +1308,7 @@
             confirmMode.close();
             if (pendingWalk !== null) {
                 applyMode(pendingWalk);
+                if (pendingWalk) $('body').addClass('reveal'); // vừa chuyển sang đi bộ: icon và đồng hồ luôn hiện (chạm 2 lần nửa trên để ẩn)
                 if (confirmStop.open) confirmStop.close();
                 stopAll(); // đổi chế độ: không chạy tiếp, dừng hẳn và về lúc bắt đầu (00:00)
             }
