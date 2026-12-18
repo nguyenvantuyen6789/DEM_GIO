@@ -446,7 +446,8 @@
         body:not(.walk) #gymLaps { display: flex; }
         #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
         #gymLaps li { align-items: center; }
-        /* số thứ tự: chỉ hiện ở dòng dưới cùng (lớp last), các dòng trên ẩn nhưng vẫn giữ chỗ; có vòng tròn ngoài màu #78adaa */
+        /* số thứ tự: chỉ hiện ở dòng dưới cùng trong các dòng tạo bằng icon vòng lại (lớp last; dòng xám từ nút + không hiện),
+           các dòng khác ẩn nhưng vẫn giữ chỗ; hình tròn tô đặc màu #78adaa, số màu đen */
         #gymLaps .n {
             visibility: hidden;
             box-sizing: border-box;
@@ -458,7 +459,8 @@
             justify-content: center;
             border: 2px solid #78adaa;
             border-radius: 999px;
-            color: #78adaa;
+            background: #78adaa;
+            color: #000;
             font-size: 0.7em;
             line-height: 1;
         }
@@ -1209,11 +1211,12 @@
         const confirmLap = document.getElementById('confirmLap');
         let pendingLap = null; // dòng đang chờ xác nhận xoá
         const DEL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-        // Đánh số lại các dòng từ 1; chỉ dòng dưới cùng hiện số (lớp last).
+        // Đánh số lại các dòng từ 1; chỉ hiện số ở dòng dưới cùng trong các dòng tạo bằng icon vòng lại (lớp last),
+        // dòng xám (thêm bằng nút +, chưa chạy tới) không hiện số.
         function renumberLaps() {
             const $l = $('#gymLaps').children('.lap');
             $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last');
-            $l.last().addClass('last');
+            $l.not('.pending').last().addClass('last');
         }
         // Thời gian dạng ô ký tự rộng cố định (giống đồng hồ nhỏ): các dòng rộng bằng nhau, icon xoá thẳng hàng.
         function lapHtml(text) {
@@ -1255,7 +1258,7 @@
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
             const lapText = pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60);
             const $pending = $('#gymLaps').children('.lap.pending').first();
-            if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); fitLaps(); } // có dòng xám: ghi vào đó
+            if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); renumberLaps(); fitLaps(); } // có dòng xám: ghi vào đó
             else newLap(lapText, false);
             gymStart = elapsedMs();
             render();
