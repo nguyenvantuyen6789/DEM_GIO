@@ -675,8 +675,6 @@
         #settings #soundInput { padding: 0.15em 0.5em; margin-bottom: 0.35em; }
         #settings .marks-row { margin-bottom: 0.35em; }
         #settings .marks-row input { font-size: max(16px, 1.1em); padding: 0.05em 0; }
-        #settings .volume-row { margin-bottom: 0.4em; }
-        #settings .volume-row button { width: 1.7em; height: 1.7em; }
         #settings .controls button { padding: 0.3em 1.3em; }
         .settings-label { display: block; margin-bottom: 0.6em; }
         /* ô phút + phần ":00" cố định nằm chung trong một khung viền
@@ -725,31 +723,6 @@
             border-radius: 0.4em;
             outline: none;
         }
-        /* âm lượng: nút −, thanh kéo, nút +, số % */
-        .volume-row {
-            display: flex;
-            align-items: center;
-            gap: 0.5em;
-            margin-bottom: 0.75em;
-        }
-        .volume-row button {
-            flex: none;
-            width: 2em; height: 2em;
-            font: inherit;
-            font-size: max(16px, 1em);
-            font-weight: 700;
-            line-height: 1;
-            color: #000;
-            background: #fff;
-            border: 2px solid #bbb;
-            border-radius: 999px;
-            cursor: pointer;
-            padding: 0;
-            min-width: 0;
-        }
-        .volume-row button:active { background: #e6e6e6; }
-        #volumeInput { flex: 1; min-width: 0; accent-color: #103023; cursor: pointer; touch-action: none; }
-        #volumeValue { flex: none; width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
         /* 3 ô mốc phút (mặc định 30, 40, 50): tới mốc thì cả màn hình nhấp nháy kèm số phút */
         .marks-row { display: flex; gap: 0.5em; margin-bottom: 0.75em; }
         .marks-row input {
@@ -901,13 +874,6 @@
                 <input id="mark1" class="mark-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Mốc 1 (phút)">
                 <input id="mark2" class="mark-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Mốc 2 (phút)">
                 <input id="mark3" class="mark-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Mốc 3 (phút)">
-            </div>
-            <label class="settings-label" for="volumeInput">Âm lượng</label>
-            <div class="volume-row">
-                <button id="volumeDown" type="button" aria-label="Giảm âm lượng">−</button>
-                <input id="volumeInput" type="range" min="0" max="100" step="5">
-                <button id="volumeUp" type="button" aria-label="Tăng âm lượng">+</button>
-                <span id="volumeValue">100%</span>
             </div>
             <div class="controls">
                 <button id="settingsSave" type="button">Đóng</button>
@@ -1087,13 +1053,9 @@
         }
         // Không gắn file mp3 vào thẻ audio sẵn: Cốc Cốc thấy thẻ audio có file nhạc thì hiện nút "Tải về" đè lên trang.
         // Mở qua http/https thì phát bằng Web Audio (tải file bằng fetch); thẻ audio chỉ dùng dự phòng (file://, máy không có Web Audio).
-        // ----- Âm lượng (0–100%), lưu lại khi refresh -----
-        const VOLUME_KEY = 'flipclock.volume';
-        let volume = 100;
-        try {
-            const v = Number(localStorage.getItem(VOLUME_KEY));
-            if (localStorage.getItem(VOLUME_KEY) !== null && v >= 0 && v <= 100) volume = Math.round(v);
-        } catch (e) {}
+        // Âm lượng: luôn 100% (đã bỏ cài đặt âm lượng; bỏ qua giá trị đã lưu trước đây)
+        const volume = 100;
+        try { localStorage.removeItem('flipclock.volume'); } catch (e) {}
         // Phát bằng Web Audio: tải file về thành AudioBuffer, phát qua GainNode (chỉnh được âm lượng cả trên iPhone,
         // iPhone không cho đổi audio.volume). Tạo ở lần chạm đầu tiên (iPhone đòi người dùng chạm).
         // Cần mở trang qua http/https (fetch không đọc được file:// ).
@@ -1760,7 +1722,6 @@
             $('#soundInput').val(soundName);
             $('#soundEvery').val(formatEvery(soundEverySec)).removeClass('invalid');
             $('#gymBarInput').val(String(gymBarSec)).removeClass('invalid');
-            showVolume();
             showMarksOn();
             $markInputs.each(function (k) { $(this).val(markMins[k] ? String(markMins[k]) : '').removeClass('invalid'); });
             settings.showModal();
@@ -1781,7 +1742,6 @@
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
             if (e.touches.length > 1) return; // để yên thao tác zoom 2 ngón
-            if (e.target.id === 'volumeInput') return; // để kéo được thanh âm lượng
             const lapList = document.getElementById('lapList');
             if (lapList.contains(e.target) && lapList.scrollHeight > lapList.clientHeight) return; // để cuộn danh sách bên quả tạ
             const pullingDown = e.touches[0].clientY > touchStartY;
@@ -1812,23 +1772,6 @@
             const el = this;
             setTimeout(function () { el.select(); }, 0);
         });
-        // Âm lượng: kéo thanh thì đổi ngay (lưu luôn), nhả tay / bấm −, + thì phát thử âm thanh.
-        const $volumeInput = $('#volumeInput');
-        function showVolume() {
-            $volumeInput.val(volume);
-            $('#volumeValue').text(volume + '%');
-        }
-        function setVolume(v, preview) {
-            volume = Math.max(0, Math.min(100, Math.round(v)));
-            applyVolume();
-            showVolume();
-            try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch (e) {}
-            if (preview) playSound();
-        }
-        $volumeInput.on('input', function () { setVolume(Number(this.value), false); });
-        $volumeInput.on('change', function () { setVolume(Number(this.value), true); });
-        $('#volumeDown').on('click', function () { setVolume(volume - 10, true); });
-        $('#volumeUp').on('click', function () { setVolume(volume + 10, true); });
         $('#soundInput').on('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); $('#settingsSave').trigger('click'); }
         });
