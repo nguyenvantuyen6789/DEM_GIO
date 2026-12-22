@@ -1519,7 +1519,7 @@
             // Cột 4 không nhấp nháy nữa (cả phần đỏ lẫn nền màn hình): màn hình chỉ nhấp nháy ở các mốc phút trong cài đặt.
             // Mốc phút trong cài đặt (mặc định 30, 40, 50), tính theo tổng thời gian đã chạy (bộ đếm nhỏ):
             // vừa đi qua mốc khi đang chạy thì cả màn hình nhấp nháy kèm số phút đó.
-            if (!instant && startedAt !== null) {
+            if (!instant && startedAt !== null && walkMode) { // chỉ bên đi bộ; bên quả tạ không nhấp nháy mốc phút
                 if (marksOn) markMins.forEach(function (m) {
                     if (m > 0 && prevMarkMs < m * 60000 && ms >= m * 60000) flashMark(m);
                 });
