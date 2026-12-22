@@ -391,8 +391,8 @@
             display: none;
             position: fixed;
             left: 50%;
-            /* thanh trên hạ 180px so với giữa màn hình; mỗi thanh dưới cách thanh trên nó 0.05 cạnh thẻ */
-            top: calc(50% + 180px + var(--i, 0) * (var(--gym-h) + var(--size) * 0.05));
+            /* thanh trên hạ 200px so với giữa màn hình; mỗi thanh dưới cách thanh trên nó 0.05 cạnh thẻ */
+            top: calc(50% + 200px + var(--i, 0) * (var(--gym-h) + var(--size) * 0.05));
             transform: translate(-50%, -50%);
             width: var(--gym-w);
             height: var(--gym-h);
@@ -407,7 +407,7 @@
             display: none;
             position: fixed;
             left: calc(50% + var(--gym-w) / 2);
-            top: calc(50% + 180px - var(--gym-h) / 2 - var(--size) * 0.04); /* đi theo thanh (hạ 180px) */
+            top: calc(50% + 200px - var(--gym-h) / 2 - var(--size) * 0.04); /* đi theo thanh (hạ 200px) */
             transform: translate(-100%, -100%);
             padding: calc(var(--size) * 0.02);
             font-size: calc(var(--size) * 0.21); /* to gấp rưỡi (trước 0.14) */
