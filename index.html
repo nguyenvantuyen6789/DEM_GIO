@@ -424,7 +424,7 @@
         #gymReplay:active { color: #ffffff; }
         /* bên quả tạ: danh sách thời gian mỗi lần bấm icon vòng lại (1. 01:40, 2. 03:25, …), nằm giữa đồng hồ nhỏ và thanh.
            Vị trí (top, height) tính trong JS (fitLaps) theo chỗ trống giữa đồng hồ nhỏ và thanh; dòng xếp từ trên xuống,
-           nhiều quá thì ẩn các dòng cũ nhất (dòng mới luôn thấy). */
+           nhiều quá thì cuộn (tự cuộn xuống dòng mới; vuốt xuống để xem lại các dòng cũ ở trên). */
         #gymLaps {
             display: none;
             position: fixed;
@@ -433,7 +433,6 @@
             min-width: 2.5em; /* chưa có dòng nào vẫn đủ rộng để thấy nút + (khung cắt phần tràn) */
             overflow: hidden;
             flex-direction: column;
-            justify-content: flex-start; /* dòng đầu sát dưới đồng hồ, dòng sau xếp xuống dưới */
             list-style: none;
             font-family: "Oswald", "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", Impact, sans-serif;
             font-weight: 500;
@@ -448,7 +447,23 @@
         #gymLaps li { display: flex; gap: 0.5em; white-space: nowrap; }
         /* số thứ tự nằm ngoài dòng (bên trái, position absolute) nên số 10, 100… không đẩy dòng sang phải;
            khung danh sách chừa lề 2 bên để số không bị cắt và dòng vẫn ở giữa */
-        #gymLaps { padding: 0 2.2em; }
+        /* khung cuộn các dòng (chiều cao đặt trong fitLaps, chừa chỗ cho nút + ở dưới) */
+        #lapList {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* dòng đầu sát dưới đồng hồ, dòng sau xếp xuống dưới */
+            margin: 0;
+            padding: 0 2.2em;
+            list-style: none;
+            overflow-y: auto;
+            overscroll-behavior: contain; /* cuộn hết danh sách không kéo theo trang (không tải lại trang) */
+            scrollbar-width: none;
+            pointer-events: auto;
+            touch-action: pan-y;
+            position: relative; /* làm gốc cho offsetTop của các dòng (cuộn tới dòng đang mang số) */
+        }
+        #lapList::-webkit-scrollbar { display: none; }
+        #gymLaps li { flex-shrink: 0; }
         #gymLaps li { align-items: center; }
         #gymLaps li.lap { position: relative; }
         /* số thứ tự: chỉ hiện ở dòng đang chạy (lớp last: dòng xám đầu tiên, ngay sau dòng vừa ghi giờ),
@@ -485,7 +500,7 @@
         #gymLaps li.marked .t { color: #801212; }
         /* nút + dưới các dòng: thêm 4 dòng 00:00 màu xám */
         /* nút + nằm cố định ở đáy vùng danh sách (ngay trên thanh), thêm dòng không làm nó dịch xuống */
-        #gymLaps li.add { position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(calc(-50% - 10px)); /* bù lại 10px: nút + giữ nguyên chỗ */ justify-content: center; }
+        #gymLaps .add { display: flex; position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(calc(-50% - 10px)); /* bù lại 10px: nút + giữ nguyên chỗ */ justify-content: center; }
         #gymLaps .add-btn {
             pointer-events: auto;
             width: 1.3em;
@@ -834,7 +849,7 @@
     <div id="gymBar" class="gym-bar" aria-hidden="true"><i></i></div>
     <div id="gymBar2" class="gym-bar" style="--i: 1" aria-hidden="true"><i></i></div>
     <div id="gymBar3" class="gym-bar" style="--i: 2" aria-hidden="true"><i></i></div>
-    <ol id="gymLaps" aria-label="Thời gian các lần bấm vòng lại"><li class="add"><button type="button" class="add-btn" aria-label="Thêm 4 dòng">+</button></li></ol>
+    <div id="gymLaps"><ol id="lapList" aria-label="Thời gian các lần bấm vòng lại"></ol><div class="add"><button type="button" class="add-btn" aria-label="Thêm 4 dòng">+</button></div></div>
     <button id="gymReplay" type="button" aria-label="Chạy lại thanh bên quả tạ">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v5h5"/></svg>
     </button>
@@ -1218,22 +1233,31 @@
             requestMode(this.id === 'modeWalk');
         });
         // Đặt danh sách thời gian bên quả tạ vào chỗ trống giữa đồng hồ nhỏ và thanh; chỉ hiện số dòng vừa chỗ (dòng mới nhất).
-        function fitLaps() {
+        // toEnd = true: cuộn xuống cuối danh sách (vừa thêm / ghi dòng mới) để thấy dòng mới nhất.
+        function fitLaps(toEnd) {
             const laps = document.getElementById('gymLaps');
+            const list = document.getElementById('lapList');
             if (walkMode) return;
             const top = $elapsed[0].getBoundingClientRect().bottom + 8;
             const bottom = document.getElementById('gymBar').getBoundingClientRect().top - 8;
             const h = Math.max(0, bottom - top);
             laps.style.top = top + 'px';
             laps.style.height = h + 'px';
-            const $items = $(laps).children('.lap').show();
-            if (!$items.length) return;
-            // chỗ dành cho nút + (luôn hiện ở dưới, tính cả khoảng nâng lên)
+            // chỗ dành cho nút + (luôn hiện ở dưới, tính cả khoảng nâng lên); phần còn lại là khung cuộn các dòng
             const addH = laps.getBoundingClientRect().bottom - $(laps).children('.add')[0].getBoundingClientRect().top;
-            const fit = Math.floor((h - addH) / $items[0].getBoundingClientRect().height);
-            $items.slice(0, Math.max(0, $items.length - fit)).hide();
+            const lineH = list.firstElementChild ? list.firstElementChild.getBoundingClientRect().height : 0;
+            // chiều cao khung = số dòng trọn vẹn vừa chỗ (không lộ nửa dòng)
+            const room = Math.max(0, h - addH);
+            list.style.height = (lineH ? Math.floor(room / lineH) * lineH : room) + 'px';
+            if (toEnd === 'last') {
+                // dòng đang mang số nằm ở dưới cùng khung (thấy được nhiều dòng đã ghi ở trên nhất)
+                const last = $(list).children('.last')[0];
+                if (last) list.scrollTop = Math.max(0, last.offsetTop + last.offsetHeight - list.clientHeight);
+            } else if (toEnd) list.scrollTop = list.scrollHeight;
         }
-        $(window).on('resize', fitLaps);
+        $(window).on('resize', function () { fitLaps(); });
+        // font số tải xong thì dòng cao khác đi: tính lại khung cho vừa số dòng trọn vẹn
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLaps('last'); });
         // Xoá 1 dòng trong danh sách bên quả tạ: bấm icon xoá -> hỏi xác nhận -> xoá, rồi đánh số lại từ 1.
         const confirmLap = document.getElementById('confirmLap');
         let pendingLap = null; // dòng đang chờ xác nhận xoá
@@ -1241,7 +1265,7 @@
         // Đánh số lại các dòng từ 1; chỉ hiện số (lớp last) ở dòng đang chạy = dòng xám đầu tiên, tức dòng ngay sau dòng vừa ghi giờ.
         // Chưa bắt đầu chạy thì không hiện số.
         function renumberLaps() {
-            const $l = $('#gymLaps').children('.lap');
+            const $l = $('#lapList').children('.lap');
             $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last');
             if (startedAt !== null || accumulated > 0) $l.filter('.pending').first().addClass('last');
         }
@@ -1256,9 +1280,9 @@
                 $('<span class="n">'),
                 $('<span class="t">').html(lapHtml(text)),
                 $('<button type="button" class="del" aria-label="Xoá dòng này">').html(DEL_ICON));
-            $li.insertBefore($('#gymLaps').children('.add'));
+            $li.appendTo('#lapList');
             renumberLaps();
-            fitLaps();
+            fitLaps(true);
         }
         // Chạm 2 lần vào một dòng (kể cả dòng xám 00:00): đổi màu #801212 (chạm 2 lần nữa thì về màu cũ).
         let lapTap = 0, lapTapEl = null;
@@ -1288,15 +1312,28 @@
         });
         // Icon vòng lại bên quả tạ: thanh chạy lại từ đầu (tính từ lúc bấm); đồng hồ nhỏ vẫn hiện và đếm tiếp.
         $('#gymReplay').on('click', function () {
-            if (startedAt === null) { $btnToggle.trigger('click'); return; } // chưa chạy: icon vòng lại là nút bắt đầu
+            if (startedAt === null) { // chưa chạy: icon vòng lại là nút bắt đầu
+                const first = accumulated === 0 || endTimer !== null; // lần đầu bắt đầu (không phải tiếp tục sau tạm dừng; hết giờ bấm lại cũng tính là chạy từ đầu)
+                $btnToggle.trigger('click');
+                if (first && !walkMode) {
+                    // Lần đầu bấm vòng tròn: dòng 1 mặc định 01:00, số thứ tự nhảy luôn sang dòng 2 (dòng 2 tính từ lúc bắt đầu)
+                    const $p = $('#lapList').children('.lap.pending').first();
+                    if ($p.length) $p.removeClass('pending').children('.t').html(lapHtml('01:00'));
+                    if (!$('#lapList').children('.lap.pending').length) newLap('00:00', true);
+                    renumberLaps();
+                    fitLaps('last');
+                }
+                return;
+            }
             // Ghi vào danh sách (có số thứ tự ở trước) khoảng thời gian từ lần bấm vòng lại trước (lần đầu: từ lúc bắt đầu) tới lần bấm này.
             // gymStart = lúc bấm vòng lại lần trước (0 nếu chưa bấm); chưa tới 1 giây thì ghi là 1 giây
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
             const lapText = pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60);
-            const $pending = $('#gymLaps').children('.lap.pending').first();
-            if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); renumberLaps(); fitLaps(); } // có dòng xám: ghi vào đó
+            const $pending = $('#lapList').children('.lap.pending').first();
+            if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); renumberLaps(); } // có dòng xám: ghi vào đó
             else newLap(lapText, false);
-            if (!$('#gymLaps').children('.lap.pending').length) newLap('00:00', true); // luôn có sẵn dòng sau để số thứ tự đứng ở đó
+            if (!$('#lapList').children('.lap.pending').length) newLap('00:00', true); // luôn có sẵn dòng sau để số thứ tự đứng ở đó
+            fitLaps('last'); // cuộn tới dòng đang mang số
             gymStart = elapsedMs();
             render();
         });
@@ -1519,7 +1556,7 @@
                 startedAt = Date.now();
                 // Bên quả tạ: vừa bắt đầu thì có sẵn 1 dòng xám 00:00 mang số 1 (đã thêm dòng bằng nút + thì dùng dòng đầu).
                 if (!walkMode && accumulated === 0) {
-                    if ($('#gymLaps').children('.lap').length) renumberLaps();
+                    if ($('#lapList').children('.lap').length) renumberLaps();
                     else newLap('00:00', true);
                 }
             } else {
@@ -1605,7 +1642,7 @@
             startedAt = null;
             cardsOffset = 0;
             gymStart = 0;
-            $('#gymLaps').children('.lap').remove(); // dừng hẳn: xoá danh sách thời gian (giữ nút +)
+            $('#lapList').children('.lap').remove(); // dừng hẳn: xoá danh sách thời gian (giữ nút +)
             $('body').removeClass('gym-replay'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa
             lastBlink = 0;
             halfBlinkCycle = -1;
@@ -1745,6 +1782,8 @@
         document.addEventListener('touchmove', function (e) {
             if (e.touches.length > 1) return; // để yên thao tác zoom 2 ngón
             if (e.target.id === 'volumeInput') return; // để kéo được thanh âm lượng
+            const lapList = document.getElementById('lapList');
+            if (lapList.contains(e.target) && lapList.scrollHeight > lapList.clientHeight) return; // để cuộn danh sách bên quả tạ
             const pullingDown = e.touches[0].clientY > touchStartY;
             if (document.querySelector('dialog[open]') || (pullingDown && window.scrollY <= 0)) {
                 e.preventDefault();
