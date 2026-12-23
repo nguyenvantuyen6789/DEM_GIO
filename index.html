@@ -498,6 +498,9 @@
         #gymLaps .t span.colon { width: 0.3em; }
         /* dòng thêm bằng nút + (chưa chạy tới): 00:00 màu xám; bấm vòng lại thì ghi thời gian vào dòng này */
         #gymLaps li.pending .t { color: #616161; }
+        /* dòng đã ghi giờ: chỉ dòng mới nhất (lớp recent, ngay trên dòng mang số) màu trắng, các dòng cũ hơn cũng xám */
+        #gymLaps li .t { color: #616161; }
+        #gymLaps li.recent .t { color: #c4c4c4; }
         /* mọi dòng (kể cả dòng xám): chạm 2 lần thì đổi màu #801212, chạm 2 lần nữa thì về màu cũ */
         #gymLaps li.lap { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         #gymLaps li.marked .t { color: #801212; }
@@ -1215,9 +1218,13 @@
             const room = Math.max(0, h - addH);
             list.style.height = (lineH ? Math.floor(room / lineH) * lineH : room) + 'px';
             if (toEnd === 'last') {
-                // dòng đang mang số nằm ở dưới cùng khung (thấy được nhiều dòng đã ghi ở trên nhất)
+                // dòng đang mang số đã thấy trọn trong khung thì không cuộn; bị khuất thì chỉ cuộn vừa đủ để thấy nó
                 const last = $(list).children('.last')[0];
-                if (last) list.scrollTop = Math.max(0, last.offsetTop + last.offsetHeight - list.clientHeight);
+                if (last) {
+                    const lastBottom = last.offsetTop + last.offsetHeight;
+                    if (last.offsetTop < list.scrollTop) list.scrollTop = last.offsetTop; // khuất ở trên
+                    else if (lastBottom > list.scrollTop + list.clientHeight) list.scrollTop = lastBottom - list.clientHeight; // khuất ở dưới
+                }
             } else if (toEnd) list.scrollTop = list.scrollHeight;
         }
         $(window).on('resize', function () { fitLaps(); });
@@ -1231,7 +1238,8 @@
         // Chưa bắt đầu chạy thì không hiện số.
         function renumberLaps() {
             const $l = $('#lapList').children('.lap');
-            $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last');
+            $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last recent');
+            $l.not('.pending').last().addClass('recent'); // dòng vừa ghi giờ: màu trắng, các dòng cũ hơn màu xám
             if (startedAt !== null || accumulated > 0) $l.filter('.pending').first().addClass('last');
         }
         // Thời gian dạng ô ký tự rộng cố định (giống đồng hồ nhỏ): các dòng rộng bằng nhau, icon xoá thẳng hàng.
@@ -1257,6 +1265,7 @@
             if (lapTapEl !== this || now - lapTap > DOUBLE_TAP_MS) { lapTap = now; lapTapEl = this; return; }
             lapTap = 0; lapTapEl = null; // lần chạm thứ 2
             $(this).toggleClass('marked');
+            $('#lapList').children('.marked').slice(0, -2).removeClass('marked'); // tối đa 2 dòng đỏ: chỉ giữ 2 dòng dưới cùng
         });
         // Nút +: mỗi lần bấm thêm luôn 4 dòng 00:00 màu xám ở dưới; bấm vòng lại thì thời gian ghi vào dòng xám đầu tiên.
         $('#gymLaps').on('click', '.add-btn', function () { for (let i = 0; i < 4; i++) newLap('00:00', true); });
@@ -1298,7 +1307,7 @@
             if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); renumberLaps(); } // có dòng xám: ghi vào đó
             else newLap(lapText, false);
             if (!$('#lapList').children('.lap.pending').length) newLap('00:00', true); // luôn có sẵn dòng sau để số thứ tự đứng ở đó
-            fitLaps('last'); // cuộn tới dòng đang mang số
+            fitLaps('last'); // chỉ cuộn khi dòng đang mang số bị khuất
             gymStart = elapsedMs();
             render();
         });
