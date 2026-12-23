@@ -383,6 +383,9 @@
         /* bên quả tạ: bấm bắt đầu là đồng hồ nhỏ hiện ngay (lớp started, xem updateButtons) và giữ luôn; dừng hẳn thì ẩn lại */
         body.started:not(.walk) #elapsed:not(.blink):not(.end-blink),
         body.started:not(.walk) #elapsed { visibility: visible; opacity: 1; }
+        /* bên quả tạ: mặc định không hiện số, chỉ hiện ô nền xám #545454 ở chỗ đồng hồ nhỏ;
+           chạm 2 lần (vào ô xám hoặc chỗ trống nửa trên) thì hiện số, chạm 2 lần nữa lại ẩn (lớp gym-clock trên body) */
+        body:not(.walk):not(.gym-clock) #elapsed { background: #545454; color: transparent; border-radius: 0.15em; }
         /* bên quả tạ: 3 thanh tiến trình xếp dọc, mỗi thanh chạy hết trong gymBarSec giây (mặc định 10);
            thanh trên đầy thì chạy tiếp xuống thanh 2, rồi thanh 3; thanh 3 đầy thì giữ nguyên.
            Thanh trên đổi màu dần từ xanh sang đỏ, 2 thanh dưới chỉ màu xanh (đặt trong render). --i = thứ tự thanh (0, 1, 2). */
@@ -1329,7 +1332,7 @@
 
         // Chạm vào chỗ trống trên màn hình (không tính thẻ số, thanh trên, icon, nút 3 chấm, popup):
         //  - chạm 1 lần: không làm gì.
-        //  - 2 lần liên tiếp ở NỬA TRÊN: hiện/ẩn icon quả tạ, đi bộ và bộ đếm nhỏ (lớp reveal trên body).
+        //  - 2 lần liên tiếp ở NỬA TRÊN: bên đi bộ hiện/ẩn icon quả tạ, đi bộ và bộ đếm nhỏ (lớp reveal trên body); bên quả tạ hiện số đồng hồ / chỉ hiện ô xám (lớp gym-clock).
         //  - 2 lần liên tiếp ở 18% DƯỚI CÙNG màn hình: vùng đó nháy sáng, chưa chạy thì chạy, đang chạy thì như bấm nút Dừng (hiện popup hỏi xác nhận).
         //  - 2 lần liên tiếp ở khoảng giữa (50%–82% tính từ trên): không làm gì.
         let screenTap = 0;
@@ -1341,7 +1344,7 @@
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
             if (e.clientY < window.innerHeight / 2) { // nửa trên
-                if (walkMode) $('body').toggleClass('reveal'); // bên đi bộ: ẩn/hiện icon và đồng hồ nhỏ; bên quả tạ: không làm gì (icon luôn hiện)
+                $('body').toggleClass(walkMode ? 'reveal' : 'gym-clock'); // đi bộ: ẩn/hiện icon và đồng hồ nhỏ; quả tạ: hiện số / chỉ hiện ô xám (icon luôn hiện)
                 return;
             }
             if (e.clientY < window.innerHeight * 0.82) return; // chỉ 18% dưới cùng màn hình (sát mép dưới) mới chạy / dừng; khoảng giữa không làm gì
@@ -1605,7 +1608,7 @@
             cardsOffset = 0;
             gymStart = 0;
             $('#lapList').children('.lap').remove(); // dừng hẳn: xoá danh sách thời gian (giữ nút +)
-            $('body').removeClass('gym-replay'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa
+            $('body').removeClass('gym-replay gym-clock'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa; đồng hồ bên quả tạ về lại ô xám
             lastBlink = 0;
             halfBlinkCycle = -1;
             updateButtons();
