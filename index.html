@@ -383,9 +383,9 @@
         /* bên quả tạ: bấm bắt đầu là đồng hồ nhỏ hiện ngay (lớp started, xem updateButtons) và giữ luôn; dừng hẳn thì ẩn lại */
         body.started:not(.walk) #elapsed:not(.blink):not(.end-blink),
         body.started:not(.walk) #elapsed { visibility: visible; opacity: 1; }
-        /* bên quả tạ: mặc định không hiện số, chỉ hiện ô nền xám #545454 ở chỗ đồng hồ nhỏ;
+        /* bên quả tạ: mặc định không hiện số, chỉ hiện ô nền xám #333333 ở chỗ đồng hồ nhỏ;
            chạm 2 lần (vào ô xám hoặc chỗ trống nửa trên) thì hiện số, chạm 2 lần nữa lại ẩn (lớp gym-clock trên body) */
-        body:not(.walk):not(.gym-clock) #elapsed { background: #545454; color: transparent; border-radius: 0.15em; }
+        body:not(.walk):not(.gym-clock) #elapsed { background: #333333; color: transparent; border-radius: 0.15em; }
         /* bên quả tạ: 3 thanh tiến trình xếp dọc, mỗi thanh chạy hết trong gymBarSec giây (mặc định 10);
            thanh trên đầy thì chạy tiếp xuống thanh 2, rồi thanh 3; thanh 3 đầy thì giữ nguyên.
            Thanh trên đổi màu dần từ xanh sang đỏ, 2 thanh dưới chỉ màu xanh (đặt trong render). --i = thứ tự thanh (0, 1, 2). */
