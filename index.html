@@ -501,9 +501,12 @@
         /* dòng đã ghi giờ: chỉ dòng mới nhất (lớp recent, ngay trên dòng mang số) màu trắng, các dòng cũ hơn cũng xám */
         #gymLaps li .t { color: #616161; }
         #gymLaps li.recent .t { color: #c4c4c4; }
-        /* mọi dòng (kể cả dòng xám): chạm 2 lần thì đổi màu #801212, chạm 2 lần nữa thì về màu cũ */
+        /* mọi dòng (kể cả dòng xám): chạm 2 lần thì tô màu (2 dòng đầu đỏ, 2 dòng sau xanh), chạm 2 lần nữa thì về màu cũ */
         #gymLaps li.lap { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         #gymLaps li.marked .t { color: #801212; }
+        #gymLaps li.marked-green .t { color: #126b12; }
+        /* dòng đỏ/xanh đã được bấm vòng tròn đi qua (lớp passed): số 1 và 3 giữ màu của dòng, số 2 và 4 màu trắng (đỏ trắng đỏ trắng / xanh trắng xanh trắng) */
+        #gymLaps li.passed .t span:nth-child(2), #gymLaps li.passed .t span:nth-child(5) { color: #c4c4c4; }
         /* nút + dưới các dòng: thêm 4 dòng 00:00 màu xám */
         /* nút + nằm cố định ở đáy vùng danh sách (ngay trên thanh), thêm dòng không làm nó dịch xuống */
         #gymLaps .add { display: flex; position: absolute; left: 50%; bottom: 10px; /* nâng lên 10px */ transform: translateX(calc(-50% - 10px)); /* bù lại 10px: nút + giữ nguyên chỗ */ justify-content: center; }
@@ -1257,15 +1260,20 @@
             renumberLaps();
             fitLaps(true);
         }
-        // Chạm 2 lần vào một dòng (kể cả dòng xám 00:00): đổi màu #801212 (chạm 2 lần nữa thì về màu cũ).
+        // Chạm 2 lần vào một dòng (kể cả dòng xám 00:00): tô đỏ hoặc xanh (chạm 2 lần nữa thì về màu cũ).
         let lapTap = 0, lapTapEl = null;
         $('#gymLaps').on('click', 'li.lap', function (e) {
             if ($(e.target).closest('.del').length) return;
             const now = Date.now();
             if (lapTapEl !== this || now - lapTap > DOUBLE_TAP_MS) { lapTap = now; lapTapEl = this; return; }
             lapTap = 0; lapTapEl = null; // lần chạm thứ 2
-            $(this).toggleClass('marked');
-            $('#lapList').children('.marked').slice(0, -2).removeClass('marked'); // tối đa 2 dòng đỏ: chỉ giữ 2 dòng dưới cùng
+            const $li = $(this);
+            if ($li.is('.marked, .marked-green')) { $li.removeClass('marked marked-green passed'); return; } // đang có màu: về màu cũ
+            // tối đa 4 dòng có màu: 2 đỏ rồi tới 2 xanh; đủ 4 thì dòng có màu trên cùng về màu cũ, dòng vừa chạm lấy màu của nó
+            const $list = $('#lapList');
+            const $colored = $list.children('.marked, .marked-green');
+            if ($colored.length >= 4) $colored.first().removeClass('marked marked-green passed');
+            $li.addClass($list.children('.marked').length < 2 ? 'marked' : 'marked-green');
         });
         // Nút +: mỗi lần bấm thêm luôn 4 dòng 00:00 màu xám ở dưới; bấm vòng lại thì thời gian ghi vào dòng xám đầu tiên.
         $('#gymLaps').on('click', '.add-btn', function () { for (let i = 0; i < 4; i++) newLap('00:00', true); });
@@ -1292,6 +1300,7 @@
                 if (first && !walkMode) {
                     // Lần đầu bấm vòng tròn: dòng 1 mặc định 01:00, số thứ tự nhảy luôn sang dòng 2 (dòng 2 tính từ lúc bắt đầu)
                     const $p = $('#lapList').children('.lap.pending').first();
+                    $p.filter('.marked, .marked-green').addClass('passed'); // như bên dưới: dòng đỏ/xanh đã đi qua
                     if ($p.length) $p.removeClass('pending').children('.t').html(lapHtml('01:00'));
                     if (!$('#lapList').children('.lap.pending').length) newLap('00:00', true);
                     renumberLaps();
@@ -1304,6 +1313,7 @@
             const lapSec = Math.max(1, Math.floor((elapsedMs() - gymStart) / 1000));
             const lapText = pad(Math.floor(lapSec / 60)) + ':' + pad(lapSec % 60);
             const $pending = $('#lapList').children('.lap.pending').first();
+            $pending.filter('.marked, .marked-green').addClass('passed'); // đi qua dòng đỏ/xanh: số xen kẽ màu của dòng và trắng
             if ($pending.length) { $pending.removeClass('pending').children('.t').html(lapHtml(lapText)); renumberLaps(); } // có dòng xám: ghi vào đó
             else newLap(lapText, false);
             if (!$('#lapList').children('.lap.pending').length) newLap('00:00', true); // luôn có sẵn dòng sau để số thứ tự đứng ở đó
