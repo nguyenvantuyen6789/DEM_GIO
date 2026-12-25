@@ -433,7 +433,7 @@
             position: fixed;
             left: 50%;
             transform: translateX(-50%);
-            min-width: 2.5em; /* chưa có dòng nào vẫn đủ rộng để thấy nút + (khung cắt phần tràn) */
+            min-width: calc(11.2em + 12px); /* đủ rộng để thấy cơ, bài, số tạ bên trái kể cả khi chưa có dòng nào (khung cắt phần tràn) */
             overflow: hidden;
             flex-direction: column;
             list-style: none;
@@ -456,7 +456,8 @@
             flex-direction: column;
             justify-content: flex-start; /* dòng đầu sát dưới đồng hồ, dòng sau xếp xuống dưới */
             margin: 0;
-            padding: 0 calc(4.4em + 20px); /* chừa chỗ bên trái cho số thứ tự và tên bài */
+            padding: 0 2.2em;
+            align-self: center; /* chỉ rộng bằng các dòng, để số thứ tự nằm sát thời gian */
             list-style: none;
             overflow-y: auto;
             overscroll-behavior: contain; /* cuộn hết danh sách không kéo theo trang (không tải lại trang) */
@@ -493,32 +494,26 @@
             line-height: 1;
         }
         #gymLaps li.last .n { visibility: visible; }
-        /* bên trái dòng đang mang số (chỉ dòng đó, lớp cur-ex), ngoài số thứ tự: nhóm cơ (Ngực), bài (Ngực Trên), số tạ (10);
-           chạm nhóm cơ = sang nhóm kế tiếp, chạm bài = sang bài kế tiếp trong nhóm */
+        /* cơ (Ngực 01A), bài (Ngực Trên), số tạ (10): đứng yên ở góc trên bên trái danh sách, không chạy theo số thứ tự;
+           chạm cơ = sang nhóm kế tiếp (2 lần = sửa trên GitHub), chạm bài = sang bài kế tiếp trong nhóm */
         #gymLaps .ex {
-            visibility: hidden;
             position: absolute;
-            left: calc(-8.7em - 4px);
-            bottom: 0; /* ngắn: nằm giữa dòng; dài: cao dần lên trên (bên trái các dòng khác để trống) nên không bị khung cắt */
-            min-height: 100%;
+            top: 0;
+            left: calc(50% - 11em - 3px);
             width: calc(5.9em - 4px); /* tới sát số thứ tự là xuống dòng, không tràn vào item */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
             text-align: left;
             white-space: normal;
-            pointer-events: none; /* chỉ chữ bấm được, không che số và thời gian */
+            pointer-events: none; /* chỉ chữ bấm được */
             letter-spacing: 0;
             font-size: 0.5em;
             line-height: 1.3;
             color: #8a8a8a;
         }
-        #gymLaps li:first-child .ex { bottom: auto; top: 0; } /* dòng đầu: phía trên không có chỗ, dài thì xuống dưới */
-        #gymLaps li.cur-ex .ex { visibility: visible; }
         #gymLaps .mus, #gymLaps .bai { display: block; pointer-events: auto; }
         #gymLaps .mus { color: #c4c4c4; }
         #gymLaps .bai { font-size: 0.72em; line-height: 1.25; } /* hiện đủ tên, dài thì xuống dòng */
         #gymLaps .val { display: block; color: #78adaa; } /* số tạ của bài (vd 10, 4 Lỗ) */
+        #gymLaps .bai, #gymLaps .val { margin-top: 18px; } /* giãn 3 dòng gấp đôi; tên bài dài xuống dòng thì vẫn sát nhau */
         /* thời gian: mỗi ký tự một ô rộng cố định để các dòng rộng bằng nhau */
         #gymLaps .t span { display: inline-block; width: 0.5em; text-align: center; }
         #gymLaps .t span.colon { width: 0.3em; }
@@ -834,7 +829,7 @@
     <div id="gymBar" class="gym-bar" aria-hidden="true"><i></i></div>
     <div id="gymBar2" class="gym-bar" style="--i: 1" aria-hidden="true"><i></i></div>
     <div id="gymBar3" class="gym-bar" style="--i: 2" aria-hidden="true"><i></i></div>
-    <div id="gymLaps"><ol id="lapList" aria-label="Thời gian các lần bấm vòng lại"></ol><div class="add"><button type="button" class="add-btn" aria-label="Thêm 4 dòng">+</button></div></div>
+    <div id="gymLaps"><ol id="lapList" aria-label="Thời gian các lần bấm vòng lại"></ol><div class="ex"><span class="mus"></span><span class="bai"></span><span class="val"></span></div><div class="add"><button type="button" class="add-btn" aria-label="Thêm 4 dòng">+</button></div></div>
     <button id="gymReplay" type="button" aria-label="Chạy lại thanh bên quả tạ">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v5h5"/></svg>
     </button>
@@ -1244,7 +1239,7 @@
         }
         $(window).on('resize', function () { fitLaps(); });
         // font số tải xong thì dòng cao khác đi: tính lại khung cho vừa số dòng trọn vẹn
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLaps('last'); showExercise(); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLaps('last'); });
         // Đánh số lại các dòng từ 1; chỉ hiện số (lớp last) ở dòng đang chạy = dòng xám đầu tiên, tức dòng ngay sau dòng vừa ghi giờ.
         // Chưa bắt đầu chạy thì không hiện số.
         function renumberLaps() {
@@ -1252,7 +1247,6 @@
             $l.each(function (k) { $(this).children('.n').text(String(k + 1)); }).removeClass('last recent');
             $l.not('.pending').last().addClass('recent'); // dòng vừa ghi giờ: màu trắng, các dòng cũ hơn màu xám
             if (startedAt !== null || accumulated > 0) $l.filter('.pending').first().addClass('last');
-            showExercise();
         }
         // Thời gian dạng ô ký tự rộng cố định (giống đồng hồ nhỏ): các dòng rộng bằng nhau.
         function lapHtml(text) {
@@ -1280,43 +1274,35 @@
                 return /^W_?\d+_.+_TEXT$/.test(k) && k.replace(/^W_?\d+_/, '').indexOf(key + '_') === 0;
             }).map(function (k) { return { text: window[k], weight: window[k.slice(0, -5)] }; });
         }
-        // Đặt nhóm cơ (mus) và bài thứ mấy trong nhóm (bai) cho các dòng.
-        function setExercise($rows, mus, bai) {
-            const e = exercisesOf(mus)[bai];
-            $rows.data({ mus: mus, bai: bai }).find('.mus').text(mus ? mus + ' ' + EXERCISE_CODES[mus] : ''); // "Ngực 01A"
-            $rows.find('.bai').text(e ? e.text : '');
-            $rows.find('.val').text(e && e.weight !== undefined ? e.weight : '');
-        }
-        // Hiện nhóm cơ và tên bài , số tạ ở bên trái dòng đang mang số.
+        // Cơ và bài đang chọn (bai = thứ mấy trong nhóm), hiện ở góc trên bên trái danh sách.
+        let curMus = EXERCISES[0], curBai = 0;
         function showExercise() {
-            const $l = $('#lapList').children('.lap');
-            const $cur = $l.filter('.last').add($l.filter('.pending').first()).first(); // chưa chạy: dòng xám đầu tiên
-            $l.removeClass('cur-ex');
-            $cur.addClass('cur-ex');
+            const e = exercisesOf(curMus)[curBai];
+            $('#gymLaps .mus').text(curMus ? curMus + ' ' + EXERCISE_CODES[curMus] : ''); // "Ngực 01A"
+            $('#gymLaps .bai').text(e ? e.text : '');
+            $('#gymLaps .val').text(e && e.weight !== undefined ? e.weight : '');
         }
-        // Chạm 1 lần nhóm cơ / tên bài: dòng đó và mọi dòng bên dưới đổi sang nhóm / bài kế tiếp (hết thì quay lại đầu).
+        showExercise();
+        // Chạm 1 lần nhóm cơ / tên bài: đổi sang nhóm / bài kế tiếp (hết thì quay lại đầu).
         // Chạm 2 lần nhóm cơ: hỏi rồi mở file config của nhóm đó trên GitHub để sửa số tạ.
-        function nextExercise($li, byMus) {
-            const mus = $li.data('mus');
-            const $rows = $li.nextAll('.lap').addBack();
-            if (byMus) setExercise($rows, EXERCISES[(EXERCISES.indexOf(mus) + 1) % EXERCISES.length], 0);
-            else setExercise($rows, mus, ($li.data('bai') + 1) % exercisesOf(mus).length);
+        function nextExercise(byMus) {
+            if (byMus) { curMus = EXERCISES[(EXERCISES.indexOf(curMus) + 1) % EXERCISES.length]; curBai = 0; }
+            else curBai = (curBai + 1) % exercisesOf(curMus).length;
             showExercise();
         }
-        $('#gymLaps').on('click', '.bai', function () { nextExercise($(this).closest('li'), false); });
+        $('#gymLaps').on('click', '.bai', function () { nextExercise(false); });
         const GITHUB_EDIT = 'https://github.com/nguyenvantuyen6789/DEM_GIO/edit/master/';
         const confirmEdit = document.getElementById('confirmEdit');
         let editMus = null;  // nhóm cơ đang hỏi sửa
         let musTimer = null; // chờ xem có chạm lần 2 không rồi mới đổi nhóm
         $('#gymLaps').on('click', '.mus', function () {
-            const $li = $(this).closest('li');
             if (musTimer === null) {
-                musTimer = setTimeout(function () { musTimer = null; nextExercise($li, true); }, DOUBLE_TAP_MS);
+                musTimer = setTimeout(function () { musTimer = null; nextExercise(true); }, DOUBLE_TAP_MS);
                 return;
             }
             clearTimeout(musTimer); // lần chạm thứ 2
             musTimer = null;
-            editMus = $li.data('mus');
+            editMus = curMus;
             $('#confirmEditName').text(editMus + ' ' + EXERCISE_CODES[editMus]);
             confirmEdit.showModal();
             $('#confirmEditNo').trigger('focus'); // Enter mặc định là Huỷ cho an toàn
@@ -1329,12 +1315,9 @@
             window.open(GITHUB_EDIT + 'CONFIG_' + EXERCISE_CODES[editMus] + '_' + EXERCISE_KEYS[editMus] + '.js', '_blank', 'noopener');
         });
         function newLap(text, pending) {
-            const $prev = $('#lapList').children('.lap').last(); // dòng mới: cùng nhóm cơ, cùng bài với dòng trên nó
             const $li = $('<li class="lap">').toggleClass('pending', pending).append(
-                $('<span class="ex"><span class="mus"></span><span class="bai"></span><span class="val"></span></span>'),
                 $('<span class="n">'),
                 $('<span class="t">').html(lapHtml(text)));
-            setExercise($li, $prev.length ? $prev.data('mus') : EXERCISES[0], $prev.length ? $prev.data('bai') : 0);
             $li.appendTo('#lapList');
             renumberLaps();
             fitLaps(true);
@@ -1342,7 +1325,6 @@
         // Chạm 2 lần vào một dòng (kể cả dòng xám 00:00): tô đỏ hoặc xanh (chạm 2 lần nữa thì về màu cũ).
         let lapTap = 0, lapTapEl = null;
         $('#gymLaps').on('click', 'li.lap', function (e) {
-            if ($(e.target).closest('.ex').length) return; // chạm vào tên bài: không tô màu dòng
             const now = Date.now();
             if (lapTapEl !== this || now - lapTap > DOUBLE_TAP_MS) { lapTap = now; lapTapEl = this; return; }
             lapTap = 0; lapTapEl = null; // lần chạm thứ 2
@@ -1425,7 +1407,7 @@
         const $tapFlash = $('#tapFlash').on('animationend', function () { $tapFlash.removeClass('show'); });
         $(document).on('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .add-btn, #gymLaps li.lap, dialog').length) return;
+            if ($(e.target).closest('#minutes, #seconds, .minute-progress.wide, .mode-switch, #btnMenu, #gymReplay, #gymLaps .add-btn, #gymLaps li.lap, #gymLaps .ex, dialog').length) return;
             const now = Date.now();
             if (now - screenTap > DOUBLE_TAP_MS) { screenTap = now; return; } // lần chạm thứ nhất
             screenTap = 0; // lần chạm thứ 2
@@ -1700,7 +1682,6 @@
             gymStart = 0;
             gymBlink = 0;
             $('#lapList').children('.lap').remove(); // dừng hẳn: xoá danh sách thời gian (giữ nút +)
-            showExercise();
             $('body').removeClass('gym-replay gym-clock'); // dừng hẳn: ẩn lại icon vòng lại tới khi thanh đầy lần nữa; đồng hồ bên quả tạ về lại ô xám
             lastBlink = 0;
             halfBlinkCycle = -1;
