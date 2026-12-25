@@ -1280,7 +1280,8 @@
             const e = exercisesOf(curMus)[curBai];
             $('#gymLaps .mus').text(curMus ? curMus + ' ' + EXERCISE_CODES[curMus] : ''); // "Ngực 01A"
             $('#gymLaps .bai').text(e ? e.text : '');
-            $('#gymLaps .val').text(e && e.weight !== undefined ? e.weight : '');
+            const w = e ? e.weight : undefined;
+            $('#gymLaps .val').text(w === undefined ? '' : typeof w === 'number' ? w + ' kg' : w); // số thì thêm kg (10 kg), chữ thì giữ nguyên (4 lỗ)
         }
         showExercise();
         // Chạm 1 lần nhóm cơ / tên bài: đổi sang nhóm / bài kế tiếp (hết thì quay lại đầu).
