@@ -1,0 +1,12 @@
+// 01: Ngực
+W_01_NGUC_TREN = 10;
+W_01_NGUC_TREN_TEXT = "Ngực Trên";
+
+W_01_NGUC_NGANG = 8;
+W_01_NGUC_NGANG_TEXT = "Ngực Ngang";
+
+W_01_NGUC_DUOI_NGOI_EP_NGUC = "4 Lỗ";
+W_01_NGUC_DUOI_NGOI_EP_NGUC_TEXT = "Ngực Dưới Ép Ngực";
+
+W_01_NGUC_DUOI_MAY_KEO_CAP = "4 Lỗ";
+W_01_NGUC_DUOI_MAY_KEO_CAP_TEXT = "Ngực Dưới Máy Kéo Cáp";
